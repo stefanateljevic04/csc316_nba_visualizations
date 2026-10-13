@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shot Clock Pressure</title>
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f9f9f7;
+    --surface: #fcfcfb;
+    --text-primary: #0b0b0b;
+    --text-secondary: #52514e;
+    --muted: #898781;
+    --grid: #e1e0d9;
+    --axis: #c3c2b7;
+    --border: rgba(11, 11, 11, 0.10);
+    --zone: #f0ede6;
+    --league: #a3a29b;
+    --series-1: #2a78d6;
+    --series-2: #eb6834;
+    --series-3: #1baf7a;
+    --series-4: #eda100;
+    --series-5: #e87ba4;
+    --hover-wash: rgba(11, 11, 11, 0.05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --page: #0d0d0d;
+      --surface: #1a1a19;
+      --text-primary: #ffffff;
+      --text-secondary: #c3c2b7;
+      --muted: #898781;
+      --grid: #2c2c2a;
+      --axis: #383835;
+      --border: rgba(255, 255, 255, 0.10);
+      --zone: #252523;
+      --league: #6b6a64;
+      --series-1: #3987e5;
+      --series-2: #d95926;
+      --series-3: #199e70;
+      --series-4: #c98500;
+      --series-5: #d55181;
+      --hover-wash: rgba(255, 255, 255, 0.06);
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --page: #0d0d0d;
+    --surface: #1a1a19;
+    --text-primary: #ffffff;
+    --text-secondary: #c3c2b7;
+    --muted: #898781;
+    --grid: #2c2c2a;
+    --axis: #383835;
+    --border: rgba(255, 255, 255, 0.10);
+    --zone: #252523;
+    --league: #6b6a64;
+    --series-1: #3987e5;
+    --series-2: #d95926;
+    --series-3: #199e70;
+    --series-4: #c98500;
+    --series-5: #d55181;
+    --hover-wash: rgba(255, 255, 255, 0.06);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--page);
+    color: var(--text-primary);
+    font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  main { max-width: 1080px; margin: 0 auto; padding: 32px 16px 48px; }
+  h1 { font-size: 26px; line-height: 1.2; margin: 0 0 6px; letter-spacing: -0.01em; }
+  .subtitle { margin: 0 0 20px; color: var(--text-secondary); max-width: 68ch; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 20px 16px;
+  }
+
+  .toolbar { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .segmented { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; padding: 2px; gap: 2px; }
+  .segmented button {
+    font: inherit; font-size: 13px; color: var(--text-secondary);
+    background: none; border: 0; border-radius: 6px; padding: 5px 12px; cursor: pointer;
+  }
+  .segmented button:hover { background: var(--hover-wash); }
+  .segmented button[aria-pressed="true"] { background: var(--text-primary); color: var(--surface); }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 4px; align-items: center; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 7px;
+    font: inherit; font-size: 13px; color: var(--text-primary);
+    background: none; border: 1px solid transparent; border-radius: 999px; padding: 3px 10px 3px 8px; cursor: pointer;
+  }
+  .chip:hover { background: var(--hover-wash); }
+  .chip[aria-pressed="true"] { border-color: var(--text-secondary); }
+  .chip.dimmed { opacity: 0.4; }
+  .swatch { width: 14px; height: 3px; border-radius: 2px; flex: none; }
+  .chip .team { color: var(--muted); font-size: 12px; }
+
+  .key { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--grid); color: var(--text-secondary); font-size: 12.5px; }
+  .key-item { display: inline-flex; align-items: center; gap: 8px; }
+  .key svg { flex: none; overflow: visible; }
+
+  #chart { position: relative; }
+  #chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .tick text, .axis-label { fill: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .axis-title { fill: var(--text-secondary); font-size: 12.5px; font-weight: 600; }
+  .zone-label { fill: var(--text-secondary); font-size: 12px; font-weight: 600; letter-spacing: 0.02em; }
+  .end-name { fill: var(--text-primary); font-size: 12.5px; font-weight: 600; }
+  .end-value { fill: var(--text-secondary); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+  .annotation { fill: var(--text-secondary); font-size: 12px; }
+  .annotation tspan.strong { fill: var(--text-primary); font-weight: 600; }
+
+  .multiples { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px 22px; }
+  .panel h3 { margin: 0; font-size: 14px; }
+  .panel h3 .team { color: var(--muted); font-weight: 400; font-size: 12px; margin-left: 4px; }
+  .panel p { margin: 2px 0 6px; font-size: 12.5px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+
+  .table-wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 8px 10px; text-align: right; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  thead th { color: var(--text-secondary); font-weight: 600; font-size: 12px; }
+  thead th.late { background: var(--zone); }
+  td .att { display: block; color: var(--muted); font-size: 11.5px; }
+  td.low { color: var(--muted); }
+  tr.league td { color: var(--text-secondary); font-style: italic; }
+
+  .tooltip {
+    position: absolute; pointer-events: none; z-index: 2;
+    background: var(--surface); color: var(--text-primary);
+    border: 1px solid var(--border); border-radius: 8px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+    padding: 8px 10px; font-size: 12.5px; min-width: 170px;
+    opacity: 0; transition: opacity 80ms;
+  }
+  .tooltip .tt-head { display: flex; align-items: center; gap: 6px; font-weight: 600; margin-bottom: 4px; }
+  .tooltip .tt-row { display: flex; justify-content: space-between; gap: 16px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+  .tooltip .tt-row b { color: var(--text-primary); font-weight: 600; }
+  .tooltip .tt-note { margin-top: 4px; color: var(--muted); font-size: 11.5px; }
+
+  .notes { margin-top: 16px; color: var(--muted); font-size: 12px; max-width: 80ch; }
+  .notes p { margin: 4px 0; }
+
+  @media (max-width: 640px) {
+    main { padding-top: 20px; }
+    h1 { font-size: 22px; }
+    .card { padding: 14px 12px 12px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Shot Clock Pressure</h1>
+  <p class="subtitle">How does a player's field-goal percentage change as the shot clock runs down? Each line follows one
+    high-volume scorer from early-possession shots to late-clock shots. <span id="season-label"></span></p>
+
+  <div class="card">
+    <div class="toolbar">
+      <div class="legend" id="legend" aria-label="Players (click to focus)"></div>
+      <div class="segmented" role="group" aria-label="View">
+        <button type="button" data-view="combined" aria-pressed="true">Combined</button>
+        <button type="button" data-view="multiples" aria-pressed="false">Small multiples</button>
+        <button type="button" data-view="table" aria-pressed="false">Table</button>
+      </div>
+    </div>
+
+    <div id="chart"></div>
+    <div class="tooltip" id="tooltip" role="status"></div>
+
+    <div class="key" id="key"></div>
+  </div>
+
+  <div class="notes">
+    <p id="source"></p>
+    <p>FG% = field goals made ÷ attempted within each shot-clock range. Shots taken with the shot clock turned off are not included.
+      Click a player in the legend to focus their line.</p>
+  </div>
+</main>
+
+<script>
+  // ?theme=light or ?theme=dark forces a theme (handy for screenshots).
+  const forcedTheme = new URLSearchParams(location.search).get("theme");
+  if (forcedTheme) document.documentElement.dataset.theme = forcedTheme;
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="data.js"></script>
+<script>
+// ---- Configuration ---------------------------------------------------------
+// Players to show (names as NBA.com spells them). Order fixes each player's color slot.
+const PLAYERS = [
+  "Shai Gilgeous-Alexander",
+  "Pascal Siakam",
+  "Jalen Brunson",
+  "Nikola Jokić",
+  "Scottie Barnes",
+];
+const LOW_SAMPLE = 25;          // ranges with fewer attempts are drawn hollow
+const LATE_FROM = 4;            // index of the first late-clock range (7–4)
+// Change annotations: [player, from range index, to range index, text position (range index, FG%), anchor]
+const ANNOTATIONS = [
+  { player: "Pascal Siakam", from: 1, to: 4, at: [1, 0.285], anchor: "start" },
+  { player: "Jalen Brunson", from: 1, to: 5, at: [4, 0.635], anchor: "middle" },
+];
+
+// ---- Data ------------------------------------------------------------------
+const RAW = window.SHOT_CLOCK_DATA;
+const RANGES = RAW.ranges;
+const pct = (m, a) => (a ? m / a : null);
+
+const league = {
+  key: "league", name: "League average", short: "League avg",
+  points: RANGES.map((r, i) => ({ i, range: r, fgm: RAW.league.fgm[i], fga: RAW.league.fga[i], pct: pct(RAW.league.fgm[i], RAW.league.fga[i]) })),
+};
+const players = PLAYERS.map((name, slot) => {
+  const p = RAW.players.find(d => d.name === name);
+  if (!p) throw new Error(`${name} not found in data.js - rebuild with a larger --top`);
+  return {
+    key: String(p.id), name: p.name, team: p.team, short: p.name.split(" ").slice(-1)[0],
+    initials: p.name.split(/[ -]/).map(w => w[0]).join(""),
+    color: `var(--series-${slot + 1})`,
+    points: RANGES.map((r, i) => ({ i, range: r, fgm: p.fgm[i], fga: p.fga[i], pct: pct(p.fgm[i], p.fga[i]) })),
+  };
+});
+players.forEach(p => p.points.forEach(pt => { pt.player = p; pt.league = league.points[pt.i].pct; }));
+
+const fmtPct = v => `${(v * 100).toFixed(1)}%`;
+const fmtPts = v => `${v > 0 ? "+" : v < 0 ? "−" : "±"}${Math.abs(v * 100).toFixed(1)}`;
+
+const allPct = players.flatMap(p => p.points.map(d => d.pct)).concat(league.points.map(d => d.pct));
+const yDomain = [Math.floor((d3.min(allPct) - 0.02) * 20) / 20, Math.ceil((d3.max(allPct) + 0.01) * 20) / 20];
+const maxFga = d3.max(players.flatMap(p => p.points.map(d => d.fga)));
+
+d3.select("#season-label").text(`${RAW.season.replace("-", "–")} regular season, NBA.com stats.`);
+d3.select("#source").text(`Source: ${RAW.source}, ${RAW.season}.`);
+
+// ---- State -----------------------------------------------------------------
+let view = ["combined", "multiples", "table"].includes(new URLSearchParams(location.search).get("view"))
+  ? new URLSearchParams(location.search).get("view") : "combined";
+let focus = null;
+
+// ---- Legend & key ----------------------------------------------------------
+const legend = d3.select("#legend");
+legend.selectAll("button").data(players).join("button")
+  .attr("type", "button").attr("class", "chip").attr("aria-pressed", "false")
+  .html(p => `<span class="swatch" style="background:${p.color}"></span>${p.name}<span class="team">${p.team}</span>`)
+  .on("click", (e, p) => { focus = focus === p.key ? null : p.key; render(); });
+legend.append("span").attr("class", "chip").style("cursor", "default")
+  .html(`<span class="swatch" style="background:var(--league)"></span>League average`);
+
+const rScale = d3.scaleSqrt().domain([0, maxFga]).range([0, 12]);
+const radius = fga => Math.max(4, rScale(fga));
+function dotKey() {
+  const sizes = [50, 250, 600].filter(v => v <= maxFga * 1.1);
+  const w = sizes.reduce((s, v) => s + radius(v) * 2 + 10, 0);
+  const h = radius(sizes[sizes.length - 1]) * 2;
+  let x = 0;
+  const circles = sizes.map(v => { const r = radius(v); const c = `<circle cx="${x + r}" cy="${h / 2}" r="${r}" fill="var(--muted)"/>`; x += r * 2 + 10; return c; }).join("");
+  return `<span class="key-item"><svg width="${w}" height="${h}">${circles}</svg>Dot size = shot attempts in that range (${sizes.join(" / ")})</span>`;
+}
+d3.select("#key").html(`
+  ${dotKey()}
+  <span class="key-item"><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="var(--surface)" stroke="var(--muted)" stroke-width="2"/></svg>Hollow = fewer than ${LOW_SAMPLE} attempts (small sample)</span>
+  <span class="key-item"><svg width="18" height="12"><rect width="18" height="12" rx="2" fill="var(--zone)" stroke="var(--axis)" stroke-width="1"/></svg>Shaded = late-clock pressure (7 sec or less)</span>
+`);
+
+d3.selectAll(".segmented button").on("click", function () {
+  view = this.dataset.view;
+  d3.selectAll(".segmented button").attr("aria-pressed", function () { return this.dataset.view === view; });
+  render();
+});
+
+// ---- Tooltip ---------------------------------------------------------------
+const tooltip = d3.select("#tooltip");
+function showTooltip(event, d) {
+  const box = document.getElementById("chart").getBoundingClientRect();
+  const low = d.fga < LOW_SAMPLE ? `<div class="tt-note">Small sample: fewer than ${LOW_SAMPLE} attempts</div>` : "";
+  tooltip.html(`
+    <div class="tt-head"><span class="swatch" style="background:${d.player.color}"></span>${d.player.name}</div>
+    <div class="tt-row"><span>Shot clock</span><b>${d.range} sec</b></div>
+    <div class="tt-row"><span>FG%</span><b>${fmtPct(d.pct)}</b></div>
+    <div class="tt-row"><span>Made / attempted</span><b>${d.fgm} / ${d.fga}</b></div>
+    <div class="tt-row"><span>vs league (${fmtPct(d.league)})</span><b>${fmtPts(d.pct - d.league)} pts</b></div>
+    ${low}`);
+  const tt = tooltip.node().getBoundingClientRect();
+  let x = event.clientX - box.left + 14, y = event.clientY - box.top - tt.height - 10;
+  if (x + tt.width > box.width) x = event.clientX - box.left - tt.width - 14;
+  if (y < 0) y = event.clientY - box.top + 16;
+  tooltip.style("left", `${x}px`).style("top", `${y}px`).style("opacity", 1);
+}
+const hideTooltip = () => tooltip.style("opacity", 0);
+
+// ---- Drawing helpers ---------------------------------------------------------
+function drawFrame(g, x, y, w, h, { compact, narrow = false }) {
+  const step = x.step();
+  const zoneX = (x(RANGES[LATE_FROM - 1]) + x(RANGES[LATE_FROM])) / 2;
+  g.append("rect").attr("x", zoneX).attr("y", 0).attr("width", w - zoneX).attr("height", h)
+    .attr("fill", "var(--zone)");
+  if (!compact) {
+    g.append("text").attr("class", "zone-label").attr("x", (zoneX + w) / 2).attr("y", -10)
+      .attr("text-anchor", "middle").text("Late-clock pressure");
+  }
+
+  const ticks = d3.range(yDomain[0], yDomain[1] + 0.001, compact ? 0.1 : 0.05);
+  g.append("g").selectAll("line").data(ticks).join("line")
+    .attr("x1", 0).attr("x2", w).attr("y1", d => y(d)).attr("y2", d => y(d))
+    .attr("stroke", "var(--grid)").attr("stroke-width", 1).attr("shape-rendering", "crispEdges");
+  g.append("g").attr("class", "tick").selectAll("text").data(ticks).join("text")
+    .attr("x", -10).attr("y", d => y(d)).attr("dy", "0.32em").attr("text-anchor", "end")
+    .text(d => `${Math.round(d * 100)}%`);
+
+  g.append("line").attr("x1", 0).attr("x2", w).attr("y1", h).attr("y2", h)
+    .attr("stroke", "var(--axis)").attr("shape-rendering", "crispEdges");
+  g.append("g").attr("class", "tick").selectAll("text").data(RANGES).join("text")
+    .attr("x", d => x(d)).attr("y", h + 20).attr("text-anchor", narrow ? "end" : "middle")
+    .attr("transform", d => (narrow ? `rotate(-40,${x(d)},${h + 14})` : null))
+    .style("font-size", narrow ? "11px" : null)
+    .text(d => d);
+
+  if (!compact) {
+    g.append("text").attr("class", "axis-title").attr("x", w / 2).attr("y", h + (narrow ? 54 : 46)).attr("text-anchor", "middle")
+      .text(narrow ? "Shot Clock Range (sec left)" : "Shot Clock Range (seconds remaining)");
+    g.append("text").attr("class", "axis-title").attr("transform", `translate(${narrow ? -38 : -46},${h / 2}) rotate(-90)`)
+      .attr("text-anchor", "middle").text("Field Goal Percentage (FG%)");
+    const ay = h + (narrow ? 76 : 70);
+    if (w >= 260) {
+      const left = x(RANGES[0]) - step * 0.3, right = x(RANGES[RANGES.length - 1]) + step * 0.3;
+      const wide = w > 560;
+      g.append("text").attr("class", "axis-label").attr("x", left).attr("y", ay).attr("dy", "0.32em").text(wide ? "More time · lower pressure" : "More time");
+      g.append("text").attr("class", "axis-label").attr("x", right).attr("y", ay).attr("dy", "0.32em").attr("text-anchor", "end").text(wide ? "Less time · higher pressure" : "Less time");
+      const pad = wide ? 175 : 75, mid0 = left + pad, mid1 = right - pad;
+      if (mid1 - mid0 > 40) {
+        g.append("line").attr("x1", mid0).attr("x2", mid1).attr("y1", ay).attr("y2", ay)
+          .attr("stroke", "var(--axis)").attr("stroke-width", 1.5).attr("marker-end", "url(#arrow-axis)");
+      }
+    }
+  }
+}
+
+function drawLeague(g, x, y) {
+  const line = d3.line().x(d => x(d.range)).y(d => y(d.pct)).curve(d3.curveLinear);
+  g.append("path").attr("d", line(league.points)).attr("fill", "none")
+    .attr("stroke", "var(--league)").attr("stroke-width", 2).attr("stroke-linejoin", "round").attr("stroke-linecap", "round");
+  g.append("g").selectAll("circle").data(league.points).join("circle")
+    .attr("cx", d => x(d.range)).attr("cy", d => y(d.pct)).attr("r", 3)
+    .attr("fill", "var(--league)").attr("stroke", "var(--surface)").attr("stroke-width", 2);
+}
+
+function drawPlayer(g, p, x, y, { sizeDots = true } = {}) {
+  const isFocus = focus === p.key, dim = focus && !isFocus;
+  const pg = g.append("g").attr("opacity", dim ? 0.18 : 1);
+  const segs = d3.pairs(p.points);
+  pg.selectAll("line").data(segs).join("line")
+    .attr("x1", ([a]) => x(a.range)).attr("y1", ([a]) => y(a.pct))
+    .attr("x2", ([, b]) => x(b.range)).attr("y2", ([, b]) => y(b.pct))
+    .attr("stroke", p.color).attr("stroke-width", isFocus ? 4 : 2).attr("stroke-linecap", "round")
+    .attr("opacity", ([a, b]) => (a.fga < LOW_SAMPLE || b.fga < LOW_SAMPLE ? 0.35 : 1));
+  pg.selectAll("circle").data(p.points).join("circle")
+    .attr("cx", d => x(d.range)).attr("cy", d => y(d.pct))
+    .attr("r", d => (sizeDots ? radius(d.fga) : 4))
+    .attr("fill", d => (d.fga < LOW_SAMPLE ? "var(--surface)" : p.color))
+    .attr("stroke", d => (d.fga < LOW_SAMPLE ? p.color : "var(--surface)"))
+    .attr("stroke-width", 2);
+  return pg;
+}
+
+// Hover: nearest dot within 32px (bigger than the marks themselves).
+function attachHover(svg, g, points, x, y, margin) {
+  const delaunay = d3.Delaunay.from(points, d => x(d.range), d => y(d.pct));
+  const ring = g.append("circle").attr("fill", "none").attr("stroke", "var(--text-primary)").attr("stroke-width", 1.5).attr("opacity", 0);
+  svg.on("pointermove", event => {
+    const [mx, my] = d3.pointer(event, g.node());
+    const d = points[delaunay.find(mx, my)];
+    if (!d || Math.hypot(x(d.range) - mx, y(d.pct) - my) > 32) { ring.attr("opacity", 0); hideTooltip(); return; }
+    ring.attr("cx", x(d.range)).attr("cy", y(d.pct)).attr("r", radius(d.fga) + 3).attr("opacity", 1);
+    showTooltip(event, d);
+  }).on("pointerleave", () => { ring.attr("opacity", 0); hideTooltip(); });
+}
+
+function arrowDefs(svg) {
+  const defs = svg.append("defs");
+  for (const [id, color] of [["arrow-axis", "var(--axis)"], ["arrow-note", "var(--text-secondary)"]]) {
+    defs.append("marker").attr("id", id).attr("viewBox", "0 0 10 10").attr("refX", 8).attr("refY", 5)
+      .attr("markerWidth", 7).attr("markerHeight", 7).attr("orient", "auto-start-reverse")
+      .append("path").attr("d", "M1,1 L9,5 L1,9").attr("fill", "none").attr("stroke", color)
+      .attr("stroke-width", 1.6).attr("stroke-linecap", "round").attr("stroke-linejoin", "round");
+  }
+}
+
+// ---- Views -----------------------------------------------------------------
+function renderCombined(container) {
+  const W = container.clientWidth;
+  const narrow = W < 640;
+  const margin = { top: 34, right: narrow ? 92 : 150, bottom: narrow ? 94 : 86, left: narrow ? 50 : 64 };
+  const w = W - margin.left - margin.right, h = Math.max(300, Math.min(500, W * 0.5));
+  const x = d3.scalePoint().domain(RANGES).range([0, w]).padding(0.35);
+  const y = d3.scaleLinear().domain(yDomain).range([h, 0]);
+
+  const svg = d3.select(container).append("svg")
+    .attr("viewBox", `0 0 ${W} ${h + margin.top + margin.bottom}`)
+    .attr("role", "img").attr("aria-label", "Line chart of field-goal percentage by shot-clock range for each player");
+  arrowDefs(svg);
+  const g = svg.append("g").attr("transform", `translate(${margin.left},${margin.top})`);
+  drawFrame(g, x, y, w, h, { compact: false, narrow });
+  drawLeague(g, x, y);
+
+  // Draw the focused player last so it sits on top.
+  const order = players.slice().sort((a, b) => (a.key === focus) - (b.key === focus));
+  order.forEach(p => drawPlayer(g, p, x, y));
+
+  // Change annotations
+  if (!narrow) {
+    for (const a of ANNOTATIONS) {
+      const p = players.find(d => d.name === a.player);
+      if (!p || (focus && focus !== p.key)) continue;
+      const from = p.points[a.from], to = p.points[a.to];
+      const tx = x(RANGES[a.at[0]]), ty = y(a.at[1]);
+      const diff = to.pct - from.pct;
+      const t = g.append("text").attr("class", "annotation").attr("x", tx).attr("y", ty).attr("text-anchor", a.anchor);
+      t.append("tspan").attr("class", "strong").text(`${p.short}: `);
+      t.append("tspan").text(`${fmtPct(from.pct)} at ${from.range} → ${fmtPct(to.pct)} at ${to.range}`);
+      t.append("tspan").attr("class", "strong").attr("x", tx).attr("dy", "1.3em")
+        .text(`${diff < 0 ? "↓" : "↑"} ${Math.abs(diff * 100).toFixed(1)} percentage points`);
+      // Arrow from the label toward the late-clock dot.
+      const bb = t.node().getBBox();
+      const tgtX = x(to.range), tgtY = y(to.pct);
+      const r = radius(to.fga) + 5;
+      const startX = a.anchor === "start" ? bb.x + bb.width + 8 : bb.x + bb.width / 2;
+      const startY = a.anchor === "start" ? bb.y + bb.height / 2 : bb.y + bb.height + 4;
+      const ang = Math.atan2(tgtY - startY, tgtX - startX);
+      const endX = tgtX - Math.cos(ang) * r, endY = tgtY - Math.sin(ang) * r;
+      const cx = (startX + endX) / 2, cy = Math.min(startY, endY) + (a.anchor === "start" ? 0 : 0);
+      g.append("path").attr("d", `M${startX},${startY} Q${cx},${cy} ${endX},${endY}`)
+        .attr("fill", "none").attr("stroke", "var(--text-secondary)").attr("stroke-width", 1.25)
+        .attr("marker-end", "url(#arrow-note)");
+    }
+  }
+
+  // End labels, nudged apart so they never overlap.
+  const last = RANGES.length - 1;
+  const labels = [...players, league].map(s => ({ s, y0: y(s.points[last].pct), y: y(s.points[last].pct) }))
+    .sort((a, b) => a.y0 - b.y0);
+  const gap = 17;
+  for (let i = 1; i < labels.length; i++) labels[i].y = Math.max(labels[i].y, labels[i - 1].y + gap);
+  for (let i = labels.length - 2; i >= 0; i--) labels[i].y = Math.min(labels[i].y, labels[i + 1].y - gap);
+  const lx = x(RANGES[last]) + 20;
+  const lg = g.append("g");
+  for (const l of labels) {
+    const isLeague = l.s === league;
+    const dim = focus && l.s.key !== focus && !isLeague;
+    const item = lg.append("g").attr("opacity", dim ? 0.3 : 1);
+    item.append("path").attr("d", `M${x(RANGES[last]) + radius(l.s.points[last].fga) + 3},${l.y0} L${lx - 4},${l.y}`)
+      .attr("stroke", isLeague ? "var(--league)" : l.s.color).attr("stroke-width", 1.25).attr("fill", "none");
+    const t = item.append("text").attr("x", lx).attr("y", l.y).attr("dy", "0.32em");
+    t.append("tspan").attr("class", "end-name").text(narrow && l.s.short.length > 10 ? l.s.initials : l.s.short);
+    t.append("tspan").attr("class", "end-value").attr("dx", 6).text(`${Math.round(l.s.points[last].pct * 100)}%`);
+  }
+
+  attachHover(svg, g, players.filter(p => !focus || p.key === focus).flatMap(p => p.points), x, y, margin);
+}
+
+function renderMultiples(container) {
+  const wrap = d3.select(container).append("div").attr("class", "multiples");
+  const cellW = Math.min(container.clientWidth, Math.max(300, (container.clientWidth - 44) / 3));
+  players.forEach(p => {
+    const panel = wrap.append("div").attr("class", "panel");
+    const first = p.points[1], last = p.points[p.points.length - 1];
+    panel.append("h3").html(`<span class="swatch" style="display:inline-block;vertical-align:middle;margin-right:7px;background:${p.color}"></span>${p.name}<span class="team">${p.team}</span>`);
+    panel.append("p").text(`${first.range} → ${last.range} sec: ${fmtPct(first.pct)} → ${fmtPct(last.pct)} (${fmtPts(last.pct - first.pct)} pts)`);
+
+    const margin = { top: 8, right: 14, bottom: 30, left: 40 };
+    const W = cellW, H = 200;
+    const w = W - margin.left - margin.right, h = H - margin.top - margin.bottom;
+    const x = d3.scalePoint().domain(RANGES).range([0, w]).padding(0.35);
+    const y = d3.scaleLinear().domain(yDomain).range([h, 0]);
+    const svg = panel.append("svg").attr("viewBox", `0 0 ${W} ${H}`).attr("role", "img")
+      .attr("aria-label", `${p.name}: FG% by shot-clock range`);
+    const g = svg.append("g").attr("transform", `translate(${margin.left},${margin.top})`);
+    drawFrame(g, x, y, w, h, { compact: true });
+    drawLeague(g, x, y);
+    const saved = focus; focus = null;
+    drawPlayer(g, p, x, y);
+    focus = saved;
+    attachHover(svg, g, p.points, x, y, margin);
+  });
+  // Legend entry for the gray reference line, shown once under the grid.
+  d3.select(container).append("p").attr("class", "notes").style("margin", "10px 0 0")
+    .html(`<span class="swatch" style="display:inline-block;vertical-align:middle;margin-right:6px;background:var(--league)"></span>Gray line in every panel = league average. All panels share the same axes.`);
+}
+
+function renderTable(container) {
+  const wrap = d3.select(container).append("div").attr("class", "table-wrap");
+  const table = wrap.append("table");
+  const head = table.append("thead").append("tr");
+  head.append("th").text("Player");
+  RANGES.forEach((r, i) => head.append("th").attr("class", i >= LATE_FROM ? "late" : null).text(`${r} sec`));
+  head.append("th").text("Change 22–18 → 4–0");
+  const body = table.append("tbody");
+  [...players, league].forEach(s => {
+    const tr = body.append("tr").attr("class", s === league ? "league" : null);
+    tr.append("td").html(s === league ? league.name
+      : `<span class="swatch" style="display:inline-block;vertical-align:middle;margin-right:7px;background:${s.color}"></span>${s.name}`);
+    s.points.forEach(d => tr.append("td").attr("class", s !== league && d.fga < LOW_SAMPLE ? "low" : null)
+      .html(`${fmtPct(d.pct)}<span class="att">${d.fgm}/${d.fga}</span>`));
+    tr.append("td").text(`${fmtPts(s.points[5].pct - s.points[1].pct)} pts`);
+  });
+}
+
+function render() {
+  const container = document.getElementById("chart");
+  container.innerHTML = "";
+  hideTooltip();
+  legend.selectAll("button.chip")
+    .attr("aria-pressed", p => focus === p.key)
+    .classed("dimmed", p => focus && focus !== p.key && view === "combined");
+  d3.select("#key").style("display", view === "table" ? "none" : null);
+  if (view === "combined") renderCombined(container);
+  else if (view === "multiples") renderMultiples(container);
+  else renderTable(container);
+}
+
+d3.selectAll(".segmented button").attr("aria-pressed", function () { return this.dataset.view === view; });
+render();
+let resizeTimer;
+window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(render, 120); });
+</script>
+</body>
+</html>
