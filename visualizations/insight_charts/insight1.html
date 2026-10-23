@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Knicks Playoff Shot Clock</title>
+<link rel="stylesheet" href="../shot_clock_pressure/style.css">
+<style>
+  .split { width: 100%; margin-top: 18px; }
+  .split td.rank { color: var(--muted); }
+  .split tr.nyk td { font-weight: 600; }
+  .split tr.nyk td:first-child { color: var(--text-primary); }
+  .gap-label { fill: var(--series-1); font-size: 12px; font-weight: 600; }
+  a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="headline"></h1>
+  <p class="subtitle" id="dek"></p>
+
+  <div class="card">
+    <div class="toolbar">
+      <div class="legend" id="legend"></div>
+      <div class="segmented" role="group" aria-label="View">
+        <button type="button" data-view="chart" aria-pressed="true">Chart</button>
+        <button type="button" data-view="table" aria-pressed="false">Table</button>
+      </div>
+    </div>
+
+    <div id="chart"></div>
+    <div class="tooltip" id="tooltip" role="status"></div>
+
+    <div class="table-wrap">
+      <table class="split" id="split"></table>
+    </div>
+  </div>
+
+  <div class="notes">
+    <p id="source"></p>
+    <p>FG% = field goals made ÷ attempted within each shot-clock range; shots with the shot clock off are excluded.
+      "Rest of playoff field" pools every other playoff team's shots (Spurs included). Faint lines are the 14 other
+      playoff teams individually, drawn from 22–18 on because several teams took fewer than 20 shots at 24–22.
+      Knicks dot size = shot attempts in that range. The blue band is the gap between the Knicks and the rest of the field.</p>
+    <p>Late-clock volume: <span id="volume-note"></span></p>
+    <p><a href="../shot_clock_pressure/index.html">← Regular-season view: individual high-volume scorers</a></p>
+    <p><a href="insight2.html">Insight 2: shooting by position →</a></p>
+  </div>
+</main>
+
+<script>
+  // ?theme=light or ?theme=dark forces a theme (handy for screenshots).
+  const forcedTheme = new URLSearchParams(location.search).get("theme");
+  if (forcedTheme) document.documentElement.dataset.theme = forcedTheme;
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="insight1_data.js"></script>
+<script>
+// ---- Configuration ---------------------------------------------------------
+const FOCUS = "NYK";
+const RIVAL = "SAS";
+const LATE_FROM = 4;              // index of the first late-clock range (7–4)
+const LOW_SAMPLE = 25;            // ranges with fewer attempts are drawn hollow
+const Y_DOMAIN = [0.2, 0.7];
+
+// ---- Data ------------------------------------------------------------------
+const RAW = window.PLAYOFF_SHOT_CLOCK_DATA;
+const RANGES = RAW.ranges;
+const EARLY = d3.range(0, LATE_FROM), LATE = d3.range(LATE_FROM, RANGES.length);
+const pct = (m, a) => (a ? m / a : null);
+const fmtPct = v => `${(v * 100).toFixed(1)}%`;
+const fmtPts = v => `${v > 0 ? "+" : v < 0 ? "−" : "±"}${Math.abs(v * 100).toFixed(1)}`;
+const sum = (arr, idx) => d3.sum(idx, i => arr[i]);
+
+function series(key, name, short, fgm, fga) {
+  return { key, name, short, fgm, fga,
+    points: RANGES.map((r, i) => ({ i, range: r, fgm: fgm[i], fga: fga[i], pct: pct(fgm[i], fga[i]) })) };
+}
+const teams = RAW.teams.map(t => Object.assign(series(t.team, t.name, t.name.split(" ").slice(-1)[0], t.fgm, t.fga), { w: t.w, l: t.l }));
+const nyk = teams.find(t => t.key === FOCUS);
+const sas = teams.find(t => t.key === RIVAL);
+const others = teams.filter(t => t !== nyk);
+const field = series("field", "Rest of playoff field", "Rest of field",
+  RANGES.map((_, i) => d3.sum(others, t => t.fgm[i])), RANGES.map((_, i) => d3.sum(others, t => t.fga[i])));
+nyk.color = "var(--series-1)";
+sas.color = "var(--text-secondary)";
+field.color = "var(--league)";
+const shown = [nyk, sas, field];
+shown.forEach(s => s.points.forEach(p => { p.series = s; p.field = field.points[p.i].pct; }));
+
+// Early (>7 sec) vs late (≤7 sec) split for a series, with rank among the 16 teams.
+function split(s, idx) {
+  const m = sum(s.fgm, idx), a = sum(s.fga, idx);
+  return { fgm: m, fga: a, pct: m / a };
+}
+function rank(s, idx) {
+  const order = teams.map(t => split(t, idx).pct).sort((a, b) => b - a);
+  return order.indexOf(split(s, idx).pct) + 1;
+}
+const nE = split(nyk, EARLY), nL = split(nyk, LATE), fE = split(field, EARLY), fL = split(field, LATE);
+const rankE = rank(nyk, EARLY), rankL = rank(nyk, LATE);
+const ordinal = n => n + (["th", "st", "nd", "rd"][(n % 100 > 10 && n % 100 < 14) ? 0 : n % 10] || "th");
+
+// ---- Headline (computed from the data, so it can't drift from it) ----------
+d3.select("#headline").text("The Knicks' playoff edge came early in the shot clock, not late");
+d3.select("#dek").html(
+  `With more than 7 seconds left, New York shot <b>${fmtPct(nE.pct)}</b> (${nE.fgm}/${nE.fga}) in the ${RAW.season.replace("-", "–")} playoffs, ` +
+  `${rankE === 1 ? "best of all" : ordinal(rankE) + " of"} ${teams.length} teams and ${fmtPts(nE.pct - fE.pct)} points above the rest of the field (${fmtPct(fE.pct)}). ` +
+  `Once the clock reached 7 seconds, their edge was gone: ${fmtPct(nL.pct)} vs ${fmtPct(fL.pct)} (${ordinal(rankL)} of ${teams.length}).`);
+d3.select("#source").text(`Source: ${RAW.source}, ${RAW.season}. Knicks ${nyk.w}–${nyk.l}, Spurs ${sas.w}–${sas.l}.`);
+const shareL = s => sum(s.fga, LATE) / d3.sum(s.fga);
+d3.select("#volume-note").text(
+  `${fmtPct(shareL(nyk))} of Knicks shots came with 7 seconds or less left, vs ${fmtPct(shareL(field))} for the rest of the field ` +
+  `(4–0 sec alone: ${fmtPct(nyk.fga[5] / d3.sum(nyk.fga))} vs ${fmtPct(field.fga[5] / d3.sum(field.fga))}). ` +
+  `They got there more often and shot about the same as everyone else once there.`);
+
+// ---- Legend ----------------------------------------------------------------
+d3.select("#legend").html(`
+  <span class="chip" style="cursor:default"><span class="swatch" style="background:${nyk.color};height:4px"></span>New York Knicks<span class="team">${nyk.w}–${nyk.l}</span></span>
+  <span class="chip" style="cursor:default"><span class="swatch" style="background:repeating-linear-gradient(90deg,${sas.color} 0 4px,transparent 4px 7px)"></span>San Antonio Spurs<span class="team">${sas.w}–${sas.l}</span></span>
+  <span class="chip" style="cursor:default"><span class="swatch" style="background:${field.color}"></span>Rest of playoff field</span>
+  <span class="chip" style="cursor:default"><span class="swatch" style="background:var(--axis);height:1px"></span>Each other playoff team</span>`);
+
+// ---- Split table (always visible under the chart) -------------------------
+(function renderSplit() {
+  const t = d3.select("#split");
+  t.append("thead").append("tr").html(`<th></th><th>More than 7 sec left</th><th></th><th class="late">7 sec or less</th><th class="late"></th><th>Drop</th>`);
+  const body = t.append("tbody");
+  for (const s of shown) {
+    const e = split(s, EARLY), l = split(s, LATE);
+    const isTeam = s !== field;
+    body.append("tr").attr("class", s === nyk ? "nyk" : s === field ? "league" : null).html(`
+      <td><span class="swatch" style="display:inline-block;vertical-align:middle;margin-right:7px;background:${s.color}"></span>${s.name}</td>
+      <td>${fmtPct(e.pct)}<span class="att">${e.fgm}/${e.fga}</span></td>
+      <td class="rank">${isTeam ? ordinal(rank(s, EARLY)) + " of " + teams.length : ""}</td>
+      <td>${fmtPct(l.pct)}<span class="att">${l.fgm}/${l.fga}</span></td>
+      <td class="rank">${isTeam ? ordinal(rank(s, LATE)) + " of " + teams.length : ""}</td>
+      <td>${fmtPts(l.pct - e.pct)} pts</td>`);
+  }
+})();
+
+// ---- Tooltip ---------------------------------------------------------------
+const tooltip = d3.select("#tooltip");
+function showTooltip(event, d) {
+  const box = document.getElementById("chart").getBoundingClientRect();
+  const s = d.series;
+  const r = s === field ? "" : `<div class="tt-row"><span>Rank in range</span><b>${ordinal(rank(s, [d.i]))} of ${teams.length}</b></div>`;
+  const vs = s === field ? "" : `<div class="tt-row"><span>vs rest of field (${fmtPct(d.field)})</span><b>${fmtPts(d.pct - d.field)} pts</b></div>`;
+  const low = d.fga < LOW_SAMPLE ? `<div class="tt-note">Small sample: fewer than ${LOW_SAMPLE} attempts</div>` : "";
+  tooltip.html(`
+    <div class="tt-head"><span class="swatch" style="background:${s.color}"></span>${s.name}</div>
+    <div class="tt-row"><span>Shot clock</span><b>${d.range} sec</b></div>
+    <div class="tt-row"><span>FG%</span><b>${fmtPct(d.pct)}</b></div>
+    <div class="tt-row"><span>Made / attempted</span><b>${d.fgm} / ${d.fga}</b></div>
+    ${vs}${r}${low}`);
+  const tt = tooltip.node().getBoundingClientRect();
+  let x = event.clientX - box.left + 14, y = event.clientY - box.top - tt.height - 10;
+  if (x + tt.width > box.width) x = event.clientX - box.left - tt.width - 14;
+  if (y < 0) y = event.clientY - box.top + 16;
+  tooltip.style("left", `${x}px`).style("top", `${y}px`).style("opacity", 1);
+}
+const hideTooltip = () => tooltip.style("opacity", 0);
+
+// ---- Chart -----------------------------------------------------------------
+function renderChart(container) {
+  const W = container.clientWidth;
+  const narrow = W < 640;
+  const margin = { top: 34, right: narrow ? 92 : 130, bottom: narrow ? 70 : 60, left: narrow ? 50 : 64 };
+  const w = W - margin.left - margin.right, h = Math.max(300, Math.min(480, W * 0.48));
+  const x = d3.scalePoint().domain(RANGES).range([0, w]).padding(0.35);
+  const y = d3.scaleLinear().domain(Y_DOMAIN).range([h, 0]);
+  const maxFga = d3.max([nyk, sas].flatMap(s => s.fga));
+  const radius = fga => Math.max(4, d3.scaleSqrt().domain([0, maxFga]).range([0, 11])(fga));
+
+  const svg = d3.select(container).append("svg")
+    .attr("viewBox", `0 0 ${W} ${h + margin.top + margin.bottom}`)
+    .attr("role", "img")
+    .attr("aria-label", `Knicks playoff FG% by shot-clock range vs the Spurs and the rest of the playoff field. ` +
+      `More than 7 seconds left: ${fmtPct(nE.pct)} vs ${fmtPct(fE.pct)}. 7 seconds or less: ${fmtPct(nL.pct)} vs ${fmtPct(fL.pct)}.`);
+  const g = svg.append("g").attr("transform", `translate(${margin.left},${margin.top})`);
+
+  // Late-clock zone
+  const zoneX = (x(RANGES[LATE_FROM - 1]) + x(RANGES[LATE_FROM])) / 2;
+  g.append("rect").attr("x", zoneX).attr("width", w - zoneX).attr("height", h).attr("fill", "var(--zone)");
+  g.append("text").attr("class", "zone-label").attr("x", (zoneX + w) / 2).attr("y", -10).attr("text-anchor", "middle")
+    .text(narrow ? "Late clock" : "Late clock (7 sec or less)");
+  g.append("text").attr("class", "zone-label").attr("x", zoneX / 2).attr("y", -10).attr("text-anchor", "middle")
+    .text(narrow ? "Early / mid clock" : "Early / mid clock (more than 7 sec)");
+
+  // Grid & axes
+  const ticks = d3.range(Y_DOMAIN[0], Y_DOMAIN[1] + 0.001, 0.1);
+  g.append("g").selectAll("line").data(ticks).join("line")
+    .attr("x2", w).attr("y1", y).attr("y2", y).attr("stroke", "var(--grid)").attr("shape-rendering", "crispEdges");
+  g.append("g").attr("class", "tick").selectAll("text").data(ticks).join("text")
+    .attr("x", -10).attr("y", y).attr("dy", "0.32em").attr("text-anchor", "end").text(d => `${Math.round(d * 100)}%`);
+  g.append("line").attr("x2", w).attr("y1", h).attr("y2", h).attr("stroke", "var(--axis)").attr("shape-rendering", "crispEdges");
+  g.append("g").attr("class", "tick").selectAll("text").data(RANGES).join("text")
+    .attr("x", x).attr("y", h + 20).attr("text-anchor", "middle").text(d => d);
+  g.append("text").attr("class", "axis-title").attr("x", w / 2).attr("y", h + 46).attr("text-anchor", "middle")
+    .text("Shot Clock Range (seconds remaining)");
+  g.append("text").attr("class", "axis-title").attr("transform", `translate(${narrow ? -38 : -46},${h / 2}) rotate(-90)`)
+    .attr("text-anchor", "middle").text("Field Goal Percentage (FG%)");
+
+  // Context: every other playoff team, faint, from 22–18 on.
+  const line = d3.line().x(d => x(d.range)).y(d => y(d.pct));
+  g.append("g").selectAll("path").data(others).join("path")
+    .attr("d", t => line(t.points.slice(1))).attr("fill", "none")
+    .attr("stroke", "var(--axis)").attr("stroke-width", 1).attr("opacity", 0.45);
+
+  // The gap between the Knicks and the rest of the field.
+  const area = d3.area().x(d => x(d.range)).y0(d => y(d.field)).y1(d => y(d.pct));
+  g.append("path").attr("d", area(nyk.points)).attr("fill", "var(--series-1)").attr("opacity", 0.12);
+
+  // Rest of field, Spurs, Knicks (on top).
+  g.append("path").attr("d", line(field.points)).attr("fill", "none").attr("stroke", field.color).attr("stroke-width", 2);
+  g.append("g").selectAll("circle").data(field.points).join("circle")
+    .attr("cx", d => x(d.range)).attr("cy", d => y(d.pct)).attr("r", 3)
+    .attr("fill", field.color).attr("stroke", "var(--surface)").attr("stroke-width", 2);
+  g.append("path").attr("d", line(sas.points)).attr("fill", "none").attr("stroke", sas.color)
+    .attr("stroke-width", 1.5).attr("stroke-dasharray", "4 3");
+  g.append("g").selectAll("circle").data(sas.points).join("circle")
+    .attr("cx", d => x(d.range)).attr("cy", d => y(d.pct)).attr("r", 3)
+    .attr("fill", sas.color).attr("stroke", "var(--surface)").attr("stroke-width", 1.5);
+  g.append("path").attr("d", line(nyk.points)).attr("fill", "none").attr("stroke", nyk.color)
+    .attr("stroke-width", 3.5).attr("stroke-linejoin", "round").attr("stroke-linecap", "round");
+  g.append("g").selectAll("circle").data(nyk.points).join("circle")
+    .attr("cx", d => x(d.range)).attr("cy", d => y(d.pct)).attr("r", d => radius(d.fga))
+    .attr("fill", d => (d.fga < LOW_SAMPLE ? "var(--surface)" : nyk.color))
+    .attr("stroke", d => (d.fga < LOW_SAMPLE ? nyk.color : "var(--surface)")).attr("stroke-width", 2);
+
+  // Annotations: one per zone, stating the comparison.
+  if (!narrow) {
+    const note = (tx, ty, anchor, lines) => {
+      const t = g.append("text").attr("class", "annotation").attr("x", tx).attr("y", ty).attr("text-anchor", anchor);
+      lines.forEach(([text, strong], k) => t.append("tspan").attr("x", tx).attr("dy", k ? "1.3em" : 0)
+        .attr("class", strong ? "strong" : null).text(text));
+    };
+    note(x(RANGES[1]) - 6, y(0.32), "start", [
+      [`Knicks ${fmtPct(nE.pct)} vs field ${fmtPct(fE.pct)}`, true],
+      [`${fmtPts(nE.pct - fE.pct)} pts · ${rankE === 1 ? "best" : ordinal(rankE)} of ${teams.length} teams`, false],
+      [`on ${nE.fga} shots with more than 7 sec left`, false],
+    ]);
+    note((zoneX + w) / 2, y(0.6), "middle", [
+      [`Knicks ${fmtPct(nL.pct)} vs field ${fmtPct(fL.pct)}`, true],
+      [`${fmtPts(nL.pct - fL.pct)} pts · ${ordinal(rankL)} of ${teams.length}`, false],
+      [`edge disappears`, false],
+    ]);
+  }
+
+  // End labels, nudged apart so they never overlap.
+  const last = RANGES.length - 1;
+  const labels = shown.map(s => ({ s, y0: y(s.points[last].pct), y: y(s.points[last].pct) })).sort((a, b) => a.y0 - b.y0);
+  for (let i = 1; i < labels.length; i++) labels[i].y = Math.max(labels[i].y, labels[i - 1].y + 17);
+  for (let i = labels.length - 2; i >= 0; i--) labels[i].y = Math.min(labels[i].y, labels[i + 1].y - 17);
+  const lx = x(RANGES[last]) + 22;
+  for (const l of labels) {
+    g.append("path").attr("d", `M${x(RANGES[last]) + (l.s === nyk ? radius(l.s.points[last].fga) : 3) + 3},${l.y0} L${lx - 4},${l.y}`)
+      .attr("stroke", l.s.color).attr("stroke-width", 1.25).attr("fill", "none");
+    const t = g.append("text").attr("x", lx).attr("y", l.y).attr("dy", "0.32em");
+    t.append("tspan").attr("class", "end-name").text(l.s.short);
+    t.append("tspan").attr("class", "end-value").attr("dx", 6).text(`${Math.round(l.s.points[last].pct * 100)}%`);
+  }
+
+  // Hover: nearest highlighted dot within 32px.
+  const pts = shown.flatMap(s => s.points);
+  const delaunay = d3.Delaunay.from(pts, d => x(d.range), d => y(d.pct));
+  const ring = g.append("circle").attr("fill", "none").attr("stroke", "var(--text-primary)").attr("stroke-width", 1.5).attr("opacity", 0);
+  svg.on("pointermove", event => {
+    const [mx, my] = d3.pointer(event, g.node());
+    const d = pts[delaunay.find(mx, my)];
+    if (!d || Math.hypot(x(d.range) - mx, y(d.pct) - my) > 32) { ring.attr("opacity", 0); hideTooltip(); return; }
+    ring.attr("cx", x(d.range)).attr("cy", y(d.pct)).attr("r", (d.series === nyk ? radius(d.fga) : 3) + 3).attr("opacity", 1);
+    showTooltip(event, d);
+  }).on("pointerleave", () => { ring.attr("opacity", 0); hideTooltip(); });
+}
+
+function renderTable(container) {
+  const table = d3.select(container).append("div").attr("class", "table-wrap").append("table");
+  const head = table.append("thead").append("tr");
+  head.append("th").text("Team");
+  RANGES.forEach((r, i) => head.append("th").attr("class", i >= LATE_FROM ? "late" : null).text(`${r} sec`));
+  const body = table.append("tbody");
+  [nyk, sas, field].forEach(s => {
+    const tr = body.append("tr").attr("class", s === field ? "league" : null);
+    tr.append("td").html(`<span class="swatch" style="display:inline-block;vertical-align:middle;margin-right:7px;background:${s.color}"></span>${s.name}`);
+    s.points.forEach(d => tr.append("td").attr("class", d.fga < LOW_SAMPLE ? "low" : null)
+      .html(`${fmtPct(d.pct)}<span class="att">${d.fgm}/${d.fga}</span>`));
+  });
+}
+
+let view = "chart";
+d3.selectAll(".segmented button").on("click", function () {
+  view = this.dataset.view;
+  d3.selectAll(".segmented button").attr("aria-pressed", function () { return this.dataset.view === view; });
+  render();
+});
+function render() {
+  const container = document.getElementById("chart");
+  container.innerHTML = "";
+  hideTooltip();
+  if (view === "chart") renderChart(container); else renderTable(container);
+}
+render();
+let resizeTimer;
+window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(render, 120); });
+</script>
+</body>
+</html>
