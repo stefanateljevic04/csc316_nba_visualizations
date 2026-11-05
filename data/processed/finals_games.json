@@ -1,0 +1,57 @@
+{
+  "meta": {
+    "source": "stats.nba.com via nba_api",
+    "season": "2025-26",
+    "generated": "2026-11-05",
+    "notes": "2026 NBA Finals, New York Knicks vs San Antonio Spurs. Games numbered 1-5 by date. SAS score derived as NYK PTS - PLUS_MINUS."
+  },
+  "date_from": "2026-06-03",
+  "date_to": "2026-06-13",
+  "games": [
+    {
+      "game": 1,
+      "game_id": "0042500401",
+      "date": "2026-06-03",
+      "home": "SAS",
+      "nyk_pts": 105,
+      "sas_pts": 95,
+      "winner": "NYK"
+    },
+    {
+      "game": 2,
+      "game_id": "0042500402",
+      "date": "2026-06-05",
+      "home": "SAS",
+      "nyk_pts": 105,
+      "sas_pts": 104,
+      "winner": "NYK"
+    },
+    {
+      "game": 3,
+      "game_id": "0042500403",
+      "date": "2026-06-08",
+      "home": "NYK",
+      "nyk_pts": 111,
+      "sas_pts": 115,
+      "winner": "SAS"
+    },
+    {
+      "game": 4,
+      "game_id": "0042500404",
+      "date": "2026-06-10",
+      "home": "NYK",
+      "nyk_pts": 107,
+      "sas_pts": 106,
+      "winner": "NYK"
+    },
+    {
+      "game": 5,
+      "game_id": "0042500405",
+      "date": "2026-06-13",
+      "home": "SAS",
+      "nyk_pts": 94,
+      "sas_pts": 90,
+      "winner": "NYK"
+    }
+  ]
+}

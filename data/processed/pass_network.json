@@ -1,0 +1,860 @@
+{
+  "meta": {
+    "source": "stats.nba.com via nba_api",
+    "season": "2025-26",
+    "generated": "2026-11-05",
+    "notes": "Finals games only (Playoffs vs opponent, Finals date range). Built from NBA player-tracking pass data (PlayerDashPtPass, PassesMade only, so each passer->receiver pair is counted once). Tracked assists can differ slightly from box-score assists: NYK 103 tracked vs 104 box score, SAS 108 tracked vs 108 box score. links include pairs with ast >= 1; passes is the total passes from source to target. Node ast/passes = made by that player; *_received = received from teammates."
+  },
+  "teams": {
+    "NYK": {
+      "nodes": [
+        {
+          "id": 1628973,
+          "name": "Jalen Brunson",
+          "position": "G",
+          "min": 195.8,
+          "gp": 5,
+          "ast": 23,
+          "passes": 338,
+          "ast_received": 16,
+          "passes_received": 422,
+          "box_ast": 23
+        },
+        {
+          "id": 1628404,
+          "name": "Josh Hart",
+          "position": "G",
+          "min": 151.8,
+          "gp": 5,
+          "ast": 22,
+          "passes": 260,
+          "ast_received": 10,
+          "passes_received": 202,
+          "box_ast": 23
+        },
+        {
+          "id": 1628969,
+          "name": "Mikal Bridges",
+          "position": "G-F",
+          "min": 164.5,
+          "gp": 5,
+          "ast": 17,
+          "passes": 186,
+          "ast_received": 14,
+          "passes_received": 173,
+          "box_ast": 17
+        },
+        {
+          "id": 1626157,
+          "name": "Karl-Anthony Towns",
+          "position": "C-F",
+          "min": 154.8,
+          "gp": 5,
+          "ast": 12,
+          "passes": 178,
+          "ast_received": 12,
+          "passes_received": 171,
+          "box_ast": 12
+        },
+        {
+          "id": 1630631,
+          "name": "Jose Alvarado",
+          "position": "G",
+          "min": 60.4,
+          "gp": 5,
+          "ast": 7,
+          "passes": 115,
+          "ast_received": 4,
+          "passes_received": 119,
+          "box_ast": 7
+        },
+        {
+          "id": 1630540,
+          "name": "Miles McBride",
+          "position": "G",
+          "min": 66.5,
+          "gp": 5,
+          "ast": 7,
+          "passes": 61,
+          "ast_received": 4,
+          "passes_received": 63,
+          "box_ast": 7
+        },
+        {
+          "id": 1628384,
+          "name": "OG Anunoby",
+          "position": "F-G",
+          "min": 180.1,
+          "gp": 5,
+          "ast": 5,
+          "passes": 150,
+          "ast_received": 24,
+          "passes_received": 140,
+          "box_ast": 5
+        },
+        {
+          "id": 1629013,
+          "name": "Landry Shamet",
+          "position": "G",
+          "min": 120.5,
+          "gp": 5,
+          "ast": 5,
+          "passes": 93,
+          "ast_received": 12,
+          "passes_received": 101,
+          "box_ast": 5
+        },
+        {
+          "id": 1629011,
+          "name": "Mitchell Robinson",
+          "position": "C-F",
+          "min": 67.2,
+          "gp": 5,
+          "ast": 3,
+          "passes": 51,
+          "ast_received": 4,
+          "passes_received": 35,
+          "box_ast": 3
+        },
+        {
+          "id": 203903,
+          "name": "Jordan Clarkson",
+          "position": "G",
+          "min": 29.7,
+          "gp": 4,
+          "ast": 1,
+          "passes": 20,
+          "ast_received": 3,
+          "passes_received": 28,
+          "box_ast": 1
+        },
+        {
+          "id": 1630574,
+          "name": "Ariel Hukporti",
+          "position": "C",
+          "min": 5.3,
+          "gp": 2,
+          "ast": 1,
+          "passes": 3,
+          "ast_received": 0,
+          "passes_received": 3,
+          "box_ast": 1
+        },
+        {
+          "id": 1631110,
+          "name": "Jeremy Sochan",
+          "position": "F",
+          "min": 3.3,
+          "gp": 3,
+          "ast": 0,
+          "passes": 7,
+          "ast_received": 0,
+          "passes_received": 5,
+          "box_ast": 0
+        }
+      ],
+      "links": [
+        {
+          "source": 1628404,
+          "target": 1628973,
+          "ast": 6,
+          "passes": 121
+        },
+        {
+          "source": 1628973,
+          "target": 1628384,
+          "ast": 6,
+          "passes": 46
+        },
+        {
+          "source": 1628404,
+          "target": 1628384,
+          "ast": 6,
+          "passes": 28
+        },
+        {
+          "source": 1628969,
+          "target": 1628973,
+          "ast": 5,
+          "passes": 79
+        },
+        {
+          "source": 1628973,
+          "target": 1628404,
+          "ast": 4,
+          "passes": 85
+        },
+        {
+          "source": 1628973,
+          "target": 1628969,
+          "ast": 4,
+          "passes": 72
+        },
+        {
+          "source": 1628404,
+          "target": 1626157,
+          "ast": 4,
+          "passes": 34
+        },
+        {
+          "source": 1628973,
+          "target": 1629013,
+          "ast": 4,
+          "passes": 32
+        },
+        {
+          "source": 1626157,
+          "target": 1628384,
+          "ast": 4,
+          "passes": 23
+        },
+        {
+          "source": 1626157,
+          "target": 1628969,
+          "ast": 3,
+          "passes": 23
+        },
+        {
+          "source": 1628969,
+          "target": 1628384,
+          "ast": 3,
+          "passes": 12
+        },
+        {
+          "source": 1626157,
+          "target": 1628973,
+          "ast": 2,
+          "passes": 55
+        },
+        {
+          "source": 1630631,
+          "target": 1626157,
+          "ast": 2,
+          "passes": 38
+        },
+        {
+          "source": 1628969,
+          "target": 1628404,
+          "ast": 2,
+          "passes": 35
+        },
+        {
+          "source": 1628404,
+          "target": 1628969,
+          "ast": 2,
+          "passes": 32
+        },
+        {
+          "source": 1626157,
+          "target": 1628404,
+          "ast": 2,
+          "passes": 25
+        },
+        {
+          "source": 1628969,
+          "target": 1626157,
+          "ast": 2,
+          "passes": 22
+        },
+        {
+          "source": 1628969,
+          "target": 1630631,
+          "ast": 2,
+          "passes": 16
+        },
+        {
+          "source": 1630631,
+          "target": 1629013,
+          "ast": 2,
+          "passes": 14
+        },
+        {
+          "source": 1630540,
+          "target": 1626157,
+          "ast": 2,
+          "passes": 12
+        },
+        {
+          "source": 1630540,
+          "target": 1629013,
+          "ast": 2,
+          "passes": 7
+        },
+        {
+          "source": 1628969,
+          "target": 1629013,
+          "ast": 2,
+          "passes": 6
+        },
+        {
+          "source": 1630540,
+          "target": 1628969,
+          "ast": 2,
+          "passes": 5
+        },
+        {
+          "source": 1628384,
+          "target": 1628973,
+          "ast": 1,
+          "passes": 68
+        },
+        {
+          "source": 1628973,
+          "target": 1626157,
+          "ast": 1,
+          "passes": 47
+        },
+        {
+          "source": 1629011,
+          "target": 1628973,
+          "ast": 1,
+          "passes": 27
+        },
+        {
+          "source": 1628973,
+          "target": 1630540,
+          "ast": 1,
+          "passes": 22
+        },
+        {
+          "source": 1629013,
+          "target": 1630631,
+          "ast": 1,
+          "passes": 18
+        },
+        {
+          "source": 1628404,
+          "target": 1629013,
+          "ast": 1,
+          "passes": 17
+        },
+        {
+          "source": 1628384,
+          "target": 1628969,
+          "ast": 1,
+          "passes": 15
+        },
+        {
+          "source": 1628973,
+          "target": 1629011,
+          "ast": 1,
+          "passes": 15
+        },
+        {
+          "source": 1629013,
+          "target": 1628404,
+          "ast": 1,
+          "passes": 15
+        },
+        {
+          "source": 1630631,
+          "target": 1628384,
+          "ast": 1,
+          "passes": 12
+        },
+        {
+          "source": 1630631,
+          "target": 1628973,
+          "ast": 1,
+          "passes": 11
+        },
+        {
+          "source": 1630631,
+          "target": 1630540,
+          "ast": 1,
+          "passes": 11
+        },
+        {
+          "source": 1629013,
+          "target": 1628384,
+          "ast": 1,
+          "passes": 10
+        },
+        {
+          "source": 1628973,
+          "target": 1630631,
+          "ast": 1,
+          "passes": 9
+        },
+        {
+          "source": 1626157,
+          "target": 1629013,
+          "ast": 1,
+          "passes": 8
+        },
+        {
+          "source": 1628384,
+          "target": 1626157,
+          "ast": 1,
+          "passes": 8
+        },
+        {
+          "source": 1628404,
+          "target": 1630540,
+          "ast": 1,
+          "passes": 7
+        },
+        {
+          "source": 1628973,
+          "target": 203903,
+          "ast": 1,
+          "passes": 7
+        },
+        {
+          "source": 1629011,
+          "target": 1628969,
+          "ast": 1,
+          "passes": 6
+        },
+        {
+          "source": 1628384,
+          "target": 1629011,
+          "ast": 1,
+          "passes": 5
+        },
+        {
+          "source": 1628404,
+          "target": 203903,
+          "ast": 1,
+          "passes": 5
+        },
+        {
+          "source": 1628404,
+          "target": 1629011,
+          "ast": 1,
+          "passes": 5
+        },
+        {
+          "source": 1628969,
+          "target": 1629011,
+          "ast": 1,
+          "passes": 5
+        },
+        {
+          "source": 1629013,
+          "target": 1628969,
+          "ast": 1,
+          "passes": 5
+        },
+        {
+          "source": 1630540,
+          "target": 1628384,
+          "ast": 1,
+          "passes": 4
+        },
+        {
+          "source": 1629011,
+          "target": 1628384,
+          "ast": 1,
+          "passes": 3
+        },
+        {
+          "source": 203903,
+          "target": 1628384,
+          "ast": 1,
+          "passes": 2
+        },
+        {
+          "source": 1629013,
+          "target": 1630540,
+          "ast": 1,
+          "passes": 2
+        },
+        {
+          "source": 1630574,
+          "target": 1628404,
+          "ast": 1,
+          "passes": 2
+        },
+        {
+          "source": 1628384,
+          "target": 203903,
+          "ast": 1,
+          "passes": 1
+        }
+      ],
+      "summary": {
+        "assist_pairs": 53,
+        "players_5plus_ast": 8,
+        "total_passes": 1462,
+        "total_ast": 103,
+        "box_score_ast": 104,
+        "players": 12
+      }
+    },
+    "SAS": {
+      "nodes": [
+        {
+          "id": 1628368,
+          "name": "De'Aaron Fox",
+          "position": "G",
+          "min": 182.6,
+          "gp": 5,
+          "ast": 30,
+          "passes": 231,
+          "ast_received": 11,
+          "passes_received": 262,
+          "box_ast": 30
+        },
+        {
+          "id": 1642264,
+          "name": "Stephon Castle",
+          "position": "G",
+          "min": 158.2,
+          "gp": 5,
+          "ast": 21,
+          "passes": 249,
+          "ast_received": 10,
+          "passes_received": 284,
+          "box_ast": 21
+        },
+        {
+          "id": 1642844,
+          "name": "Dylan Harper",
+          "position": "G",
+          "min": 155.2,
+          "gp": 5,
+          "ast": 15,
+          "passes": 191,
+          "ast_received": 17,
+          "passes_received": 203,
+          "box_ast": 15
+        },
+        {
+          "id": 1630170,
+          "name": "Devin Vassell",
+          "position": "G-F",
+          "min": 191.7,
+          "gp": 5,
+          "ast": 14,
+          "passes": 146,
+          "ast_received": 19,
+          "passes_received": 105,
+          "box_ast": 14
+        },
+        {
+          "id": 1641705,
+          "name": "Victor Wembanyama",
+          "position": "F-C",
+          "min": 198.6,
+          "gp": 5,
+          "ast": 13,
+          "passes": 203,
+          "ast_received": 27,
+          "passes_received": 224,
+          "box_ast": 13
+        },
+        {
+          "id": 1630577,
+          "name": "Julian Champagnie",
+          "position": "F",
+          "min": 157.5,
+          "gp": 5,
+          "ast": 9,
+          "passes": 149,
+          "ast_received": 14,
+          "passes_received": 120,
+          "box_ast": 9
+        },
+        {
+          "id": 1629640,
+          "name": "Keldon Johnson",
+          "position": "F-G",
+          "min": 75.0,
+          "gp": 5,
+          "ast": 3,
+          "passes": 53,
+          "ast_received": 7,
+          "passes_received": 50,
+          "box_ast": 3
+        },
+        {
+          "id": 1628436,
+          "name": "Luke Kornet",
+          "position": "C-F",
+          "min": 41.6,
+          "gp": 5,
+          "ast": 2,
+          "passes": 35,
+          "ast_received": 0,
+          "passes_received": 19,
+          "box_ast": 2
+        },
+        {
+          "id": 203084,
+          "name": "Harrison Barnes",
+          "position": "F",
+          "min": 17.0,
+          "gp": 2,
+          "ast": 1,
+          "passes": 13,
+          "ast_received": 0,
+          "passes_received": 6,
+          "box_ast": 1
+        },
+        {
+          "id": 1642868,
+          "name": "Carter Bryant",
+          "position": "F",
+          "min": 22.6,
+          "gp": 5,
+          "ast": 0,
+          "passes": 16,
+          "ast_received": 3,
+          "passes_received": 13,
+          "box_ast": 0
+        }
+      ],
+      "links": [
+        {
+          "source": 1642264,
+          "target": 1641705,
+          "ast": 10,
+          "passes": 75
+        },
+        {
+          "source": 1628368,
+          "target": 1641705,
+          "ast": 10,
+          "passes": 49
+        },
+        {
+          "source": 1628368,
+          "target": 1630577,
+          "ast": 7,
+          "passes": 37
+        },
+        {
+          "source": 1642844,
+          "target": 1630170,
+          "ast": 7,
+          "passes": 20
+        },
+        {
+          "source": 1628368,
+          "target": 1642844,
+          "ast": 6,
+          "passes": 45
+        },
+        {
+          "source": 1630170,
+          "target": 1628368,
+          "ast": 6,
+          "passes": 45
+        },
+        {
+          "source": 1630577,
+          "target": 1642844,
+          "ast": 5,
+          "passes": 27
+        },
+        {
+          "source": 1642264,
+          "target": 1630170,
+          "ast": 5,
+          "passes": 23
+        },
+        {
+          "source": 1628368,
+          "target": 1630170,
+          "ast": 4,
+          "passes": 29
+        },
+        {
+          "source": 1641705,
+          "target": 1628368,
+          "ast": 3,
+          "passes": 61
+        },
+        {
+          "source": 1641705,
+          "target": 1642264,
+          "ast": 3,
+          "passes": 57
+        },
+        {
+          "source": 1642844,
+          "target": 1641705,
+          "ast": 3,
+          "passes": 43
+        },
+        {
+          "source": 1630170,
+          "target": 1642264,
+          "ast": 3,
+          "passes": 39
+        },
+        {
+          "source": 1641705,
+          "target": 1630577,
+          "ast": 3,
+          "passes": 23
+        },
+        {
+          "source": 1642844,
+          "target": 1642264,
+          "ast": 2,
+          "passes": 58
+        },
+        {
+          "source": 1642264,
+          "target": 1630577,
+          "ast": 2,
+          "passes": 34
+        },
+        {
+          "source": 1630170,
+          "target": 1641705,
+          "ast": 2,
+          "passes": 26
+        },
+        {
+          "source": 1630170,
+          "target": 1642844,
+          "ast": 2,
+          "passes": 21
+        },
+        {
+          "source": 1641705,
+          "target": 1630170,
+          "ast": 2,
+          "passes": 15
+        },
+        {
+          "source": 1628368,
+          "target": 1629640,
+          "ast": 2,
+          "passes": 11
+        },
+        {
+          "source": 1642264,
+          "target": 1629640,
+          "ast": 2,
+          "passes": 11
+        },
+        {
+          "source": 1630577,
+          "target": 1642264,
+          "ast": 1,
+          "passes": 45
+        },
+        {
+          "source": 1641705,
+          "target": 1642844,
+          "ast": 1,
+          "passes": 41
+        },
+        {
+          "source": 1642264,
+          "target": 1642844,
+          "ast": 1,
+          "passes": 40
+        },
+        {
+          "source": 1630577,
+          "target": 1628368,
+          "ast": 1,
+          "passes": 38
+        },
+        {
+          "source": 1630577,
+          "target": 1641705,
+          "ast": 1,
+          "passes": 23
+        },
+        {
+          "source": 1629640,
+          "target": 1642264,
+          "ast": 1,
+          "passes": 13
+        },
+        {
+          "source": 1628436,
+          "target": 1642844,
+          "ast": 1,
+          "passes": 12
+        },
+        {
+          "source": 1642844,
+          "target": 1629640,
+          "ast": 1,
+          "passes": 12
+        },
+        {
+          "source": 1642844,
+          "target": 1630577,
+          "ast": 1,
+          "passes": 11
+        },
+        {
+          "source": 1630170,
+          "target": 1630577,
+          "ast": 1,
+          "passes": 9
+        },
+        {
+          "source": 1629640,
+          "target": 1641705,
+          "ast": 1,
+          "passes": 6
+        },
+        {
+          "source": 1641705,
+          "target": 1629640,
+          "ast": 1,
+          "passes": 6
+        },
+        {
+          "source": 1628436,
+          "target": 1628368,
+          "ast": 1,
+          "passes": 5
+        },
+        {
+          "source": 1628368,
+          "target": 1642868,
+          "ast": 1,
+          "passes": 4
+        },
+        {
+          "source": 1642844,
+          "target": 1642868,
+          "ast": 1,
+          "passes": 4
+        },
+        {
+          "source": 1629640,
+          "target": 1630170,
+          "ast": 1,
+          "passes": 3
+        },
+        {
+          "source": 1642264,
+          "target": 1642868,
+          "ast": 1,
+          "passes": 3
+        },
+        {
+          "source": 203084,
+          "target": 1642844,
+          "ast": 1,
+          "passes": 1
+        },
+        {
+          "source": 1630577,
+          "target": 1629640,
+          "ast": 1,
+          "passes": 1
+        }
+      ],
+      "summary": {
+        "assist_pairs": 40,
+        "players_5plus_ast": 6,
+        "total_passes": 1286,
+        "total_ast": 108,
+        "box_score_ast": 108,
+        "players": 10
+      }
+    }
+  }
+}
