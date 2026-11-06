@@ -1,5 +1,6 @@
 :root {
   font-family: system-ui, sans-serif;
+  view-transition-name: none;
   color: #15263e;
   background: #f7f5ef;
   font-synthesis: none;
@@ -59,6 +60,28 @@ h1 {
 }
 h2 { font-size: 1.55rem; letter-spacing: -.035em; }
 .chart-toolbar p { color: var(--muted); margin-top: .3rem; font-size: .93rem; }
+.chart-controls { display: flex; align-items: center; flex-wrap: wrap; gap: .65rem 1rem; }
+.view-options {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+}
+.view-options button {
+  min-height: 32px;
+  padding: .25rem .65rem;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: inherit;
+  font-size: .82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.view-options button:hover { background: #e3effc; }
+.view-options button[aria-pressed="true"] { background: #15263e; color: #fff; }
 .filter { display: flex; align-items: center; gap: .55rem; font-size: .82rem; font-weight: 700; }
 .filter select {
   min-height: 36px;
@@ -69,6 +92,16 @@ h2 { font-size: 1.55rem; letter-spacing: -.035em; }
   background: white;
 }
 .team-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.15rem; align-items: start; }
+.team-grid.single-team {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 760px;
+  margin-inline: auto;
+}
+::view-transition-group(network-NYK), ::view-transition-group(network-SAS) {
+  animation-duration: 260ms;
+  animation-timing-function: ease-in-out;
+}
+::view-transition { pointer-events: none; }
 .team-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
 .team-header {
   display: flex;

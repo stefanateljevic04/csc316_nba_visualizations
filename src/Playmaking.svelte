@@ -1,5 +1,5 @@
 <script>
-  import { onMount } from 'svelte';
+  import { flushSync, onMount } from 'svelte';
   import { json, max, scaleLinear } from 'd3';
   import dataUrl from '../data/processed/pass_network.json?url';
   import TeamNetwork from './TeamNetwork.svelte';
@@ -10,11 +10,27 @@
     { id: 'SAS', city: 'San Antonio', name: 'Spurs', color: '#465664', light: '#e9edf0' },
   ];
 
+  const views = [{ id: 'both', name: 'Both teams' }, ...teams];
+
+  let view = $state('both');
   let data = $state(null);
   let error = $state(false);
   let minimum = $state(1);
   let assistMax = $derived(data ? max(teams.flatMap(({ id }) => data.teams[id].links), (link) => link.ast) : 1);
   let strokeWidth = $derived(scaleLinear().domain([1, assistMax]).range([1, 5]));
+
+  function changeView(nextView) {
+    if (nextView === view) return;
+
+    if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      view = nextView;
+      return;
+    }
+
+    document.startViewTransition(() => {
+      flushSync(() => { view = nextView; });
+    });
+  }
 
   onMount(() => {
     const request = new AbortController();
@@ -55,19 +71,30 @@
           <h2 id="network-title">Who assisted whom?</h2>
           <p>Arrows run from passer to scorer. Thicker lines mean more assists.</p>
         </div>
-        <label class="filter">
-          Minimum assists per pair
-          <select bind:value={minimum}>
-            {#each Array.from({ length: assistMax }, (_, i) => i + 1) as value}
-              <option {value}>{value}+</option>
+        <div class="chart-controls">
+          <div class="view-options" role="group" aria-label="Team view">
+            {#each views as option (option.id)}
+              <button type="button" aria-pressed={view === option.id} onclick={() => changeView(option.id)}>
+                {option.name}
+              </button>
             {/each}
-          </select>
-        </label>
+          </div>
+          <label class="filter">
+            Minimum assists per pair
+            <select bind:value={minimum}>
+              {#each Array.from({ length: assistMax }, (_, i) => i + 1) as value}
+                <option {value}>{value}+</option>
+              {/each}
+            </select>
+          </label>
+        </div>
       </div>
 
-      <div class="team-grid">
+      <div class="team-grid" class:single-team={view !== 'both'}>
         {#each teams as team (team.id)}
-          <TeamNetwork {team} network={data.teams[team.id]} {minimum} {strokeWidth} />
+          <div hidden={view !== 'both' && view !== team.id} style:view-transition-name="network-{team.id}">
+            <TeamNetwork {team} network={data.teams[team.id]} {minimum} {strokeWidth} />
+          </div>
         {/each}
       </div>
       <details class="source">
