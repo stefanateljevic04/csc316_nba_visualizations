@@ -103,7 +103,7 @@ h2 { font-size: 1.55rem; letter-spacing: -.035em; }
 .player { cursor: pointer; outline: none; }
 .player.dimmed { opacity: .44; }
 .portrait { fill: var(--team-light); }
-.portrait-ring { fill: none; stroke: var(--team); stroke-width: 1.5; }
+.portrait-ring { fill: none; stroke: var(--team); stroke-width: 1.5; pointer-events: none; }
 .player.active .portrait-ring, .player:focus-visible .portrait-ring { stroke-width: 3.5; }
 .initials { fill: var(--team); font-size: 12px; font-weight: 800; }
 .player-label {
@@ -116,7 +116,15 @@ h2 { font-size: 1.55rem; letter-spacing: -.035em; }
   stroke-linejoin: round;
 }
 .text-button { border: 0; padding: .2rem 0; color: var(--team); background: transparent; cursor: pointer; text-decoration: underline; }
-.player-details { border-top: 1px solid var(--border); padding: .85rem 1rem 1rem; }
+.player-details {
+  /* Keep the courts stationary as different players' assist lists appear. */
+  block-size: 12rem;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  border-top: 1px solid var(--border);
+  padding: .85rem 1rem 1rem;
+}
+.player-details:focus-visible { outline-offset: -3px; }
 .details-heading { font-weight: 800; }
 .details-note { color: var(--muted); font-size: .82rem; margin-top: .25rem; }
 .detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; margin-top: .8rem; }

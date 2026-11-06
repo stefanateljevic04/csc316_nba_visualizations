@@ -153,7 +153,9 @@
     </svg>
   </div>
 
-  <div class="player-details" aria-live="polite">
+  <!-- svelte-ignore a11y_no_noninteractive_tabindex (Keyboard access to the pinned, scrollable details.) -->
+  <div class="player-details" role="region" aria-label="{team.name} player details"
+    aria-live="polite" tabindex={pinnedId !== null ? 0 : undefined}>
     {#if active}
       <p class="details-heading">{active.name}</p>
       <p class="details-note">{active.ast} assists made · {active.ast_received} received in the series</p>
