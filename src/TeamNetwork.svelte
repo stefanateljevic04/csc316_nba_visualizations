@@ -4,7 +4,7 @@
   let { team, network, minimum, strokeWidth } = $props();
   const width = 520;
   const height = 386;
-  const portraitRadius = 19;
+  const portraitRadius = 24;
 
   let pinnedId = $state(null);
   let hoveredId = $state(null);
@@ -139,15 +139,16 @@
               reset();
             }
           }}>
+          <ellipse cx="0" cy="4" rx={portraitRadius + 8} ry={portraitRadius + 10} fill="transparent" />
           <circle class="portrait" r={portraitRadius} />
           {#if !portraits.has(player.id)}
             <text class="initials" text-anchor="middle" y="4">{player.initials}</text>
           {/if}
           <image href="https://cdn.nba.com/headshots/nba/latest/260x190/{player.id}.png"
-            x="-29" y="-18" width="58" height="42" clip-path="url(#{team.id}-portrait-{player.id})"
+            x="-36.5" y="-23" width="73" height="53" clip-path="url(#{team.id}-portrait-{player.id})"
             onload={() => { portraits = new Set([...portraits, player.id]); }} />
           <circle class="portrait-ring" r={portraitRadius} />
-          <text class="player-label" text-anchor="middle" y="33">{player.label}</text>
+          <text class="player-label" text-anchor="middle" y={portraitRadius + 14}>{player.label}</text>
         </g>
       {/each}
     </svg>

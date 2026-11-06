@@ -15,7 +15,7 @@ h1, h2, h3, h4, p, dl, dd { margin: 0; }
 button, select { font: inherit; }
 :focus-visible { outline: 3px solid #1253a1; outline-offset: 3px; }
 
-.page-width { width: min(1120px, calc(100% - 48px)); margin-inline: auto; }
+.page-width { width: min(1320px, calc(100% - 48px)); margin-inline: auto; }
 .masthead { background: #15263e; color: #fff; }
 .masthead-inner {
   min-height: 46px;
@@ -135,9 +135,12 @@ h2 { font-size: 1.55rem; letter-spacing: -.035em; }
 .source summary { cursor: pointer; font-weight: 700; }
 .source p { margin-top: .4rem; }
 
+@media (max-width: 880px) {
+  .team-grid { grid-template-columns: minmax(0, 1fr); max-width: 680px; margin-inline: auto; }
+}
+
 @media (max-width: 720px) {
   .page-width { width: calc(100% - 28px); }
   .hero { padding-block: 2rem 1.55rem; }
   .desktop-break { display: none; }
-  .team-grid { grid-template-columns: minmax(0, 1fr); }
 }
