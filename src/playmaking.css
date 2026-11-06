@@ -118,7 +118,7 @@ h2 { font-size: 1.55rem; letter-spacing: -.035em; }
 .text-button { border: 0; padding: .2rem 0; color: var(--team); background: transparent; cursor: pointer; text-decoration: underline; }
 .player-details {
   /* Keep the courts stationary as different players' assist lists appear. */
-  block-size: 12rem;
+  block-size: 20rem;
   overflow-y: auto;
   scrollbar-gutter: stable;
   border-top: 1px solid var(--border);
@@ -143,4 +143,5 @@ h2 { font-size: 1.55rem; letter-spacing: -.035em; }
   .page-width { width: calc(100% - 28px); }
   .hero { padding-block: 2rem 1.55rem; }
   .desktop-break { display: none; }
+  .player-details { block-size: 22rem; }
 }
