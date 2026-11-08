@@ -1,7 +1,7 @@
 <script>
   import { ascending, descending, pointRadial, sort } from 'd3';
 
-  let { team, network, minimum, strokeWidth } = $props();
+  let { team, network, minimum, strokeWidth, focusId = null } = $props();
   const width = 520;
   const height = 386;
   const portraitRadius = 24;
@@ -25,7 +25,7 @@
   }));
   let byId = $derived(new Map(players.map((player) => [player.id, player])));
   let links = $derived(network.links.filter((link) => link.ast >= minimum));
-  let activeId = $derived(pinnedId ?? hoveredId ?? focusedId);
+  let activeId = $derived(pinnedId ?? hoveredId ?? focusedId ?? focusId);
   let active = $derived(byId.get(activeId));
   let incoming = $derived(active ? links.filter((link) => link.target === active.id) : []);
   let outgoing = $derived(active ? links.filter((link) => link.source === active.id) : []);

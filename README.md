@@ -1,7 +1,80 @@
-# csc316_nba_visualizations
+# The Extra Pass — CSC316 NBA data story
 
-**Why did the Knicks win the 2026 NBA championship?** Data pipeline for the CSC316 D3 visualizations.
-Project rules and the data contract are in [`static/CLAUDE_datapipeline.md`](static/CLAUDE_datapipeline.md).
+**How did the Knicks win the 2026 NBA championship?** A scrollytelling website built with Svelte 5, D3 7, and Vite, using the team's existing visualizations and checked-in NBA datasets.
+
+## Run the website
+
+Install **Node.js 20.19+ or 22.12+** (with npm). From the repository root:
+
+```bash
+npm ci
+npm run dev
+```
+
+Open the **Local** URL printed by Vite, normally **http://localhost:5173/**. If that port is occupied, Vite prints a different port. Keep the terminal running while viewing the website; stop it with `Ctrl+C`.
+
+The homepage is the complete scrolling story. You do **not** need Python, NBA credentials, or a new data scrape to view it: all chart data is already in the repository. Serve the app with Vite instead of double-clicking `index.html`.
+
+### Build and preview the submission version
+
+```bash
+npm run build
+npm run preview
+```
+
+Open the URL printed by the preview command, normally **http://localhost:4173/**. `dist/` contains the deployable static website. Serve that entire directory with a static web server; opening `dist/index.html` directly from the filesystem will not load modules correctly.
+
+The build also copies the original standalone visualizations, their datasets, and a local D3 bundle into `dist/`, so the “Go deeper” links work in the built website. The main story uses D3 from npm. The original charts use their existing D3 CDN during development; the build replaces that dependency with the local bundle. Google Fonts and NBA player portraits are optional network requests: system fonts and player initials provide fallbacks.
+
+## Follow the story
+
+The structure follows the selected Milestone 6 storyboard: hook → three rising insights → main message → suggested next steps.
+
+1. **The hook:** a 4–1 Finals result, the five game scores, and a series scoring margin of just 12 points. The unverified betting odds in the sketch are not presented as sourced data.
+2. **The connection:** the existing directed passing network, with a shared assist-width scale, team switching, minimum-assist filtering, and player inspection. Scrolling highlights Josh Hart, then compares the Spurs.
+3. **The finish:** the team's quarter-scoring visualization adapted into the page. Scrolling emphasizes Q4, then opens Game 4; the selector lets readers inspect all five games and Game 5's comeback.
+4. **The decline:** the proposed Spurs two-point slope chart is now functional. Scrolling emphasizes the Finals and compares Fox and Wembanyama; every Spurs player is available in the selector. Attempt counts and missing values stay visible in a table, and small samples use hollow dots.
+5. **The takeaway:** shared creation, late-game execution, and declining opponent efficiency, followed by the process book's suggestions for San Antonio.
+6. **Go deeper:** the other working playoff shot-clock, positional-shooting, and regular-season shot-clock charts.
+
+Charts stay beside the narrative on desktop and above it on narrower screens. Scroll position changes the relevant chart state; manual controls remain usable within each step. The page includes chapter navigation, reading progress, keyboard-operable player selection, data tables, loading/error states, and reduced-motion support. The passing network preserves the process book's novel player-portrait / directional-assist view.
+
+The original full passing-network page is still available at **http://localhost:5173/?view=playmaking** (use your actual Vite port).
+
+## Data accuracy and scope
+
+The story loads `data/processed/*.json` with `d3.json()`. Headlines, comparison counts, scoring margins, and percentages come from those files. Dataset notes are available at the bottom of the page. No processed numbers were changed for this website.
+
+**Known pre-existing discrepancy:** `python3 -m pipeline.validate` currently passes **74 of 79 checks**. The five failures compare the current passing data with older Milestone 6 targets:
+
+| Measure | Current dataset | Older target |
+|---|---:|---:|
+| Knicks assist connections | 53 | 52 |
+| Spurs assist connections | 40 | 39 |
+| Knicks total passes | 1,462 | 1,452 |
+| Spurs total passes | 1,286 | 1,273 |
+| Spurs tracked assists | 108 | 107 |
+
+The website uses the current dataset (including 103 Knicks tracked assists) rather than repeating the earlier figures. Reconcile these differences in the process book before the final submission; do not change validation targets simply to make the check pass. Tracked assists and box-score assists are separate measures.
+
+“Team chemistry,” “experience,” and “pressure management” remain the storyboard's interpretations. These charts show descriptive patterns, not a causal test of those ideas. The all-playoffs shooting stage includes the Finals.
+
+## Website files
+
+| File | Purpose |
+|---|---|
+| `src/App.svelte` | Story, data-derived text, navigation, game scores, sources |
+| `src/ScrollChapter.svelte` | Sticky layout and scroll-driven narrative steps |
+| `src/NetworkStory.svelte` | Story controls around the existing `TeamNetwork.svelte` |
+| `src/QuarterStory.svelte` | Series/game quarter scoring with D3 scales and paths |
+| `src/ShootingStory.svelte` | Team/player two-point shooting with D3 scales and paths |
+| `src/story-data.js` | Parallel, abortable loading of the four processed JSON files |
+| `src/story.css` | Responsive editorial design and reduced-motion styles |
+| `scripts/copy-static.mjs` | Package original charts, data, and local D3 into `dist/` |
+
+For a code submission, include source files, `package.json`, `package-lock.json`, and the checked-in data. Omit `node_modules/` and virtual environments; teammates can recreate dependencies with `npm ci`. This website change does not modify the process-book PDF or assemble the team's final submission ZIP.
+
+Project pipeline rules and the data contract are in [`static/CLAUDE_datapipeline.md`](static/CLAUDE_datapipeline.md).
 
 ## Running the pipeline
 
@@ -128,7 +201,7 @@ Commonly useful endpoints:
 ### Sketch 3: Shot Clock Pressure (`visualizations/shot_clock_pressure/`)
 
 FG% by shot-clock range for five high-volume scorers, with the league average for reference.
-Open `index.html` in a browser. URL options for screenshots: `?theme=light|dark`, `?view=combined|multiples|table`.
+With Vite running, open `/visualizations/shot_clock_pressure/index.html`. URL options for screenshots: `?theme=light|dark`, `?view=combined|multiples|table`.
 
 - Rebuild the data: `.venv/bin/python scripts/build_shot_clock_data.py` (writes `data.js` + `data/shot_clock_fg_2025-26.csv`)
 - Change the players: edit `PLAYERS` at the top of the script in `index.html` (any of the top-30 shooters in `data.js`)
