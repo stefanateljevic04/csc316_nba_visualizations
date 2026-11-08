@@ -64,14 +64,51 @@
   if (forcedTheme) document.documentElement.dataset.theme = forcedTheme;
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
-<script src="fourth_q_data.js"></script>
 <script>
-// ---- Data: every number on the page is computed from this, so text can't drift from it.
-const RAW = window.FINALS_QUARTER_DATA;
+// ---- Data: the shared pipeline's processed JSON (python -m pipeline.transform).
+// Every number on the page is computed from it, so text can't drift from the data.
+const DATA_DIR = "../../data/processed/";
+
+Promise.all([d3.json(DATA_DIR + "quarters.json"), d3.json(DATA_DIR + "finals_games.json")])
+  .then(([quarters, finals]) => render(quarters, finals))
+  .catch(err => {
+    d3.select("#chart").append("p").attr("class", "subtitle")
+      .text("Couldn't load data/processed/*.json. Serve the repo root over HTTP (python3 -m http.server) rather than opening the file directly.");
+    console.error(err);
+  });
+
+// Reshape pipeline rows (team × game × quarter) into what the page draws.
+function prepare(quarters, finals) {
+  const regulation = quarters.rows.filter(r => r.quarter <= 4);
+  const pts = d3.rollup(regulation, v => d3.sum(v, r => r.pts), r => r.game, r => r.team, r => r.quarter);
+  const totals = [1, 2, 3, 4].map(q => ({
+    quarter: `Q${q}`,
+    nyk: d3.sum(regulation.filter(r => r.team === "NYK" && r.quarter === q), r => r.pts),
+    sas: d3.sum(regulation.filter(r => r.team === "SAS" && r.quarter === q), r => r.pts),
+  }));
+  const games = finals.games.map(g => {
+    const p = (team, q) => pts.get(g.game)?.get(team)?.get(q) ?? 0;
+    const row = { game: g.game, game_id: g.game_id, date: g.date,
+                  nyk_final: g.nyk_pts, sas_final: g.sas_pts, winner: g.winner };
+    for (const q of [1, 2, 3, 4]) { row[`nyk_q${q}`] = p("NYK", q); row[`sas_q${q}`] = p("SAS", q); }
+    row.nyk_through_q3 = row.nyk_q1 + row.nyk_q2 + row.nyk_q3;
+    row.sas_through_q3 = row.sas_q1 + row.sas_q2 + row.sas_q3;
+    row.nyk_margin_entering_q4 = row.nyk_through_q3 - row.sas_through_q3;
+    return row;
+  });
+  return {
+    source: `${quarters.meta.source} (TeamGameLogs by period)`,
+    totals, games,
+    comebackGames: quarters.annotations.map(a => a.game),
+  };
+}
+
+function render(quarters, finals) {
+const RAW = prepare(quarters, finals);
 const TOTALS = RAW.totals;
 const QUARTERS = TOTALS.map(d => d.quarter);
 const Q4 = TOTALS[3];
-const COMEBACK_GAMES = [4, 5];
+const COMEBACK_GAMES = RAW.comebackGames;
 const NYK_COLOR = "var(--series-2)", SAS_COLOR = "var(--text-secondary)";
 const Y_DOMAIN = [0, 180];
 
@@ -86,7 +123,7 @@ const difference = d => (gap(d) === 0 ? "Tied" : gap(d) > 0 ? `Knicks +${gap(d)}
 // ---- Text ------------------------------------------------------------------
 d3.select("#dek").html(
   `San Antonio led through the first three quarters overall, but New York outscored them <span class="nowrap">${Q4.nyk}–${Q4.sas}</span> ` +
-  `in fourth quarters and erased late deficits in Games 4 and 5.`);
+  `in fourth quarters and erased late deficits in Games ${COMEBACK_GAMES.join(" and ")}.`);
 d3.select("#source").text(`Source: ${RAW.source}. 2026 NBA Finals, Knicks vs Spurs, Games 1–${RAW.games.length}.`);
 
 // ---- Comeback callouts ------------------------------------------------------
@@ -241,6 +278,7 @@ const container = document.getElementById("chart");
 renderChart(container);
 let resizeTimer;
 window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => renderChart(container), 120); });
+}
 </script>
 </body>
 </html>
