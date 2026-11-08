@@ -1,0 +1,184 @@
+<script>
+  import { ascending, descending, pointRadial, sort } from 'd3';
+
+  let { team, network, minimum, strokeWidth } = $props();
+  const width = 520;
+  const height = 386;
+  const portraitRadius = 24;
+
+  let pinnedId = $state(null);
+  let hoveredId = $state(null);
+  let focusedId = $state(null);
+  let portraits = $state(new Set());
+
+  let players = $derived(sort(network.nodes, (a, b) =>
+    descending(a.ast, b.ast) || ascending(a.name, b.name)
+  ).map((player, index, roster) => {
+    const [x, y] = pointRadial(index * Math.PI * 2 / roster.length, 1);
+    return {
+      ...player,
+      x: width / 2 + x * 189,
+      y: height / 2 + y * 139,
+      label: player.name.split(' ').at(-1),
+      initials: player.name.split(' ').map((part) => part[0]).join(''),
+    };
+  }));
+  let byId = $derived(new Map(players.map((player) => [player.id, player])));
+  let links = $derived(network.links.filter((link) => link.ast >= minimum));
+  let activeId = $derived(pinnedId ?? hoveredId ?? focusedId);
+  let active = $derived(byId.get(activeId));
+  let incoming = $derived(active ? links.filter((link) => link.target === active.id) : []);
+  let outgoing = $derived(active ? links.filter((link) => link.source === active.id) : []);
+  let connected = $derived(new Set([
+    ...incoming.map((link) => link.source), ...outgoing.map((link) => link.target),
+  ]));
+
+  function arrowPath(link) {
+    const source = byId.get(link.source);
+    const target = byId.get(link.target);
+    const dx = target.x - source.x;
+    const dy = target.y - source.y;
+    const length = Math.hypot(dx, dy);
+    // Bend to one side so that reciprocal connections remain distinguishable.
+    const bend = Math.min(length * 0.19, 47);
+    const cx = (source.x + target.x) / 2 - dy / length * bend;
+    const cy = (source.y + target.y) / 2 + dx / length * bend;
+    const start = inset(source, cx, cy, portraitRadius + 2);
+    const end = inset(target, cx, cy, portraitRadius + 4);
+    return `M ${start} Q ${cx} ${cy} ${end}`;
+  }
+
+  function inset(player, x, y, distance) {
+    const dx = x - player.x;
+    const dy = y - player.y;
+    const length = Math.hypot(dx, dy);
+    return [player.x + dx / length * distance, player.y + dy / length * distance];
+  }
+
+  function toggle(id) {
+    pinnedId = pinnedId === id ? null : id;
+  }
+
+  function reset() {
+    pinnedId = null;
+    hoveredId = null;
+    focusedId = null;
+  }
+</script>
+
+<article class="team-card" style:--team={team.color} style:--team-light={team.light}>
+  <header class="team-header">
+    <div>
+      <p class="team-city">{team.city}</p>
+      <h3>{team.name}</h3>
+    </div>
+    <span class="team-code">{team.id}</span>
+  </header>
+  <dl class="scoreboard">
+    <div><dt>Assist pairs</dt><dd>{network.summary.assist_pairs}</dd></div>
+    <div><dt>Players with 5+ assists</dt><dd>{network.summary.players_5plus_ast}</dd></div>
+    <div><dt>Tracked assists</dt><dd>{network.summary.total_ast}</dd></div>
+  </dl>
+
+  <div class="graph">
+    <p class="graph-caption">
+      <span>{links.length} of {network.links.length} connections shown</span>
+      {#if pinnedId !== null}
+        <button class="text-button" onclick={reset}>Clear selection</button>
+      {/if}
+    </p>
+    <svg viewBox="0 0 {width} {height}" role="group" aria-label="{team.city} {team.name} directed assist network">
+      <defs>
+        <marker id="{team.id}-arrow" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8"
+          viewBox="0 0 8 8" refX="8" refY="4" orient="auto">
+          <path class="arrowhead" d="M0 0 L8 4 L0 8 Z" />
+        </marker>
+        {#each players as player (player.id)}
+          <clipPath id="{team.id}-portrait-{player.id}">
+            <circle r={portraitRadius} />
+          </clipPath>
+        {/each}
+      </defs>
+
+      <g class="court" aria-hidden="true">
+        <rect x="18" y="22" width="484" height="342" rx="5" />
+        <path d="M260 22V364 M18 150H100V236H18 M502 150H420V236H502
+                 M18 56H43 A143 143 0 0 1 43 330H18
+                 M502 56H477 A143 143 0 0 0 477 330H502" />
+        <circle cx="260" cy="193" r="48" />
+        <circle cx="100" cy="193" r="43" />
+        <circle cx="420" cy="193" r="43" />
+      </g>
+
+      <g aria-hidden="true">
+        {#each sort(links, (link) => link.ast) as link (`${link.source}-${link.target}`)}
+          {@const highlighted = link.source === activeId || link.target === activeId}
+          <path class="connection" class:highlighted class:dimmed={active && !highlighted}
+            d={arrowPath(link)} stroke-width={strokeWidth(link.ast)} marker-end="url(#{team.id}-arrow)">
+            <title>{byId.get(link.source).name} → {byId.get(link.target).name}: {`${link.ast} ${link.ast === 1 ? 'assist' : 'assists'}`}</title>
+          </path>
+        {/each}
+      </g>
+
+      {#each players as player (player.id)}
+        <g class="player" class:active={player.id === activeId}
+          class:dimmed={active && player.id !== activeId && !connected.has(player.id)}
+          transform="translate({player.x} {player.y})" role="button" tabindex="0"
+          aria-label="{player.name}, {player.ast} assists made and {player.ast_received} received"
+          aria-pressed={pinnedId === player.id}
+          onpointerenter={() => { hoveredId = player.id; }}
+          onpointerleave={() => { hoveredId = null; }}
+          onfocus={() => { focusedId = player.id; }}
+          onblur={() => { focusedId = null; }}
+          onclick={() => toggle(player.id)}
+          onkeydown={(event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault();
+              toggle(player.id);
+            } else if (event.key === 'Escape') {
+              reset();
+            }
+          }}>
+          <ellipse cx="0" cy="4" rx={portraitRadius + 8} ry={portraitRadius + 10} fill="transparent" />
+          <circle class="portrait" r={portraitRadius} />
+          {#if !portraits.has(player.id)}
+            <text class="initials" text-anchor="middle" y="4">{player.initials}</text>
+          {/if}
+          <image href="https://cdn.nba.com/headshots/nba/latest/260x190/{player.id}.png"
+            x="-36.5" y="-23" width="73" height="53" clip-path="url(#{team.id}-portrait-{player.id})"
+            onload={() => { portraits = new Set([...portraits, player.id]); }} />
+          <circle class="portrait-ring" r={portraitRadius} />
+          <text class="player-label" text-anchor="middle" y={portraitRadius + 14}>{player.label}</text>
+        </g>
+      {/each}
+    </svg>
+  </div>
+
+  <!-- svelte-ignore a11y_no_noninteractive_tabindex (Keyboard access to the pinned, scrollable details.) -->
+  <div class="player-details" role="region" aria-label="{team.name} player details"
+    aria-live="polite" tabindex={pinnedId !== null ? 0 : undefined}>
+    {#if active}
+      <p class="details-heading">{active.name}</p>
+      <p class="details-note">{active.ast} assists made · {active.ast_received} received in the series</p>
+      <div class="detail-grid">
+        {#each [{ label: 'Assisted', rows: outgoing, teammate: 'target' }, { label: 'Assisted by', rows: incoming, teammate: 'source' }] as group (group.label)}
+          <div>
+            <h4>{group.label}</h4>
+            {#if group.rows.length}
+              <ul>
+                {#each group.rows as link (link[group.teammate])}
+                  <li><span>{byId.get(link[group.teammate]).name}</span><strong>{link.ast}</strong></li>
+                {/each}
+              </ul>
+            {:else}
+              <p class="details-note">No connections at this filter.</p>
+            {/if}
+          </div>
+        {/each}
+      </div>
+    {:else}
+      <p class="details-heading">Explore a player</p>
+      <p class="details-note">Hover or focus to see their connections. Select a player to keep the details open.</p>
+    {/if}
+  </div>
+</article>

@@ -3,3 +3,6 @@ __pycache__/
 data/.cache/
 *.pyc
 .DS_Store
+
+node_modules/
+dist/

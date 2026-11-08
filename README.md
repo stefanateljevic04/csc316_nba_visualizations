@@ -139,3 +139,22 @@ Series total points per quarter for both teams, with the Game 4 and 5 comebacks 
 Reads `data/processed/quarters.json` and `data/processed/finals_games.json` from the shared pipeline with `d3.json`,
 so serve the repo root over HTTP (e.g. `python3 -m http.server`) and open
 `http://localhost:8000/visualizations/insight_charts/fourth_q_knicks_viz.html`.
+
+## Sketch 15 — Finals playmaking
+
+From the repository root, with Node.js 20.19+ or 22.12+:
+
+```bash
+npm ci
+npm run dev
+```
+
+Open the local URL printed by Vite. Both teams use the same assist-to-line-width
+scale. Filter by minimum assists per passer-to-scorer pair, or select a player to
+inspect their outgoing and incoming assists. The SVG uses D3 to lay out the
+players and scale the links, and Svelte renders the network and controls.
+
+The view loads the checked-in `data/processed/pass_network.json` with D3.
+NBA player portraits fall back to initials if the images can't load. Run
+`npm run build` to generate a static build in `dist/`, and
+`npm run preview` to check that build locally.
