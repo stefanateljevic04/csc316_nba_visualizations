@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Knicks Positional Shooting</title>
+<link rel="stylesheet" href="../shot_clock_pressure/style.css">
+<style>
+  :root { --div-pos: #2a78d6; --div-neg: #e34948; --div-mid: #f0efec; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --div-pos: #3987e5; --div-neg: #e66767; --div-mid: #383835; }
+  }
+  :root[data-theme="dark"] { --div-pos: #3987e5; --div-neg: #e66767; --div-mid: #383835; }
+
+  .panel-head { display: flex; align-items: baseline; gap: 10px; margin: 0 0 10px; }
+  .panel-head h2 { margin: 0; font-size: 17px; }
+  .secondary .panel-head h2 { font-size: 14px; color: var(--text-secondary); }
+
+  .heat { display: grid; gap: 3px; align-items: stretch; }
+  .heat .colhead { font-size: 12px; font-weight: 600; color: var(--text-secondary); padding: 0 4px 4px; text-align: center; align-self: end; }
+  .heat .colhead.keycol { color: var(--text-primary); }
+  .heat .rowhead { padding: 8px 10px 8px 0; display: flex; flex-direction: column; justify-content: center; }
+  .heat .rowhead b { font-size: 14px; }
+  .heat .rowhead span { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .cell {
+    border-radius: 6px; padding: 10px 6px; text-align: center; font-variant-numeric: tabular-nums;
+    display: flex; flex-direction: column; justify-content: center; gap: 1px; cursor: default; position: relative;
+  }
+  .cell .v { font-size: 18px; font-weight: 650; }
+  .cell .d { font-size: 12px; font-weight: 600; }
+  .cell .n { font-size: 11px; opacity: 0.75; }
+  .cell.keycol { outline: 2px solid var(--text-primary); outline-offset: -2px; }
+  .cell.low { background: repeating-linear-gradient(135deg, var(--zone) 0 5px, var(--surface) 5px 9px) !important; color: var(--muted) !important; }
+  .cell:hover { box-shadow: inset 0 0 0 2px var(--text-primary); }
+  .rank { display: flex; flex-direction: column; justify-content: center; align-items: center; font-variant-numeric: tabular-nums; }
+  .rank b { font-size: 16px; }
+  .rank span { font-size: 11.5px; color: var(--muted); }
+
+  .secondary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px 28px; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--grid); }
+  .secondary .heat .cell { padding: 6px 4px; }
+  .secondary .heat .cell .v { font-size: 14px; font-weight: 600; }
+  .secondary .heat .rowhead b { font-size: 13px; font-weight: 500; }
+
+  .callouts { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 13px; color: var(--text-secondary); }
+  .callouts b { color: var(--text-primary); }
+
+  .scale { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--text-secondary); flex-wrap: wrap; }
+  .scale .bar { width: 180px; height: 10px; border-radius: 3px; }
+  .scale .ends { display: flex; justify-content: space-between; width: 180px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  a { color: inherit; }
+  @media (max-width: 640px) {
+    .heat { gap: 2px; }
+    .cell { padding: 7px 2px; }
+    .cell .v { font-size: 14px; }
+    .cell .d, .cell .n { font-size: 10.5px; }
+    .heat .rowhead b { font-size: 13px; }
+    .heat .rowhead span { font-size: 11px; }
+    .rank b { font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="headline"></h1>
+  <p class="subtitle" id="dek"></p>
+
+  <div class="card">
+    <div class="toolbar">
+      <div class="scale" id="scale"></div>
+    </div>
+
+    <div id="knicks"></div>
+    <ul class="callouts" id="callouts"></ul>
+
+    <div class="secondary-grid">
+      <div class="secondary" id="spurs"></div>
+      <div class="secondary" id="field"></div>
+    </div>
+    <div class="tooltip" id="tooltip" role="status"></div>
+  </div>
+
+  <div class="notes">
+    <p id="source"></p>
+    <p>Positions are each player's first-listed NBA.com roster position (G-F counts as a guard, C-F as a center), so every
+      shot belongs to exactly one group. eFG% = (FGM + 0.5 × 3PM) ÷ FGA; TS% = PTS ÷ (2 × (FGA + 0.44 × FTA)).
+      Cell color = percentage points above (blue) or below (red) the same position on the other 15 playoff teams, pooled.
+      Hatched cells have fewer than <span class="low-n"></span> attempts and are not colored. Ranks count only teams with at
+      least <span class="low-n"></span> FGA at that position.</p>
+    <p><a href="insight1.html">← Insight 1: shot-clock pressure</a></p>
+  </div>
+</main>
+
+<script>
+  // ?theme=light or ?theme=dark forces a theme (handy for screenshots).
+  const forcedTheme = new URLSearchParams(location.search).get("theme");
+  if (forcedTheme) document.documentElement.dataset.theme = forcedTheme;
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="insight2_data.js"></script>
+<script>
+// ---- Configuration ---------------------------------------------------------
+const FOCUS = "NYK";
+const RIVAL = "SAS";
+const LOW_SAMPLE = 50;            // cells with fewer attempts are hatched, not colored
+const MAX_DIFF = 0.12;            // color saturates at ±12 percentage points
+const GROUPS = [
+  { key: "G", name: "Guards" },
+  { key: "F", name: "Forwards" },
+  { key: "C", name: "Centers" },
+];
+const METRICS = [
+  { key: "fg", label: "FG%", n: s => s.fga, v: s => s.fgm / s.fga, att: s => `${s.fgm}/${s.fga} FG` },
+  { key: "fg3", label: "3P%", n: s => s.fg3a, v: s => s.fg3m / s.fg3a, att: s => `${s.fg3m}/${s.fg3a} 3P` },
+  { key: "efg", label: "eFG%", n: s => s.fga, v: s => (s.fgm + 0.5 * s.fg3m) / s.fga, att: s => `${s.fga} FGA` },
+  { key: "ts", label: "TS%", n: s => s.fga, v: s => s.pts / (2 * (s.fga + 0.44 * s.fta)), att: s => `${s.pts} pts` },
+];
+const KEY_METRIC = "efg";
+
+// ---- Data ------------------------------------------------------------------
+const RAW = window.POSITION_SHOOTING_DATA;
+const STATS = ["fgm", "fga", "fg3m", "fg3a", "fta", "pts"];
+function pool(players) {
+  const s = Object.fromEntries(STATS.map(k => [k, d3.sum(players, p => p[k])]));
+  s.players = players.slice().sort((a, b) => b.fga - a.fga);
+  return s;
+}
+const teamKeys = [...new Set(RAW.players.map(p => p.team))];
+const byTeamGroup = (team, g) => pool(RAW.players.filter(p => p.team === team && p.group === g));
+const fieldPlayers = RAW.players.filter(p => p.team !== FOCUS);
+const field = Object.fromEntries(GROUPS.map(g => [g.key, pool(fieldPlayers.filter(p => p.group === g.key))]));
+const metric = key => METRICS.find(m => m.key === key);
+
+// Rank a team's position group on a metric among teams with enough attempts there.
+function rank(team, g, m) {
+  const vals = teamKeys.map(t => ({ t, s: byTeamGroup(t, g) })).filter(d => m.n(d.s) >= LOW_SAMPLE)
+    .map(d => ({ t: d.t, v: m.v(d.s) })).sort((a, b) => b.v - a.v);
+  const i = vals.findIndex(d => d.t === team);
+  return i < 0 ? null : { r: i + 1, of: vals.length };
+}
+
+const fmtPct = v => `${(v * 100).toFixed(1)}%`;
+const fmtPts = v => `${v > 0 ? "+" : v < 0 ? "−" : "±"}${Math.abs(v * 100).toFixed(1)}`;
+const fmtInt = d3.format(",");
+const ordinal = n => n + (["th", "st", "nd", "rd"][(n % 100 > 10 && n % 100 < 14) ? 0 : n % 10] || "th");
+const teamName = { NYK: "New York Knicks", SAS: "San Antonio Spurs" };
+
+// ---- Color -----------------------------------------------------------------
+const css = getComputedStyle(document.documentElement);
+const token = n => css.getPropertyValue(n).trim();
+const divColor = diff => {
+  const t = Math.max(-1, Math.min(1, diff / MAX_DIFF));
+  return d3.interpolateLab(token("--div-mid"), token(t >= 0 ? "--div-pos" : "--div-neg"))(Math.abs(t));
+};
+const inkOn = bg => (d3.lab(bg).l > 58 ? "#0b0b0b" : "#ffffff");
+d3.select("#scale").html(`
+  <span>Color = percentage points vs the same position on the rest of the playoff field</span>
+  <span><span class="bar" style="display:block;background:linear-gradient(90deg,${d3.range(-1, 1.01, 0.25).map(t => divColor(t * MAX_DIFF)).join(",")})"></span>
+  <span class="ends"><span>−${MAX_DIFF * 100}</span><span>0</span><span>+${MAX_DIFF * 100}</span></span></span>`);
+d3.selectAll(".low-n").text(LOW_SAMPLE);
+
+// ---- Headline (computed from the data) -------------------------------------
+const nyk = Object.fromEntries(GROUPS.map(g => [g.key, byTeamGroup(FOCUS, g.key)]));
+const km = metric(KEY_METRIC);
+const diffs = GROUPS.map(g => km.v(nyk[g.key]) - km.v(field[g.key]));
+const ranks = GROUPS.map(g => rank(FOCUS, g.key, km));
+const allAbove = diffs.every(d => d > 0);
+const topFourAll = teamKeys.filter(t => GROUPS.every(g => { const r = rank(t, g.key, km); return r && r.r <= 4; }));
+d3.select("#headline").text(allAbove
+  ? "Every Knicks position group outshot the rest of the playoff field"
+  : `Knicks ${GROUPS[diffs.indexOf(d3.max(diffs))].name.toLowerCase()} drove their playoff shooting edge`);
+d3.select("#dek").html(
+  GROUPS.map((g, i) => `${g.name} <b>${fmtPct(km.v(nyk[g.key]))}</b> eFG% (${fmtPts(diffs[i])}, ${ordinal(ranks[i].r)} of ${ranks[i].of})`).join(" · ") +
+  `. ${topFourAll.length === 1 && topFourAll[0] === FOCUS ? "No other playoff team ranked in the top 4 at all three positions." : ""}` +
+  ` Baseline: the same position on the other ${teamKeys.length - 1} playoff teams, pooled.`);
+d3.select("#source").text(`Source: ${RAW.source}, ${RAW.season} playoffs.`);
+
+// ---- Tooltip ---------------------------------------------------------------
+const tooltip = d3.select("#tooltip");
+function showTooltip(event, html) {
+  const box = document.querySelector(".card").getBoundingClientRect();
+  tooltip.html(html);
+  const tt = tooltip.node().getBoundingClientRect();
+  let x = event.clientX - box.left + 14, y = event.clientY - box.top - tt.height - 10;
+  if (x + tt.width > box.width) x = event.clientX - box.left - tt.width - 14;
+  if (y < 0) y = event.clientY - box.top + 16;
+  tooltip.style("left", `${x}px`).style("top", `${y}px`).style("opacity", 1);
+}
+const hideTooltip = () => tooltip.style("opacity", 0);
+
+// ---- Heatmap ---------------------------------------------------------------
+function heatmap(el, { title, groups, compare, showRank, showDiff }) {
+  const root = d3.select(el);
+  root.append("div").attr("class", "panel-head").html(`<h2>${title}</h2>`);
+  const narrow = el && document.querySelector(el).clientWidth < 560;
+  const cols = `minmax(${narrow ? 78 : showRank ? 150 : 110}px, 1.3fr) repeat(${METRICS.length}, minmax(0, 1fr))${showRank ? ` minmax(${narrow ? 40 : 64}px, 0.7fr)` : ""}`;
+  const grid = root.append("div").attr("class", "heat").style("grid-template-columns", cols);
+  grid.append("div");
+  METRICS.forEach(m => grid.append("div").attr("class", `colhead ${m.key === KEY_METRIC ? "keycol" : ""}`).text(m.label));
+  if (showRank) grid.append("div").attr("class", "colhead").text("eFG% rank");
+
+  const totalPts = d3.sum(GROUPS, g => groups[g.key].pts);
+  for (const g of GROUPS) {
+    const s = groups[g.key];
+    const share = s.pts / totalPts;
+    const names = s.players.slice(0, 3).map(p => p.name.split(" ").slice(-1)[0]).join(", ");
+    grid.append("div").attr("class", "rowhead").html(showRank
+      ? `<b>${g.name}</b><span>${fmtInt(s.fga)} FGA · ${Math.round(share * 100)}% of pts</span><span>${names}${s.players.length > 3 ? ` +${s.players.length - 3}` : ""}</span>`
+      : `<b>${g.name}</b><span>${fmtInt(s.fga)} FGA</span>`);
+    for (const m of METRICS) {
+      const n = m.n(s), v = n ? m.v(s) : null;
+      const base = m.v(field[g.key]);
+      const diff = v == null ? null : v - base;
+      const low = n < LOW_SAMPLE;
+      const bg = compare && !low ? divColor(diff) : token("--div-mid");
+      const cell = grid.append("div").attr("class", `cell ${low ? "low" : ""} ${showRank && m.key === KEY_METRIC ? "keycol" : ""}`)
+        .style("background", bg).style("color", inkOn(bg));
+      cell.append("span").attr("class", "v").text(v == null ? "–" : fmtPct(v));
+      if (compare && showDiff && v != null) cell.append("span").attr("class", "d").text(`${fmtPts(diff)} pts`);
+      cell.append("span").attr("class", "n").text(low ? `${m.att(s)} · small sample` : m.att(s));
+      cell.on("pointermove", e => showTooltip(e, `
+          <div class="tt-head">${title} · ${g.name} · ${m.label}</div>
+          <div class="tt-row"><span>${m.label}</span><b>${v == null ? "–" : fmtPct(v)}</b></div>
+          <div class="tt-row"><span>Attempts</span><b>${m.att(s)}</b></div>
+          ${compare && v != null ? `<div class="tt-row"><span>Rest of field (${fmtPct(base)})</span><b>${fmtPts(diff)} pts</b></div>` : ""}
+          <div class="tt-note">${s.players.slice(0, 4).map(p => `${p.name} (${p.position}) ${p.fga} FGA`).join("<br>")}${s.players.length > 4 ? `<br>+${s.players.length - 4} more` : ""}</div>
+          ${low ? `<div class="tt-note">Small sample: fewer than ${LOW_SAMPLE} attempts</div>` : ""}`))
+        .on("pointerleave", hideTooltip);
+    }
+    if (showRank) {
+      const r = rank(FOCUS, g.key, km);
+      grid.append("div").attr("class", "rank").html(r ? `<b>${ordinal(r.r)}</b><span>of ${r.of}</span>` : "<span>–</span>");
+    }
+  }
+}
+
+heatmap("#knicks", { title: teamName[FOCUS], groups: nyk, compare: true, showRank: true, showDiff: true });
+heatmap("#spurs", { title: teamName[RIVAL], groups: Object.fromEntries(GROUPS.map(g => [g.key, byTeamGroup(RIVAL, g.key)])), compare: true, showDiff: false });
+heatmap("#field", { title: `Baseline: other ${teamKeys.length - 1} playoff teams`, groups: field, compare: false });
+
+// ---- Callouts: sample-size context for the biggest gaps ---------------------
+const f = nyk.F, lead = f.players[0];
+const leadEfg = (lead.fgm + 0.5 * lead.fg3m) / lead.fga;
+const rest = pool(f.players.slice(1));
+d3.select("#callouts").html(`
+  <li><b>Largest gap, smallest sample:</b> Knicks forwards (${fmtPts(diffs[1])} eFG pts) are mostly ${lead.name}: ${lead.fga} of ${f.fga} FGA at ${fmtPct(leadEfg)} eFG%. The other ${f.players.length - 1} forwards took ${rest.fga} shots.</li>
+  <li><b>Biggest volume:</b> guards took ${fmtInt(nyk.G.fga)} of ${fmtInt(d3.sum(GROUPS, g => nyk[g.key].fga))} Knicks shots and still beat the field's guards by ${fmtPts(diffs[0])} eFG pts.</li>
+  <li><b>Stretch bigs:</b> Knicks centers hit ${nyk.C.fg3m}/${nyk.C.fg3a} threes (${fmtPct(nyk.C.fg3m / nyk.C.fg3a)}) vs ${fmtPct(field.C.fg3m / field.C.fg3a)} for other centers.</li>`);
+</script>
+</body>
+</html>

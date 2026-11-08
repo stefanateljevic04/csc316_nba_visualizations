@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Knicks took over in the 4th quarter</title>
+<link rel="stylesheet" href="../shot_clock_pressure/style.css">
+<style>
+  .chart-wrap { position: relative; }
+  .tick text.q4 { fill: var(--text-primary); font-size: 14px; font-weight: 700; }
+  .tick text.quarter { font-size: 13px; }
+  .q4-score { fill: var(--text-primary); font-size: 16px; font-weight: 700; }
+  .q4-diff { fill: var(--text-primary); font-size: 30px; font-weight: 700; letter-spacing: -0.01em; }
+  .note-lead { fill: var(--text-primary); font-size: 14px; font-weight: 600; }
+  .note-sub { fill: var(--text-secondary); font-size: 12.5px; }
+  .hit { fill: transparent; cursor: default; outline: none; }
+  .hit:focus-visible { stroke: var(--text-secondary); stroke-width: 1; }
+
+  .callouts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+  .callout { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; }
+  .callout h2 { margin: 0 0 4px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; color: var(--text-secondary); }
+  .callout p { margin: 0; color: var(--text-secondary); font-size: 13.5px; }
+  .callout p.lead { color: var(--text-primary); font-size: 15px; font-weight: 600; }
+
+  .takeaway { margin: 18px 0 0; font-size: 16px; font-weight: 600; }
+
+  details { margin-top: 16px; }
+  summary { cursor: pointer; color: var(--text-secondary); font-size: 13px; }
+  details table { margin-top: 8px; }
+  tr.total td { font-weight: 600; }
+  .nowrap { white-space: nowrap; }
+</style>
+</head>
+<body>
+<main>
+  <h1>The Knicks took over in the 4th quarter</h1>
+  <p class="subtitle" id="dek"></p>
+
+  <div class="card">
+    <div class="chart-wrap">
+      <div id="chart"></div>
+      <div class="tooltip" id="tooltip" role="status"></div>
+    </div>
+  </div>
+
+  <div class="callouts" id="callouts"></div>
+
+  <p class="takeaway">New York’s late-game execution turned fourth-quarter deficits into Finals wins.</p>
+
+  <details>
+    <summary>Quarter scores for every game</summary>
+    <div class="table-wrap"><table id="games"></table></div>
+  </details>
+
+  <div class="notes">
+    <p id="source"></p>
+    <p>Each point is a team’s total points in that quarter, summed across all five Finals games. No game went to overtime.</p>
+  </div>
+</main>
+
+<script>
+  // ?theme=light or ?theme=dark forces a theme (handy for screenshots).
+  const forcedTheme = new URLSearchParams(location.search).get("theme");
+  if (forcedTheme) document.documentElement.dataset.theme = forcedTheme;
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+// ---- Data: the shared pipeline's processed JSON (python -m pipeline.transform).
+// Every number on the page is computed from it, so text can't drift from the data.
+const DATA_DIR = "../../data/processed/";
+
+Promise.all([d3.json(DATA_DIR + "quarters.json"), d3.json(DATA_DIR + "finals_games.json")])
+  .then(([quarters, finals]) => render(quarters, finals))
+  .catch(err => {
+    d3.select("#chart").append("p").attr("class", "subtitle")
+      .text("Couldn't load data/processed/*.json. Serve the repo root over HTTP (python3 -m http.server) rather than opening the file directly.");
+    console.error(err);
+  });
+
+// Reshape pipeline rows (team × game × quarter) into what the page draws.
+function prepare(quarters, finals) {
+  const regulation = quarters.rows.filter(r => r.quarter <= 4);
+  const pts = d3.rollup(regulation, v => d3.sum(v, r => r.pts), r => r.game, r => r.team, r => r.quarter);
+  const totals = [1, 2, 3, 4].map(q => ({
+    quarter: `Q${q}`,
+    nyk: d3.sum(regulation.filter(r => r.team === "NYK" && r.quarter === q), r => r.pts),
+    sas: d3.sum(regulation.filter(r => r.team === "SAS" && r.quarter === q), r => r.pts),
+  }));
+  const games = finals.games.map(g => {
+    const p = (team, q) => pts.get(g.game)?.get(team)?.get(q) ?? 0;
+    const row = { game: g.game, game_id: g.game_id, date: g.date,
+                  nyk_final: g.nyk_pts, sas_final: g.sas_pts, winner: g.winner };
+    for (const q of [1, 2, 3, 4]) { row[`nyk_q${q}`] = p("NYK", q); row[`sas_q${q}`] = p("SAS", q); }
+    row.nyk_through_q3 = row.nyk_q1 + row.nyk_q2 + row.nyk_q3;
+    row.sas_through_q3 = row.sas_q1 + row.sas_q2 + row.sas_q3;
+    row.nyk_margin_entering_q4 = row.nyk_through_q3 - row.sas_through_q3;
+    return row;
+  });
+  return {
+    source: `${quarters.meta.source} (TeamGameLogs by period)`,
+    totals, games,
+    comebackGames: quarters.annotations.map(a => a.game),
+  };
+}
+
+function render(quarters, finals) {
+const RAW = prepare(quarters, finals);
+const TOTALS = RAW.totals;
+const QUARTERS = TOTALS.map(d => d.quarter);
+const Q4 = TOTALS[3];
+const COMEBACK_GAMES = RAW.comebackGames;
+const NYK_COLOR = "var(--series-2)", SAS_COLOR = "var(--text-secondary)";
+const Y_DOMAIN = [0, 180];
+
+const through3 = {
+  nyk: d3.sum(TOTALS.slice(0, 3), d => d.nyk),
+  sas: d3.sum(TOTALS.slice(0, 3), d => d.sas),
+};
+const signed = v => (v > 0 ? `+${v}` : v < 0 ? `−${-v}` : "0");
+const gap = d => d.nyk - d.sas;
+const difference = d => (gap(d) === 0 ? "Tied" : gap(d) > 0 ? `Knicks +${gap(d)}` : `Spurs +${-gap(d)}`);
+
+// ---- Text ------------------------------------------------------------------
+d3.select("#dek").html(
+  `San Antonio led through the first three quarters overall, but New York outscored them <span class="nowrap">${Q4.nyk}–${Q4.sas}</span> ` +
+  `in fourth quarters and erased late deficits in Games ${COMEBACK_GAMES.join(" and ")}.`);
+d3.select("#source").text(`Source: ${RAW.source}. 2026 NBA Finals, Knicks vs Spurs, Games 1–${RAW.games.length}.`);
+
+// ---- Comeback callouts ------------------------------------------------------
+d3.select("#callouts").selectAll("section")
+  .data(RAW.games.filter(g => COMEBACK_GAMES.includes(g.game)))
+  .join("section").attr("class", "callout")
+  .html(g => `
+    <h2>GAME ${g.game}</h2>
+    <p class="lead">Down ${-g.nyk_margin_entering_q4} entering Q4</p>
+    <p>Q4: Knicks ${g.nyk_q4}–${g.sas_q4}</p>
+    <p>Won ${g.nyk_final}–${g.sas_final}</p>`);
+
+// ---- Game table (the same values without needing to hover) ------------------
+(function renderGames() {
+  const table = d3.select("#games");
+  table.append("thead").append("tr").html(
+    `<th>Knicks–Spurs</th><th>Q1</th><th>Q2</th><th>Q3</th><th>Entering Q4</th><th class="late">Q4</th><th>Final</th><th>Winner</th>`);
+  const body = table.append("tbody");
+  const name = { NYK: "Knicks", SAS: "Spurs" };
+  for (const g of RAW.games) {
+    body.append("tr").html(`
+      <td>Game ${g.game}</td>
+      <td>${g.nyk_q1}–${g.sas_q1}</td><td>${g.nyk_q2}–${g.sas_q2}</td><td>${g.nyk_q3}–${g.sas_q3}</td>
+      <td>${g.nyk_through_q3}–${g.sas_through_q3} (${signed(g.nyk_margin_entering_q4)})</td>
+      <td>${g.nyk_q4}–${g.sas_q4}</td><td>${g.nyk_final}–${g.sas_final}</td><td>${name[g.winner]}</td>`);
+  }
+  const [a, b, c, d] = TOTALS;
+  body.append("tr").attr("class", "total").html(`
+    <td>Series total</td>
+    <td>${a.nyk}–${a.sas}</td><td>${b.nyk}–${b.sas}</td><td>${c.nyk}–${c.sas}</td>
+    <td>${through3.nyk}–${through3.sas} (${signed(through3.nyk - through3.sas)})</td>
+    <td>${d.nyk}–${d.sas}</td><td>${through3.nyk + d.nyk}–${through3.sas + d.sas}</td><td></td>`);
+})();
+
+// ---- Chart -----------------------------------------------------------------
+const tooltip = d3.select("#tooltip");
+
+function renderChart(container) {
+  container.innerHTML = "";
+  const W = container.clientWidth;
+  const narrow = W < 640;
+  const m = { top: 12, right: 8, bottom: 34, left: narrow ? 50 : 56 };
+  const w = W - m.left - m.right, h = Math.max(320, Math.min(430, W * 0.44));
+  const x = d3.scalePoint().domain(QUARTERS).range([0, w]).padding(0.5);
+  const y = d3.scaleLinear().domain(Y_DOMAIN).range([h, 0]);
+  const step = x.step();
+
+  const svg = d3.select(container).append("svg")
+    .attr("viewBox", `0 0 ${W} ${h + m.top + m.bottom}`)
+    .attr("role", "group")
+    .attr("aria-label", "Line chart of series total points by quarter. " +
+      TOTALS.map(d => `${d.quarter}: Knicks ${d.nyk}, Spurs ${d.sas}`).join(". ") + ".");
+  const g = svg.append("g").attr("transform", `translate(${m.left},${m.top})`);
+
+  // Q4 band: one full column, centered on the Q4 points.
+  g.append("rect").attr("x", x("Q4") - step / 2).attr("width", step).attr("height", h).attr("fill", "var(--zone)");
+
+  // Grid & axes
+  const ticks = y.ticks(5);
+  g.append("g").selectAll("line").data(ticks.filter(t => t > 0)).join("line")
+    .attr("x2", w).attr("y1", y).attr("y2", y).attr("stroke", "var(--grid)").attr("shape-rendering", "crispEdges");
+  g.append("line").attr("x2", w).attr("y1", h).attr("y2", h).attr("stroke", "var(--axis)").attr("shape-rendering", "crispEdges");
+  g.append("g").attr("class", "tick").selectAll("text").data(ticks).join("text")
+    .attr("x", -10).attr("y", y).attr("dy", "0.32em").attr("text-anchor", "end").text(d => d);
+  g.append("g").attr("class", "tick").selectAll("text").data(QUARTERS).join("text")
+    .attr("class", d => (d === "Q4" ? "q4" : "quarter"))
+    .attr("x", x).attr("y", h + 22).attr("text-anchor", "middle").text(d => d);
+  g.append("text").attr("class", "axis-title").attr("text-anchor", "middle")
+    .attr("transform", `translate(${narrow ? -38 : -40},${h / 2}) rotate(-90)`)
+    .text("Points scored (five-game total)");
+
+  // The Q4 gap, drawn between the two teams' points.
+  g.append("line").attr("x1", x("Q4")).attr("x2", x("Q4")).attr("y1", y(Q4.nyk)).attr("y2", y(Q4.sas))
+    .attr("stroke", "var(--text-primary)").attr("stroke-width", 1);
+
+  // Spurs (secondary: thinner, dashed), then Knicks on top.
+  const spurs = d3.line().x(d => x(d.quarter)).y(d => y(d.sas));
+  const knicks = d3.line().x(d => x(d.quarter)).y(d => y(d.nyk));
+  g.append("path").attr("d", spurs(TOTALS)).attr("fill", "none").attr("stroke", SAS_COLOR)
+    .attr("stroke-width", 2).attr("stroke-dasharray", "5 4");
+  g.append("path").attr("d", knicks(TOTALS)).attr("fill", "none").attr("stroke", NYK_COLOR)
+    .attr("stroke-width", 3.5).attr("stroke-linejoin", "round").attr("stroke-linecap", "round");
+  g.append("g").selectAll("circle").data(TOTALS).join("circle")
+    .attr("cx", d => x(d.quarter)).attr("cy", d => y(d.sas)).attr("r", 4)
+    .attr("fill", SAS_COLOR).attr("stroke", "var(--surface)").attr("stroke-width", 2);
+  g.append("g").selectAll("circle").data(TOTALS).join("circle")
+    .attr("cx", d => x(d.quarter)).attr("cy", d => y(d.nyk)).attr("r", 6)
+    .attr("fill", NYK_COLOR).attr("stroke", "var(--surface)").attr("stroke-width", 2);
+
+  // Direct end labels, right of the Q4 points.
+  const lx = x("Q4") + 12;
+  [["Knicks", Q4.nyk], ["Spurs", Q4.sas]].forEach(([name, value]) => {
+    g.append("text").attr("class", "end-name").attr("x", lx).attr("y", y(value)).attr("dy", "0.32em").text(name);
+  });
+
+  // Q4 annotation, at the top of the band. Right-aligned when the band is too thin to hold it.
+  const fits = step >= 190;
+  const qx = fits ? x("Q4") : w - 4, anchor = fits ? "middle" : "end";
+  g.append("text").attr("class", "q4-diff").attr("x", qx).attr("y", narrow ? 24 : 36).attr("text-anchor", anchor)
+    .style("font-size", narrow ? "22px" : null).text(`+${gap(Q4)} Knicks`);
+  g.append("text").attr("class", "q4-score").attr("x", qx).attr("y", narrow ? 42 : 58).attr("text-anchor", anchor)
+    .style("font-size", narrow ? "14px" : null).text(`Knicks ${Q4.nyk} – Spurs ${Q4.sas}`);
+
+  // Supporting note: the reversal, and how it fits with the Knicks winning Q2 and Q3.
+  const note = g.append("text").attr("x", x("Q1") - (narrow ? step / 2 - 6 : 0)).attr("y", y(42));
+  const q1 = -gap(TOTALS[0]), q2 = gap(TOTALS[1]), q3 = gap(TOTALS[2]);
+  const lines = narrow
+    ? [[`Spurs led ${through3.sas}–${through3.nyk}`, "note-lead"],
+       ["through Q1–Q3 combined", "note-lead"],
+       [`+${q1} in Q1 outweighed Knicks`, "note-sub"],
+       [`+${q2} in Q2 and +${q3} in Q3`, "note-sub"]]
+    : [[`Spurs led ${through3.sas}–${through3.nyk} through Q1–Q3 combined`, "note-lead"],
+       [`A +${q1} first quarter outweighed Knicks wins in Q2 (+${q2}) and Q3 (+${q3})`, "note-sub"]];
+  lines.forEach(([text, cls], i) => note.append("tspan").attr("class", cls)
+    .attr("x", note.attr("x")).attr("dy", i ? "1.45em" : 0).text(text));
+
+  // Hover / focus: one target per quarter, showing both teams.
+  const guide = g.append("line").attr("y1", 0).attr("y2", h).attr("stroke", "var(--axis)").attr("opacity", 0);
+  const ringN = g.append("circle").attr("r", 9).attr("fill", "none").attr("stroke", "var(--text-primary)").attr("stroke-width", 1.5).attr("opacity", 0);
+  const ringS = g.append("circle").attr("r", 7).attr("fill", "none").attr("stroke", "var(--text-primary)").attr("stroke-width", 1.5).attr("opacity", 0);
+
+  function show(d) {
+    const px = x(d.quarter);
+    guide.attr("x1", px).attr("x2", px).attr("opacity", 1);
+    ringN.attr("cx", px).attr("cy", y(d.nyk)).attr("opacity", 1);
+    ringS.attr("cx", px).attr("cy", y(d.sas)).attr("opacity", 1);
+    tooltip.html(`
+      <div class="tt-head">${d.quarter}</div>
+      <div class="tt-row"><span>Knicks</span><b>${d.nyk}</b></div>
+      <div class="tt-row"><span>Spurs</span><b>${d.sas}</b></div>
+      <div class="tt-row"><span>Difference</span><b>${difference(d)}</b></div>`);
+    const tt = tooltip.node().getBoundingClientRect();
+    const anchorX = m.left + px;
+    const left = anchorX + 14 + tt.width > W ? anchorX - tt.width - 14 : anchorX + 14;
+    const top = m.top + y(Math.min(d.nyk, d.sas)) + 12;  // below the points, clear of the Q4 annotation
+    tooltip.style("left", `${left}px`).style("top", `${top}px`).style("opacity", 1);
+  }
+  function hide() {
+    guide.attr("opacity", 0); ringN.attr("opacity", 0); ringS.attr("opacity", 0);
+    tooltip.style("opacity", 0);
+  }
+
+  g.append("g").selectAll("rect").data(TOTALS).join("rect")
+    .attr("class", "hit").attr("tabindex", 0)
+    .attr("x", d => x(d.quarter) - step / 2).attr("width", step).attr("height", h)
+    .attr("aria-label", d => `${d.quarter}: Knicks ${d.nyk}, Spurs ${d.sas}. ${difference(d)}.`)
+    .on("pointerenter focus", (event, d) => show(d))
+    .on("pointerleave blur", hide);
+}
+
+const container = document.getElementById("chart");
+renderChart(container);
+let resizeTimer;
+window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => renderChart(container), 120); });
+}
+</script>
+</body>
+</html>
