@@ -30,7 +30,7 @@
   let game4 = $derived(data?.quarters.annotations.find(d => d.game === 4));
   let game5 = $derived(data?.quarters.annotations.find(d => d.game === 5));
   let networkSteps = $derived(data ? [
-    {title:'More combinations, more contributors.', text:`New York had ${net.NYK.summary.assist_pairs} passer-to-scorer connections to San Antonio’s ${net.SAS.summary.assist_pairs}. `, emphasis:`${net.NYK.summary.players_5plus_ast} Knicks recorded at least five assists, compared with ${net.SAS.summary.players_5plus_ast} Spurs.`, tail:' Chemistry goes a long way.'},
+    {title:'More combinations, more contributors.', text:'Highlighted portraits mark players with at least five assists. ', emphasis:'Chemistry goes a long way.'},
     {title:'The Spurs returned to familiar connections.', text:'Fox and Castle each assisted Wembanyama ', emphasis:'10 times.', tail:' No Knicks connection produced more than six assists.'},
     {title:'San Antonio’s assists were more concentrated.', text:`Five connections accounted for ${Math.round(connectionShare(net.SAS)*100)}% of Spurs assists, `, emphasis:`compared with ${Math.round(connectionShare(net.NYK)*100)}% for New York.`},
   ] : []);

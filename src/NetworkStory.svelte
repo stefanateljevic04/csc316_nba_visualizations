@@ -19,7 +19,7 @@
   function choose(index) { selectedPlayer = null; scene = index; }
   function metric(id) {
     const team = data.teams[id];
-    return scene === 0 ? `${team.summary.assist_pairs} connections · ${team.summary.players_5plus_ast} players with 5+ assists (highlighted)`
+    return scene === 0 ? `${team.summary.assist_pairs} connections · ${team.summary.players_5plus_ast} players highlighted`
       : scene === 1 ? `${max(team.links, link => link.ast)} assists in the strongest connection`
       : `${Math.round(connectionShare(team)*100)}% from five connections (${topConnections(team).reduce((sum, link) => sum + link.ast, 0)} of ${team.summary.total_ast} assists)`;
   }
