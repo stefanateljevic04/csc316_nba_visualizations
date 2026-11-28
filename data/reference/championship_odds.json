@@ -1,13 +1,284 @@
 {
   "season": "2025-26",
-  "market": "New York Knicks to win the NBA championship",
+  "market": "NBA championship winner",
   "bookmaker": "BetMGM",
-  "attribution": "Sports Odds History",
-  "source_url": "https://www.sotwe.com/SOHistory",
-  "source_note": "Three checkpoints transcribed from the project-supplied screenshot, dated November 28, 2026. Prices are also reported in an archived Sports Odds History post attributing them to BetMGM. Checkpoint calendar dates come from the supplied screenshot.",
+  "method": "Raw odds-implied probability, including bookmaker margin. Positive A: 100/(A+100). Negative A: abs(A)/(abs(A)+100). Values are not normalized.",
   "checkpoints": [
-    { "stage": "Season opens", "date": "2025-10-21", "american_odds": 900 },
-    { "stage": "Playoffs begin", "date": "2026-04-18", "american_odds": 2200 },
-    { "stage": "Finals begin", "date": "2026-06-03", "american_odds": 160 }
+    {
+      "id": "season",
+      "label": "Season opens",
+      "date_label": "October 21, 2025",
+      "title": "Opening-night contenders",
+      "story": "New York started fourth in the title market. The eventual Finals opponent, San Antonio, was much further down the board.",
+      "source_url": "https://wixx.com/2025/10/21/thunder-open-nba-season-as-heavy-repeat-favorites/",
+      "source": "Field Level Media, opening-night BetMGM table",
+      "source_note": "October 21, 2025 report. All 30 prices use the full table\u2019s CURRENT ODDS column, not its earlier OPENING ODDS column. The article\u2019s narrative quotes different intraday prices for several teams; this snapshot uses only the table.",
+      "teams": [
+        {
+          "id": "OKC",
+          "name": "Thunder",
+          "american_odds": 240
+        },
+        {
+          "id": "DEN",
+          "name": "Nuggets",
+          "american_odds": 550
+        },
+        {
+          "id": "CLE",
+          "name": "Cavaliers",
+          "american_odds": 750
+        },
+        {
+          "id": "NYK",
+          "name": "Knicks",
+          "american_odds": 900
+        },
+        {
+          "id": "MIN",
+          "name": "Timberwolves",
+          "american_odds": 1300
+        },
+        {
+          "id": "HOU",
+          "name": "Rockets",
+          "american_odds": 1400
+        },
+        {
+          "id": "LAL",
+          "name": "Lakers",
+          "american_odds": 1600
+        },
+        {
+          "id": "LAC",
+          "name": "Clippers",
+          "american_odds": 1800
+        },
+        {
+          "id": "ORL",
+          "name": "Magic",
+          "american_odds": 1800
+        },
+        {
+          "id": "GSW",
+          "name": "Warriors",
+          "american_odds": 2500
+        },
+        {
+          "id": "DET",
+          "name": "Pistons",
+          "american_odds": 3300
+        },
+        {
+          "id": "DAL",
+          "name": "Mavericks",
+          "american_odds": 3500
+        },
+        {
+          "id": "PHI",
+          "name": "76ers",
+          "american_odds": 4000
+        },
+        {
+          "id": "ATL",
+          "name": "Hawks",
+          "american_odds": 4000
+        },
+        {
+          "id": "MIL",
+          "name": "Bucks",
+          "american_odds": 5500
+        },
+        {
+          "id": "BOS",
+          "name": "Celtics",
+          "american_odds": 6000
+        },
+        {
+          "id": "SAS",
+          "name": "Spurs",
+          "american_odds": 6600
+        },
+        {
+          "id": "IND",
+          "name": "Pacers",
+          "american_odds": 10000
+        },
+        {
+          "id": "TOR",
+          "name": "Raptors",
+          "american_odds": 10000
+        },
+        {
+          "id": "MEM",
+          "name": "Grizzlies",
+          "american_odds": 12500
+        },
+        {
+          "id": "MIA",
+          "name": "Heat",
+          "american_odds": 20000
+        },
+        {
+          "id": "NOP",
+          "name": "Pelicans",
+          "american_odds": 30000
+        },
+        {
+          "id": "PHX",
+          "name": "Suns",
+          "american_odds": 50000
+        },
+        {
+          "id": "SAC",
+          "name": "Kings",
+          "american_odds": 50000
+        },
+        {
+          "id": "CHI",
+          "name": "Bulls",
+          "american_odds": 50000
+        },
+        {
+          "id": "POR",
+          "name": "Trail Blazers",
+          "american_odds": 50000
+        },
+        {
+          "id": "UTA",
+          "name": "Jazz",
+          "american_odds": 100000
+        },
+        {
+          "id": "CHA",
+          "name": "Hornets",
+          "american_odds": 100000
+        },
+        {
+          "id": "BKN",
+          "name": "Nets",
+          "american_odds": 100000
+        },
+        {
+          "id": "WAS",
+          "name": "Wizards",
+          "american_odds": 100000
+        }
+      ]
+    },
+    {
+      "id": "playoffs",
+      "label": "Playoffs begin",
+      "date_label": "April 18, 2026",
+      "title": "Six teams were favored ahead of New York.",
+      "story": "The Knicks entered the playoffs seventh of sixteen, with a 4.3% implied title chance. They went on to win the championship.",
+      "source_url": "https://sports.betmgm.com/en/blog/nba/nba-finals-championship-odds-tickets-handle-bm03/",
+      "source": "BetMGM, first-round championship prices",
+      "source_note": "All 16 prices use the 1st Rd column of the BetMGM report published April 27, 2026. The April 18 playoff-entry report by Field Level Media independently lists the same BetMGM prices. Earlier market-opening and later CURRENT columns are excluded.",
+      "teams": [
+        {
+          "id": "OKC",
+          "name": "Thunder",
+          "american_odds": 115
+        },
+        {
+          "id": "SAS",
+          "name": "Spurs",
+          "american_odds": 450
+        },
+        {
+          "id": "BOS",
+          "name": "Celtics",
+          "american_odds": 550
+        },
+        {
+          "id": "DEN",
+          "name": "Nuggets",
+          "american_odds": 1100
+        },
+        {
+          "id": "CLE",
+          "name": "Cavaliers",
+          "american_odds": 1600
+        },
+        {
+          "id": "DET",
+          "name": "Pistons",
+          "american_odds": 1700
+        },
+        {
+          "id": "NYK",
+          "name": "Knicks",
+          "american_odds": 2200
+        },
+        {
+          "id": "HOU",
+          "name": "Rockets",
+          "american_odds": 6600
+        },
+        {
+          "id": "MIN",
+          "name": "Timberwolves",
+          "american_odds": 8000
+        },
+        {
+          "id": "ATL",
+          "name": "Hawks",
+          "american_odds": 10000
+        },
+        {
+          "id": "LAL",
+          "name": "Lakers",
+          "american_odds": 20000
+        },
+        {
+          "id": "PHI",
+          "name": "76ers",
+          "american_odds": 25000
+        },
+        {
+          "id": "TOR",
+          "name": "Raptors",
+          "american_odds": 30000
+        },
+        {
+          "id": "PHX",
+          "name": "Suns",
+          "american_odds": 50000
+        },
+        {
+          "id": "ORL",
+          "name": "Magic",
+          "american_odds": 75000
+        },
+        {
+          "id": "POR",
+          "name": "Trail Blazers",
+          "american_odds": 75000
+        }
+      ]
+    },
+    {
+      "id": "finals",
+      "label": "Finals begin",
+      "date_label": "June 3, 2026",
+      "title": "Two teams left. New York was still the underdog.",
+      "story": "San Antonio entered the Finals as the favorite. New York\u2019s +170 price implied a 37.0% title chance in this snapshot.",
+      "source_url": "https://www.nj.com/betting/2026/06/knicks-vs-spurs-nba-finals-predictions-best-bets-does-new-york-have-an-answer-for-wembanyama.html",
+      "source": "Advance Local, June 3 Finals series odds",
+      "source_note": "Both prices use the same BetMGM row in the June 3, 2026, 9 a.m. report. Knicks +170 and Spurs -210 replace the earlier project reference\u2019s +160 snapshot.",
+      "teams": [
+        {
+          "id": "SAS",
+          "name": "Spurs",
+          "american_odds": -210
+        },
+        {
+          "id": "NYK",
+          "name": "Knicks",
+          "american_odds": 170
+        }
+      ]
+    }
   ]
 }
