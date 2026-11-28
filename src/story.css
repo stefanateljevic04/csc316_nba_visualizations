@@ -1814,7 +1814,7 @@ h1,h2,h3,p {
 .comparison-controls button:disabled { opacity:.45; }
 .comparison-beat { min-height:7rem; padding-block:1rem; }
 .comparison-beat h3 { font-family:'Barlow Condensed',Impact,sans-serif; font-size:1.65rem; line-height:1.1; margin-bottom:.4rem; }
-.comparison-beat p { font-size:.8rem; line-height:1.6; max-width:75ch; color:var(--muted); }
+.comparison-beat p { font-size:.8rem; line-height:1.6; color:var(--muted); }
 .comparison-beat strong { color:var(--ink); }
 .comparison-networks { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; }
 .comparison-team { min-width:0; }
