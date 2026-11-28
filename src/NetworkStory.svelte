@@ -33,7 +33,6 @@
     <div class="comparison-navigation">
       <span class="comparison-progress" aria-live="polite">{scene + 1} of {scenes.length}</span>
       <button class="comparison-next" aria-controls="passing-comparison" disabled={scene === scenes.length - 1} onclick={() => choose(scene + 1)}>Next view</button>
-      <button class="comparison-reset" disabled={selectedPlayer === null} onclick={() => {selectedPlayer = null;}}>Clear player</button>
     </div>
   </div>
   <div class="comparison-beat" aria-live="polite">
