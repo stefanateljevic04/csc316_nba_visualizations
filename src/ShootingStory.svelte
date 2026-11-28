@@ -2,6 +2,8 @@
   import { scaleLinear, scalePoint, line, format } from 'd3';
   let { data } = $props();
   const pct = format('.1%');
+  let viewportWidth = $state(0);
+  let stacked = $derived(viewportWidth <= 1050);
   const stageLabel = stage => stage === 'Playoffs' ? 'All playoffs' : stage === 'Finals' ? 'Finals only' : stage;
   // Shared scales keep identical percentages at identical heights in every panel.
   const y = scaleLinear().domain([.2, .8]).range([265, 60]);
@@ -16,14 +18,25 @@
   ]);
 </script>
 
+<svelte:window bind:innerWidth={viewportWidth} />
+
 <div class="shooting-comparison">
   <div class="shooting-panels">
+    <svg class="shooting-shared-y-axis" viewBox="0 0 76 325" aria-hidden="true">
+      <text class="shooting-small-axis-title" transform="translate(19 162.5) rotate(-90)" text-anchor="middle">Two-point shooting (%)</text>
+      <line class="shooting-axis-line" x1="76" x2="76" y1="60" y2="265" />
+      {#each y.ticks(3) as tick}
+        <line class="shooting-axis-line" x1="71" x2="76" y1={y(tick)} y2={y(tick)} />
+        <text class="shooting-small-tick" x="64" y={y(tick) + 5} text-anchor="end">{format('.0%')(tick)}</text>
+      {/each}
+    </svg>
+    <div class="shooting-shared-baseline" aria-hidden="true"></div>
     {#each panels as panel, index}
-      <figure class="shooting-card" style:--panel-column={index + 1} aria-labelledby="shooting-{panel.id}-title">
+      <figure class="shooting-card" style:--panel-column={index + 2} aria-labelledby="shooting-{panel.id}-title">
         <h3 id="shooting-{panel.id}-title">{panel.title}</h3>
-        <svg class="shooting-small-chart" viewBox="0 0 400 325" role="img" aria-label="{panel.name}: {panel.rows.map(d => `${stageLabel(d.stage)}, ${pct(d.pct2)}, ${d.fgm2} made out of ${d.fga2} attempts`).join('; ')}.">
+        <svg class="shooting-small-chart" viewBox={stacked ? '0 0 400 325' : '76 0 324 325'} role="img" aria-label="{panel.name}: {panel.rows.map(d => `${stageLabel(d.stage)}, ${pct(d.pct2)}, ${d.fgm2} made out of ${d.fga2} attempts`).join('; ')}.">
           <rect class="shooting-finals-band" x="305" y="39" width="88" height="235" rx="4" />
-          <g class="shooting-y-axis" class:is-repeated={index > 0}>
+          <g class="shooting-y-axis">
             <text class="shooting-small-axis-title" transform="translate(19 162.5) rotate(-90)" text-anchor="middle">Two-point shooting (%)</text>
             <line class="shooting-axis-line" x1="76" x2="76" y1="60" y2="265" />
             {#each y.ticks(3) as tick}
@@ -31,7 +44,7 @@
               <text class="shooting-small-tick" x="64" y={y(tick) + 5} text-anchor="end">{format('.0%')(tick)}</text>
             {/each}
           </g>
-          <line class="shooting-axis-line" x1="76" x2="393" y1="265" y2="265" />
+          <line class="shooting-axis-line shooting-local-baseline" x1="76" x2="393" y1="265" y2="265" />
           <path class="shooting-small-line" d={path(panel.rows)} />
           {#each panel.rows as row}
             <circle class="shooting-small-dot" class:is-finals={row.stage === 'Finals'} cx={x(row.stage)} cy={y(row.pct2)} r="5.5" />
