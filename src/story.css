@@ -397,18 +397,12 @@ h1,h2,h3,p {
 }
 
 .game-tile {
-  text-decoration:none;
   padding:1.125rem 1.3125rem;
-  border-right:0.0625rem solid #ced3c9;
-  transition:background .2s
+  border-right:0.0625rem solid #ced3c9
 }
 
 .game-tile:last-child {
   border-right:0
-}
-
-.game-tile:hover {
-  background:#fff8ec
 }
 
 .game-top {
@@ -454,13 +448,7 @@ h1,h2,h3,p {
   padding-top:0.625rem;
   margin-top:0.8125rem;
   font-size:0.75rem;
-  font-weight:650;
-  display:flex;
-  justify-content:space-between
-}
-
-.game-margin span {
-  color:#63706d
+  font-weight:650
 }
 
 .story-chapter {
@@ -1410,9 +1398,6 @@ h1,h2,h3,p {
   .game-margin {
     font-size:0.625rem;
     white-space:nowrap
-  }
-  .game-margin>span {
-    display:none
   }
   .series-bridge {
     font-size:0.8125rem;
