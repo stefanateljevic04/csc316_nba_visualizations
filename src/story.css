@@ -1157,8 +1157,8 @@ h1,h2,h3,p {
 
 .methods-grid {
   display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:2.8125rem;
+  grid-template-columns:1fr;
+  max-width:48rem;
   margin-top:1.75rem
 }
 
