@@ -1,36 +1,47 @@
 <script>
   import { max, scaleLinear } from 'd3';
   import TeamNetwork from './TeamNetwork.svelte';
-  let { data, scene } = $props();
+  let { data, steps, scene = $bindable(0) } = $props();
   const teams = [
     { id: 'NYK', city: 'New York', name: 'Knicks', color: '#175bb5', light: '#eaf0fa' },
     { id: 'SAS', city: 'San Antonio', name: 'Spurs', color: '#636d78', light: '#eef0f2' },
   ];
-  let selected = $state('NYK');
-  let minimum = $state(1);
-  let previousScene = $state(-1);
-  $effect(() => {
-    if (scene !== previousScene) {
-      selected = scene === 2 ? 'SAS' : 'NYK';
-      minimum = 1;
-      previousScene = scene;
-    }
-  });
-  let team = $derived(teams.find(team => team.id === selected));
+  const scenes = ['Shared creation', 'Leading passers', 'Repeated connections'];
+  let selectedPlayer = $state(null);
   let assistMax = $derived(max(teams.flatMap(team => data.teams[team.id].links), link => link.ast));
-  let strokeWidth = $derived(scaleLinear().domain([1, assistMax]).range([1, 5]));
-  let focusId = $derived(scene === 1 && selected === 'NYK'
-    ? data.teams.NYK.nodes.find(player => player.name === 'Josh Hart')?.id : null);
+  let strokeWidth = $derived(scaleLinear().domain([0, assistMax]).range([0, 6]));
+  let beat = $derived(steps[scene]);
+  function choose(index) { selectedPlayer = null; scene = index; }
+  function metric(id) {
+    const team = data.teams[id];
+    return scene === 0 ? `${team.summary.players_5plus_ast} players with 5+ assists`
+      : scene === 1 ? [...team.nodes].sort((a,b) => b.ast-a.ast).slice(0,2).map(p => `${p.name.split(' ').at(-1)} ${p.ast}`).join(' · ')
+      : `${max(team.links, link => link.ast)} assists in the strongest connection`;
+  }
 </script>
 
-<div class="chart-panel network-story">
-  <div class="panel-heading"><div><p class="chart-kicker">Finals · Games 1–5</p><h3>Who assisted whom?</h3></div><span class="chart-index">FIG. 01</span></div>
-  <div class="network-controls">
-    <div class="segmented" role="group" aria-label="Choose passing team">
-      {#each teams as option}<button aria-pressed={selected === option.id} onclick={() => selected = option.id}>{option.name}</button>{/each}
-    </div>
-    <label>Min. assists <select bind:value={minimum}>{#each Array.from({length: assistMax}, (_, i) => i + 1) as value}<option {value}>{value}+</option>{/each}</select></label>
+<div class="network-comparison">
+  <div class="comparison-controls" role="group" aria-label="Playmaking comparison">
+    {#each scenes as label, i}<button aria-pressed={scene === i} aria-controls="passing-comparison" onclick={() => choose(i)}>{label}</button>{/each}
+    <button class="comparison-reset" disabled={selectedPlayer === null} onclick={() => {selectedPlayer = null;}}>Clear player</button>
   </div>
-  {#key selected}<TeamNetwork {team} network={data.teams[selected]} {minimum} {strokeWidth} {focusId} />{/key}
-  <p class="chart-note">Arrows point to the scorer. Thicker means more assists. Select a player to see their connections.</p>
+  <div class="comparison-beat" aria-live="polite">
+    <h3>{beat.title}</h3>
+    <p>{beat.text}{#if beat.emphasis}<strong>{beat.emphasis}</strong>{beat.tail ?? ''}{/if}</p>
+  </div>
+  <div id="passing-comparison" class="comparison-networks">
+    {#each teams as team}
+      <section class="comparison-team" aria-labelledby="comparison-{team.id}">
+        <header><h3 id="comparison-{team.id}">{team.name}</h3><p>{metric(team.id)}</p></header>
+        <TeamNetwork {team} network={data.teams[team.id]} minimum={1} {strokeWidth} comparison {scene} bind:pinnedId={selectedPlayer} />
+      </section>
+    {/each}
+  </div>
+  <div class="comparison-legend">
+    <p>Arrows point to the scorer. Line width = assists, on the same scale for both teams.</p>
+    <svg viewBox="0 0 210 28" role="img" aria-label="Line width examples: 1, 5 and 10 assists">
+      {#each [1,5,10] as n,i}<line x1={i*70+4} x2={i*70+34} y1="12" y2="12" stroke="currentColor" stroke-width={strokeWidth(n)} /><text x={i*70+40} y="16">{n}</text>{/each}
+    </svg>
+  </div>
+  <p class="comparison-note">Finals Games 1–5 · Tracked assists: Knicks {data.teams.NYK.summary.total_ast}, Spurs {data.teams.SAS.summary.total_ast}. All connections remain in view; faded lines provide context. Select a portrait to inspect a player.</p>
 </div>

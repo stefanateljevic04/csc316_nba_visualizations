@@ -31,13 +31,13 @@ The build also copies the original standalone visualizations, their datasets, an
 The structure follows the selected Milestone 6 storyboard: hook → three rising insights → main message → suggested next steps.
 
 1. **The hook:** a 4–1 Finals result, the five game scores, and a series scoring margin of just 12 points. The unverified betting odds in the sketch are not presented as sourced data.
-2. **The connection:** the existing directed passing network, with a shared assist-width scale, team switching, minimum-assist filtering, and player inspection. Scrolling highlights Josh Hart, then compares the Spurs.
+2. **The connection:** two equal-sized portrait networks compare the Knicks and Spurs on a shared assist-width scale. Three buttons highlight players with five-plus assists, leading passers, and each team’s strongest connections. All edges remain as context; one shared player selection can be cleared. The original standalone network retains its team switching and minimum-assist filter.
 3. **The finish:** the team's quarter-scoring visualization adapted into the page. Scrolling emphasizes Q4, then opens Game 4; the selector lets readers inspect all five games and Game 5's comeback.
 4. **The decline:** the proposed Spurs two-point slope chart is now functional. Scrolling emphasizes the Finals and compares Fox and Wembanyama; every Spurs player is available in the selector. Attempt counts and missing values stay visible in a table, and small samples use hollow dots.
 5. **The takeaway:** shared creation, late-game execution, and declining opponent efficiency, followed by the process book's suggestions for San Antonio.
 6. **Go deeper:** the other working playoff shot-clock, positional-shooting, and regular-season shot-clock charts.
 
-Charts stay beside the narrative on desktop and above it on narrower screens. Scroll position changes the relevant chart state; manual controls remain usable within each step. The page includes chapter navigation, reading progress, keyboard-operable player selection, data tables, loading/error states, and reduced-motion support. The passing network preserves the process book's novel player-portrait / directional-assist view.
+Charts stay beside the narrative on desktop and above it on narrower screens. The passing comparison uses explicit scene controls; the quarter and shooting charts change with scroll position and retain their manual controls. The page includes chapter navigation, reading progress, keyboard-operable player selection, data tables, loading/error states, and reduced-motion support. The passing network preserves the process book's novel player-portrait / directional-assist view.
 
 The original full passing-network page is still available at **http://localhost:5173/?view=playmaking** (use your actual Vite port).
 

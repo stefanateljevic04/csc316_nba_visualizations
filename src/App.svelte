@@ -29,9 +29,9 @@
   let game4 = $derived(data?.quarters.annotations.find(d => d.game === 4));
   let game5 = $derived(data?.quarters.annotations.find(d => d.game === 5));
   let networkSteps = $derived(data ? [
-    {title:'Follow the pass.', text:'Each arrow links a passer to a scorer. New York had more ', emphasis:'different connections', tail:' than San Antonio.', stat:`${net.NYK.summary.assist_pairs} vs ${net.SAS.summary.assist_pairs}`, caption:'passer-to-scorer pairs · Knicks / Spurs'},
-    {title:'Hart was right behind Brunson.', text:`Brunson led New York with ${net.NYK.nodes.find(p => p.name === 'Jalen Brunson').ast} assists. `, emphasis:`Josh Hart had ${net.NYK.nodes.find(p => p.name === 'Josh Hart').ast}`, tail:`, and Bridges added ${net.NYK.nodes.find(p => p.name === 'Mikal Bridges').ast}.`, stat:String(net.NYK.summary.players_5plus_ast), caption:`Knicks with 5+ assists · Spurs had ${net.SAS.summary.players_5plus_ast}`},
-    {title:'The Spurs still had more assists.', text:'New York’s edge was ', emphasis:'how widely the assists were shared', tail:'. San Antonio finished with the higher total.', stat:`${net.SAS.summary.total_ast} vs ${net.NYK.summary.total_ast}`, caption:'tracked assists · Spurs / Knicks'},
+    {title:'New York shared the playmaking across more players.', text:`${net.NYK.summary.players_5plus_ast} Knicks recorded five or more assists. `, emphasis:`${net.SAS.summary.players_5plus_ast} Spurs reached that mark.`, tail:' Highlighted portraits show those contributors.'},
+    {title:'Hart was one assist behind Brunson.', text:`Brunson led New York with ${net.NYK.nodes.find(p => p.name === 'Jalen Brunson').ast} assists. `, emphasis:`Hart had ${net.NYK.nodes.find(p => p.name === 'Josh Hart').ast}.`, tail:` San Antonio’s leaders were Fox (${net.SAS.nodes.find(p => p.name === "De'Aaron Fox").ast}) and Castle (${net.SAS.nodes.find(p => p.name === 'Stephon Castle').ast}).`},
+    {title:'Two Spurs connections produced 20 assists.', text:'Fox and Castle each assisted Wembanyama ', emphasis:'10 times.', tail:' New York’s strongest connections produced six assists each.'},
   ] : []);
   let quarterSteps = $derived(data ? [
     {title:'San Antonio led through three.', text:'Add up the first three quarters of every Finals game. ', emphasis:'The Spurs were ahead.', stat:`−${early.SAS - early.NYK}`, caption:`Knicks margin · Q1–Q3 totals, ${early.NYK}–${early.SAS}`},
@@ -120,9 +120,10 @@
     <div id="how-did-they-do-it" class="chapter-transition story-question">
       <h2><em>How did they do it?</em></h2>
     </div>
-    <ScrollChapter id="playmaking" number="01" label="The connection" title="Brunson had help." steps={networkSteps} bind:active={networkScene}>
-      <NetworkStory data={data.network} scene={networkScene} />
-    </ScrollChapter>
+    <section id="playmaking" class="story-chapter" aria-labelledby="playmaking-title">
+      <header class="chapter-heading wrap"><p class="kicker"><span>01</span> The connection</p><h2 id="playmaking-title">Brunson had help.</h2></header>
+      <div class="wrap comparison-wrap"><NetworkStory data={data.network} steps={networkSteps} bind:scene={networkScene} /></div>
+    </section>
     <div class="chapter-transition"><p>The assists tell us who set up the baskets.<br /><em>When did New York score them?</em></p><span aria-hidden="true">↓</span></div>
     <ScrollChapter id="fourth-quarter" number="02" label="The finish" title="The Knicks kept coming back." intro="In Games 4 and 5, San Antonio entered the fourth with the lead." steps={quarterSteps} bind:active={quarterScene}>
       <QuarterStory data={data.quarters} finals={data.finals} scene={quarterScene} />

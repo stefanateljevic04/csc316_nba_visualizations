@@ -1,12 +1,11 @@
 <script>
   import { ascending, descending, pointRadial, sort } from 'd3';
 
-  let { team, network, minimum, strokeWidth, focusId = null } = $props();
+  let { team, network, minimum, strokeWidth, focusId = null, comparison = false, scene = 0, pinnedId = $bindable(null) } = $props();
   const width = 520;
   const height = 386;
   const portraitRadius = 24;
 
-  let pinnedId = $state(null);
   let hoveredId = $state(null);
   let focusedId = $state(null);
   let portraits = $state(new Set());
@@ -32,6 +31,15 @@
   let connected = $derived(new Set([
     ...incoming.map((link) => link.source), ...outgoing.map((link) => link.target),
   ]));
+  let strongest = $derived(Math.max(...network.links.map(link => link.ast)));
+  let leaders = $derived(new Set(players.slice(0, 2).map(player => player.id)));
+  let repeatedPlayers = $derived(new Set(network.links.filter(link => link.ast === strongest).flatMap(link => [link.source, link.target])));
+  function storyPlayer(player) {
+    return scene === 0 ? player.ast >= 5 : scene === 1 ? leaders.has(player.id) : repeatedPlayers.has(player.id);
+  }
+  function storyLink(link) {
+    return scene === 1 ? leaders.has(link.source) : scene === 2 && link.ast === strongest;
+  }
 
   function arrowPath(link) {
     const source = byId.get(link.source);
@@ -55,6 +63,13 @@
     return [player.x + dx / length * distance, player.y + dy / length * distance];
   }
 
+  function labelPoint(link) {
+    const a = byId.get(link.source), b = byId.get(link.target);
+    const dx = b.x-a.x, dy = b.y-a.y, length = Math.hypot(dx,dy);
+    const bend = Math.min(length*.19,47);
+    return [(a.x+b.x)/2-dy/length*bend/2, (a.y+b.y)/2+dx/length*bend/2];
+  }
+
   function toggle(id) {
     pinnedId = pinnedId === id ? null : id;
   }
@@ -74,19 +89,19 @@
     </div>
     <span class="team-code">{team.id}</span>
   </header>
-  <dl class="scoreboard">
+  {#if !comparison}<dl class="scoreboard">
     <div><dt>Assist pairs</dt><dd>{network.summary.assist_pairs}</dd></div>
     <div><dt>Players with 5+ assists</dt><dd>{network.summary.players_5plus_ast}</dd></div>
     <div><dt>Tracked assists</dt><dd>{network.summary.total_ast}</dd></div>
-  </dl>
+  </dl>{/if}
 
   <div class="graph">
-    <p class="graph-caption">
+    {#if !comparison}<p class="graph-caption">
       <span>{links.length} of {network.links.length} connections shown</span>
       {#if pinnedId !== null}
         <button class="text-button" onclick={reset}>Clear selection</button>
       {/if}
-    </p>
+    </p>{/if}
     <svg viewBox="0 0 {width} {height}" role="group" aria-label="{team.city} {team.name} directed assist network">
       <defs>
         <marker id="{team.id}-arrow" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8"
@@ -112,17 +127,21 @@
 
       <g aria-hidden="true">
         {#each sort(links, (link) => link.ast) as link (`${link.source}-${link.target}`)}
-          {@const highlighted = link.source === activeId || link.target === activeId}
-          <path class="connection" class:highlighted class:dimmed={active && !highlighted}
+          {@const highlighted = active ? link.source === activeId || link.target === activeId : comparison && storyLink(link)}
+          <path class="connection" class:highlighted class:dimmed={(active || comparison) && !highlighted}
             d={arrowPath(link)} stroke-width={strokeWidth(link.ast)} marker-end="url(#{team.id}-arrow)">
             <title>{byId.get(link.source).name} → {byId.get(link.target).name}: {`${link.ast} ${link.ast === 1 ? 'assist' : 'assists'}`}</title>
           </path>
+          {#if comparison && scene === 2 && link.ast === strongest && !active}
+            {@const label = labelPoint(link)}
+            <text class="comparison-edge-count" x={label[0]} y={label[1]} text-anchor="middle" dominant-baseline="central">{link.ast}</text>
+          {/if}
         {/each}
       </g>
 
       {#each players as player (player.id)}
-        <g class="player" class:active={player.id === activeId}
-          class:dimmed={active && player.id !== activeId && !connected.has(player.id)}
+        <g class="player" class:active={player.id === activeId} class:story-emphasis={comparison && !active && storyPlayer(player)}
+          class:dimmed={active ? player.id !== activeId && !connected.has(player.id) : comparison && !storyPlayer(player)}
           transform="translate({player.x} {player.y})" role="button" tabindex="0"
           aria-label="{player.name}, {player.ast} assists made and {player.ast_received} received"
           aria-pressed={pinnedId === player.id}
@@ -154,6 +173,16 @@
     </svg>
   </div>
 
+  {#if comparison}
+    <div class="comparison-player-detail" aria-live="polite">
+      {#if active}
+        <p><strong>{active.name}</strong> · {active.ast} made · {active.ast_received} received</p>
+        <p>Top recipients: {sort(outgoing, link => -link.ast).slice(0, 3).map(link => `${byId.get(link.target).label} ${link.ast}`).join(' · ') || 'No assisted baskets'}.</p>
+      {:else}
+        <p>Select a portrait to inspect a player.</p>
+      {/if}
+    </div>
+  {:else}
   <!-- svelte-ignore a11y_no_noninteractive_tabindex (Keyboard access to the pinned, scrollable details.) -->
   <div class="player-details" role="region" aria-label="{team.name} player details"
     aria-live="polite" tabindex={pinnedId !== null ? 0 : undefined}>
@@ -181,4 +210,5 @@
       <p class="details-note">Hover for connections. Select a player to keep them open.</p>
     {/if}
   </div>
+  {/if}
 </article>
