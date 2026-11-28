@@ -231,3 +231,19 @@
   box-shadow:0 0.5rem 1.5rem #001f4d14
 }
 :root[data-theme="knicks"] .game-tile { border-right-color:var(--rule-panel) }
+
+/* ---------- Fixed watermark: faint grey Knicks badge behind the page ---------- */
+/* Stays put while the story scrolls over it; solid sections (scores band,
+   chart cards, dark bands) pass over it and cover it. */
+:root[data-theme="knicks"] body::before {
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  background:url('./assets/knicks-logo-watermark.png') center 58% / auto min(72vh,80vw) no-repeat;
+  opacity:.06
+}
+@media print {
+  :root[data-theme="knicks"] body::before { display:none }
+}
