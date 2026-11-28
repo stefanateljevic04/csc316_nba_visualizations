@@ -2,7 +2,7 @@
   import { ascending, descending, pointRadial, sort } from 'd3';
   import { topConnections } from './network-metrics.js';
 
-  let { team, network, minimum, strokeWidth, strokeColor = null, focusId = null, comparison = false, scene = 0, pinnedId = $bindable(null) } = $props();
+  let { team, network, minimum, strokeWidth, strokeColor = null, legendMax = 10, focusId = null, comparison = false, scene = 0, pinnedId = $bindable(null) } = $props();
   const width = 520;
   const height = 386;
   const portraitRadius = 24;
@@ -98,6 +98,7 @@
     <div><dt>Tracked assists</dt><dd>{network.summary.total_ast}</dd></div>
   </dl>{/if}
 
+  {#if comparison}<p class="comparison-interaction">Select a portrait to inspect a player.</p>{/if}
   <div class="graph">
     {#if !comparison}<p class="graph-caption">
       <span>{links.length} of {network.links.length} connections shown</span>
@@ -179,6 +180,17 @@
   </div>
 
   {#if comparison}
+    <div class="comparison-legend">
+      <p>Arrows point to the scorer. Darker, thicker lines mean more assists.</p>
+      <div class="comparison-color-key"><span>{team.name}</span>
+        <svg viewBox="0 0 210 28" role="img" aria-label="{team.name}: shared assist scale, 1, 5 and {legendMax} assists">
+          {#each [1,5,legendMax] as n,i}
+            <line x1={i*70+4} x2={i*70+34} y1="12" y2="12" stroke={strokeColor?.(n) ?? team.color} stroke-width={strokeWidth(n)} />
+            <text x={i*70+40} y="16">{n}</text>
+          {/each}
+        </svg>
+      </div>
+    </div>
     <div class="comparison-player-detail" aria-live="polite">
       {#if active}
         <p><strong>{active.name}</strong> · {active.ast} made · {active.ast_received} received</p>

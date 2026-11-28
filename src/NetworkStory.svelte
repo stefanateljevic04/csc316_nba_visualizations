@@ -34,24 +34,13 @@
     <h3>{beat.title}</h3>
     <p>{beat.text}{#if beat.emphasis}<strong>{beat.emphasis}</strong>{beat.tail ?? ''}{/if}</p>
   </div>
-  <p class="comparison-interaction">Select a portrait to inspect a player.</p>
-  <div class="comparison-legend">
-    <p>Arrows point to the scorer. Darker, thicker lines mean more assists. Both teams use the same assist range.</p>
-    {#each teams as team}
-      <div class="comparison-color-key"><span>{team.name}</span>
-        <svg viewBox="0 0 210 28" role="img" aria-label="{team.name}: sequential colour and line width for 1, 5 and {assistMax} assists">
-          {#each [1,5,assistMax] as n,i}<line x1={i*70+4} x2={i*70+34} y1="12" y2="12" stroke={colors[team.id](n)} stroke-width={strokeWidth(n)} /><text x={i*70+40} y="16">{n}</text>{/each}
-        </svg>
-      </div>
-    {/each}
-  </div>
   <div id="passing-comparison" class="comparison-networks">
     {#each teams as team}
       <section class="comparison-team" aria-labelledby="comparison-{team.id}">
         <header><h3 id="comparison-{team.id}">{team.name}</h3><p>{metric(team.id)}</p>
           <div class="comparison-share" class:is-visible={scene === 2} aria-hidden="true"><span style:width="{connectionShare(data.teams[team.id])*100}%" style:background={team.color}></span></div>
         </header>
-        <TeamNetwork {team} network={data.teams[team.id]} minimum={1} {strokeWidth} strokeColor={colors[team.id]} comparison {scene} bind:pinnedId={selectedPlayer} />
+        <TeamNetwork {team} network={data.teams[team.id]} minimum={1} {strokeWidth} strokeColor={colors[team.id]} legendMax={assistMax} comparison {scene} bind:pinnedId={selectedPlayer} />
       </section>
     {/each}
   </div>

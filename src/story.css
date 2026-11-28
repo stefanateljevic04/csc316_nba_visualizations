@@ -1877,3 +1877,6 @@ h1,h2,h3,p {
 .comparison-legend svg { width:14rem; }
 .comparison-legend text { font-size:14px; }
 .comparison-method { margin-top:.6rem; margin-bottom:0; }
+.network-comparison .comparison-interaction { margin-bottom:.4rem; font-size:.7rem; text-align:left; }
+.network-comparison .comparison-team .comparison-legend { margin-bottom:0; padding-block:.5rem; justify-content:flex-start; text-align:left; }
+.network-comparison .comparison-team .comparison-legend p { font-size:.65rem; }
