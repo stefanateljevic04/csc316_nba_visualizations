@@ -1,5 +1,5 @@
 <script>
-  import { max, scaleLinear } from 'd3';
+  import { max, scaleLinear, scaleSequential, interpolateBlues, interpolateGreys } from 'd3';
   import TeamNetwork from './TeamNetwork.svelte';
   let { data, steps, scene = $bindable(0) } = $props();
   const teams = [
@@ -10,6 +10,10 @@
   let selectedPlayer = $state(null);
   let assistMax = $derived(max(teams.flatMap(team => data.teams[team.id].links), link => link.ast));
   let strokeWidth = $derived(scaleLinear().domain([0, assistMax]).range([0, 6]));
+  let colors = $derived({
+    NYK: scaleSequential(t => interpolateBlues(.35 + .6 * t)).domain([1, assistMax]).clamp(true),
+    SAS: scaleSequential(t => interpolateGreys(.4 + .5 * t)).domain([1, assistMax]).clamp(true),
+  });
   let beat = $derived(steps[scene]);
   function choose(index) { selectedPlayer = null; scene = index; }
   function metric(id) {
@@ -33,15 +37,19 @@
     {#each teams as team}
       <section class="comparison-team" aria-labelledby="comparison-{team.id}">
         <header><h3 id="comparison-{team.id}">{team.name}</h3><p>{metric(team.id)}</p></header>
-        <TeamNetwork {team} network={data.teams[team.id]} minimum={1} {strokeWidth} comparison {scene} bind:pinnedId={selectedPlayer} />
+        <TeamNetwork {team} network={data.teams[team.id]} minimum={1} {strokeWidth} strokeColor={colors[team.id]} comparison {scene} bind:pinnedId={selectedPlayer} />
       </section>
     {/each}
   </div>
   <div class="comparison-legend">
-    <p>Arrows point to the scorer. Line width = assists, on the same scale for both teams.</p>
-    <svg viewBox="0 0 210 28" role="img" aria-label="Line width examples: 1, 5 and 10 assists">
-      {#each [1,5,10] as n,i}<line x1={i*70+4} x2={i*70+34} y1="12" y2="12" stroke="currentColor" stroke-width={strokeWidth(n)} /><text x={i*70+40} y="16">{n}</text>{/each}
-    </svg>
+    <p>Arrows point to the scorer. Darker, thicker lines mean more assists. Both teams use the same assist range.</p>
+    {#each teams as team}
+      <div class="comparison-color-key"><span>{team.name}</span>
+        <svg viewBox="0 0 210 28" role="img" aria-label="{team.name}: sequential colour and line width for 1, 5 and {assistMax} assists">
+          {#each [1,5,assistMax] as n,i}<line x1={i*70+4} x2={i*70+34} y1="12" y2="12" stroke={colors[team.id](n)} stroke-width={strokeWidth(n)} /><text x={i*70+40} y="16">{n}</text>{/each}
+        </svg>
+      </div>
+    {/each}
   </div>
   <p class="comparison-note">Finals Games 1–5 · Tracked assists: Knicks {data.teams.NYK.summary.total_ast}, Spurs {data.teams.SAS.summary.total_ast}. All connections remain in view; faded lines provide context. Select a portrait to inspect a player.</p>
 </div>

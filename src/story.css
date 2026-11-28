@@ -1828,7 +1828,7 @@ h1,h2,h3,p {
 .network-comparison .graph svg { width:100%; height:auto; max-height:none; }
 .network-comparison .court { opacity:.2; }
 .network-comparison .connection { transition:opacity .25s; }
-.network-comparison .connection.dimmed { opacity:.08; }
+.network-comparison .connection.dimmed { opacity:.22; }
 .network-comparison .player { transition:opacity .2s; }
 .network-comparison .player.dimmed { opacity:.45; }
 .network-comparison .story-emphasis .portrait-ring { stroke-width:3.5; }
@@ -1836,6 +1836,10 @@ h1,h2,h3,p {
 .comparison-player-detail strong { color:var(--ink); }
 .comparison-legend { display:flex; flex-wrap:wrap; align-items:center; gap:.3rem 1rem; padding-top:.7rem; border-top:1px solid var(--border); }
 .comparison-legend p,.comparison-note { font-size:.6rem; line-height:1.6; color:var(--muted); }
+.comparison-legend > p { flex-basis:100%; }
+.comparison-color-key { display:flex; align-items:center; gap:.3rem; max-width:100%; font-size:.6rem; color:var(--ink); }
+.comparison-color-key > span { min-width:2.3rem; }
+.comparison-color-key svg { min-width:0; }
 .comparison-legend svg { width:12rem; max-width:100%; color:var(--ink); }
 .comparison-legend text { font-size:12px; fill:currentColor; }
 .comparison-note { margin-top:.5rem; max-width:100ch; }

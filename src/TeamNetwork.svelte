@@ -1,7 +1,7 @@
 <script>
   import { ascending, descending, pointRadial, sort } from 'd3';
 
-  let { team, network, minimum, strokeWidth, focusId = null, comparison = false, scene = 0, pinnedId = $bindable(null) } = $props();
+  let { team, network, minimum, strokeWidth, strokeColor = null, focusId = null, comparison = false, scene = 0, pinnedId = $bindable(null) } = $props();
   const width = 520;
   const height = 386;
   const portraitRadius = 24;
@@ -32,6 +32,7 @@
     ...incoming.map((link) => link.source), ...outgoing.map((link) => link.target),
   ]));
   let strongest = $derived(Math.max(...network.links.map(link => link.ast)));
+  let strengths = $derived([...new Set(network.links.map(link => link.ast))]);
   let leaders = $derived(new Set(players.slice(0, 2).map(player => player.id)));
   let repeatedPlayers = $derived(new Set(network.links.filter(link => link.ast === strongest).flatMap(link => [link.source, link.target])));
   function storyPlayer(player) {
@@ -104,10 +105,12 @@
     </p>{/if}
     <svg viewBox="0 0 {width} {height}" role="group" aria-label="{team.city} {team.name} directed assist network">
       <defs>
-        <marker id="{team.id}-arrow" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8"
+        {#each strengths as strength}
+        <marker id="{team.id}-arrow-{strength}" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8"
           viewBox="0 0 8 8" refX="8" refY="4" orient="auto">
-          <path class="arrowhead" d="M0 0 L8 4 L0 8 Z" />
+          <path class="arrowhead" style:fill={strokeColor?.(strength) ?? team.color} d="M0 0 L8 4 L0 8 Z" />
         </marker>
+        {/each}
         {#each players as player (player.id)}
           <clipPath id="{team.id}-portrait-{player.id}">
             <circle r={portraitRadius} />
@@ -129,12 +132,12 @@
         {#each sort(links, (link) => link.ast) as link (`${link.source}-${link.target}`)}
           {@const highlighted = active ? link.source === activeId || link.target === activeId : comparison && storyLink(link)}
           <path class="connection" class:highlighted class:dimmed={(active || comparison) && !highlighted}
-            d={arrowPath(link)} stroke-width={strokeWidth(link.ast)} marker-end="url(#{team.id}-arrow)">
+            d={arrowPath(link)} style:stroke={strokeColor?.(link.ast) ?? team.color} stroke-width={strokeWidth(link.ast)} marker-end="url(#{team.id}-arrow-{link.ast})">
             <title>{byId.get(link.source).name} → {byId.get(link.target).name}: {`${link.ast} ${link.ast === 1 ? 'assist' : 'assists'}`}</title>
           </path>
           {#if comparison && scene === 2 && link.ast === strongest && !active}
             {@const label = labelPoint(link)}
-            <text class="comparison-edge-count" x={label[0]} y={label[1]} text-anchor="middle" dominant-baseline="central">{link.ast}</text>
+            <text class="comparison-edge-count" style:fill={strokeColor?.(link.ast) ?? team.color} x={label[0]} y={label[1]} text-anchor="middle" dominant-baseline="central">{link.ast}</text>
           {/if}
         {/each}
       </g>
