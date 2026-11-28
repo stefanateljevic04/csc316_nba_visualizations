@@ -1892,13 +1892,12 @@ h1,h2,h3,p {
   .quarter-story .chart-summary > span { font-size:.65rem; }
   .quarter-story .chart-note { font-size:.65rem; margin-top:.5rem; }
 }
-.quarter-game-badge { position:relative; flex:0 0 5.5rem; height:1.6rem; overflow:hidden; }
-.quarter-game-badge > span { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; border-radius:.2rem; background:var(--blue); color:white; font-size:.6rem; font-weight:750; letter-spacing:.03em; }
-@media(max-width:759px) {
-  .quarter-game-badge { flex-basis:4.7rem; }
-}
 /* Svelte's tween moves these marks together; avoid a second CSS animation lag. */
 .quarter-story .data-line,.quarter-story .chart-dot,.quarter-story .point-label { transition:none; }
 .step-stat.is-sentence { font-size:clamp(1.75rem,3vw,2.25rem); line-height:1.2; }
 .quarter-axis-line { stroke:#667580; stroke-width:1; }
 .quarter-axis-title { fill:var(--ink); font-size:18px; font-weight:650; }
+
+.quarter-game-control { flex:0 0 auto; max-width:50%; }
+.quarter-story .quarter-game-control select { background:var(--blue); color:white; border-color:var(--blue); font-weight:700; font-size:.75rem; padding:.45rem .6rem; width:100%; max-width:100%; cursor:pointer; }
+.quarter-game-control option { background:var(--paper); color:var(--ink); }
