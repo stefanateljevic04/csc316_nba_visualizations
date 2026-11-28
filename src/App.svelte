@@ -102,7 +102,7 @@
     <OddsOpening />
     <section id="series-results" class="series-section" aria-labelledby="series-title">
       <div class="wrap">
-        <div class="series-intro"><p class="kicker">The five games</p><h2 id="series-title">Four wins. A {margin}-point margin.</h2></div>
+        <div class="series-intro"><p class="kicker">The five games</p><h2 id="series-title">Four wins, scrapped by with a {margin}-point margin.</h2></div>
         <div class="games-strip">
           {#each data.finals.games as game}
             <article class="game-tile" aria-label="Game {game.game}, Knicks {game.nyk_pts}, Spurs {game.sas_pts}">
