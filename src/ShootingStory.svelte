@@ -13,7 +13,7 @@
       id: name.includes('Fox') ? 'fox' : 'wembanyama', name, title: `${name}’s shooting decline`,
       rows: data.stages.map(stage => data.players.find(d => d.player_name === name && d.stage === stage)),
     })),
-  ].map(panel => ({ ...panel, decline: (panel.rows[0].pct2 - panel.rows.at(-1).pct2) * 100 })));
+  ]);
 </script>
 
 <div class="shooting-comparison">
@@ -21,7 +21,7 @@
     {#each panels as panel, index}
       <figure class="shooting-card" style:--panel-column={index + 1} aria-labelledby="shooting-{panel.id}-title">
         <h3 id="shooting-{panel.id}-title">{panel.title}</h3>
-        <svg class="shooting-small-chart" viewBox="0 0 400 325" role="img" aria-label="{panel.name}: {panel.rows.map(d => `${stageLabel(d.stage)}, ${pct(d.pct2)}, ${d.fgm2} made out of ${d.fga2} attempts`).join('; ')}. Down {panel.decline.toFixed(1)} percentage points from regular season to Finals.">
+        <svg class="shooting-small-chart" viewBox="0 0 400 325" role="img" aria-label="{panel.name}: {panel.rows.map(d => `${stageLabel(d.stage)}, ${pct(d.pct2)}, ${d.fgm2} made out of ${d.fga2} attempts`).join('; ')}.">
           <rect class="shooting-finals-band" x="305" y="39" width="88" height="235" rx="4" />
           <g class="shooting-y-axis" class:is-repeated={index > 0}>
             <text class="shooting-small-axis-title" transform="translate(19 162.5) rotate(-90)" text-anchor="middle">Two-point shooting (%)</text>
@@ -45,7 +45,6 @@
           {/each}
         </svg>
         <p class="shooting-local-stage-label">Season stage</p>
-        <figcaption class="shooting-card-summary"><strong>−{panel.decline.toFixed(1)} <span>percentage points</span></strong><span>Regular season to Finals</span></figcaption>
       </figure>
     {/each}
     <p class="shooting-shared-stage-label">Season stage</p>
