@@ -119,7 +119,6 @@
     </section>
     <div id="how-did-they-do-it" class="chapter-transition story-question">
       <h2><em>How did they do it?</em></h2>
-      <span aria-hidden="true">↓</span>
     </div>
     <ScrollChapter id="playmaking" number="01" label="The connection" title="Brunson had help." intro="Look at who was setting up baskets for New York." steps={networkSteps} bind:active={networkScene}>
       <NetworkStory data={data.network} scene={networkScene} />

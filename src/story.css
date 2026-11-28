@@ -969,6 +969,10 @@ h1,h2,h3,p {
   letter-spacing:-.01em
 }
 
+.chapter-transition.story-question {
+  justify-content:center
+}
+
 .chapter-transition em {
   color:#f09b6d;
   font-style:normal
