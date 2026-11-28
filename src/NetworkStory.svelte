@@ -44,10 +44,8 @@
       </section>
     {/each}
   </div>
-  <p class="comparison-closing">The Spurs recorded more assists overall. <strong>The Knicks spread theirs across more connections and contributors.</strong></p>
-
-  <p class="comparison-note">Finals Games 1–5 · Tracked assists: Knicks {data.teams.NYK.summary.total_ast}, Spurs {data.teams.SAS.summary.total_ast}. All connections remain in view; faded lines provide context.</p>
   <details class="comparison-method"><summary>How connections are counted</summary>
-    <p>A connection is one passer-to-scorer pair with at least one tracked assist in Finals Games 1–5. The concentration bars show each team’s five highest-assist connections as a share of all its tracked assists, on a 0–100% scale. With no player selected, exactly five connections are highlighted per team; ties are ordered alphabetically by passer, then scorer. Selecting a different tied connection would not change the percentage. Selecting a player highlights their connections; the percentages and team totals stay fixed.</p>
+    <p>Finals Games 1–5 · Tracked assists: Knicks {data.teams.NYK.summary.total_ast}, Spurs {data.teams.SAS.summary.total_ast}. All connections remain in view; faded lines provide context.</p>
+    <p>A connection is one passer-to-scorer pair with at least one tracked assist. The concentration bars show each team’s five highest-assist connections as a share of all its tracked assists, on a 0–100% scale. With no player selected, exactly five connections are highlighted per team; ties are ordered alphabetically by passer, then scorer. Selecting a different tied connection would not change the percentage. Selecting a player highlights their connections; the percentages and team totals stay fixed.</p>
   </details>
 </div>
