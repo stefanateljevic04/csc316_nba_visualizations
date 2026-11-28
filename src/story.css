@@ -1916,11 +1916,17 @@ h1,h2,h3,p {
 .shooting-chapter .chapter-deck { max-width:54rem; }
 .shooting-chapter .chapter-deck strong { color:var(--ink); }
 .shooting-overview { margin-top:1.5rem; }
-.shooting-reading-key { font-size:.7rem; color:var(--muted); margin-bottom:.8rem; }
-.shooting-panels { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.75rem; }
-.shooting-card { margin:0; min-width:0; padding:.85rem .55rem; border:1px solid var(--border); background:var(--paper); }
+.shooting-panels { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.5rem .75rem; }
+.shooting-card { display:grid; grid-template-rows:subgrid; grid-row:1 / span 4; grid-column:var(--panel-column); margin:0; min-width:0; padding:.5rem .55rem; }
+.shooting-card + .shooting-card { border-inline-start:1px solid var(--border); }
+.shooting-card h3 { grid-row:1; }
+.shooting-small-chart { grid-row:2; }
+.shooting-card-summary { grid-row:4; }
+.shooting-y-axis.is-repeated { visibility:hidden; }
+.shooting-local-stage-label { display:none; }
+.shooting-shared-stage-label { grid-column:1 / -1; grid-row:3; text-align:center; font-size:.7rem; font-weight:600; }
 .shooting-card h3 { min-height:2.6em; margin-inline:.2rem; font-size:.9rem; line-height:1.3; letter-spacing:-.03em; }
-.shooting-small-chart { display:block; width:100%; height:auto; margin-top:.5rem; overflow:visible; }
+.shooting-small-chart { display:block; width:100%; height:auto; overflow:visible; }
 .shooting-finals-band { fill:#f8cfae; }
 .shooting-axis-line { stroke:#7c776c; stroke-width:1; }
 .shooting-small-axis-title { fill:var(--ink); font-size:17px; font-weight:600; }
@@ -1938,9 +1944,13 @@ h1,h2,h3,p {
 .shooting-data-table { margin-top:.8rem; }
 @media(max-width:1050px) {
   .shooting-panels { grid-template-columns:1fr; }
-  .shooting-card { width:100%; max-width:25rem; box-sizing:border-box; margin-inline:auto; padding:1rem; }
+  .shooting-card { display:block; grid-row:auto; grid-column:1; width:100%; max-width:25rem; box-sizing:border-box; margin-inline:auto; padding:1rem; }
+  .shooting-card + .shooting-card { border-inline-start:0; border-top:1px solid var(--border); margin-top:.75rem; padding-top:1.5rem; }
+  .shooting-y-axis.is-repeated { visibility:visible; }
+  .shooting-small-chart { margin-top:.5rem; }
+  .shooting-local-stage-label { display:block; text-align:center; font-size:.8rem; font-weight:600; margin-block:.2rem .8rem; }
+  .shooting-shared-stage-label { display:none; }
   .shooting-card h3 { font-size:1.1rem; }
-  .shooting-reading-key { font-size:.75rem; }
   .shooting-overview-notes { font-size:.7rem; }
   .shooting-card-summary strong span,.shooting-card-summary > span { font-size:.7rem; }
 }
