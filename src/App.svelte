@@ -137,11 +137,21 @@
       <div class="shooting-overview wrap"><ShootingStory data={data.shooting} /></div>
     </section>
     <section id="takeaway" class="takeaway-section" aria-labelledby="takeaway-title"><div class="wrap">
-      <p class="kicker">Why New York won</p><h2 id="takeaway-title">Look past<br />the <em>4–1.</em></h2>
-      <div class="takeaway-bottom">
-        <p>New York spread the playmaking across more teammates, outscored San Antonio after the first quarter, and faced a Spurs team whose two-point shooting fell to <strong>{pct(shooting[2].pct2)}.</strong></p>
-        <p>The series ended in five games. <strong>Games 4 and 5 both required fourth-quarter comebacks.</strong> Those finishes belong in any explanation of the title.</p>
-      </div>
+      <p class="takeaway-question">So why did New York win?</p><h2 id="takeaway-title">Look past<br />the <em>4–1.</em></h2>
+      <ul class="takeaway-bottom" aria-label="Three takeaways">
+        <li>
+          <h3>Shared playmaking.</h3>
+          <p><strong>{net.NYK.summary.assist_pairs} passer-to-scorer connections</strong>, compared with San Antonio’s {net.SAS.summary.assist_pairs}.</p>
+        </li>
+        <li>
+          <h3>They kept coming back.</h3>
+          <p>New York outscored the Spurs across Q2–Q4 combined in every game. <strong>Games 4 and 5 ended in fourth-quarter comebacks.</strong></p>
+        </li>
+        <li>
+          <h3>The Spurs’ shooting fell.</h3>
+          <p>San Antonio’s two-point shooting dropped from <strong>{pct(shooting[0].pct2)} to {pct(shooting[2].pct2)}</strong> in the Finals.</p>
+        </li>
+      </ul>
     </div></section>
     <section class="further-section wrap" aria-labelledby="further-title"><div class="further-header"><p class="kicker">Go deeper</p><h2 id="further-title">Keep exploring.</h2><p>These charts cover the full season or playoffs.</p></div><div class="further-links"><a href="visualizations/insight_charts/insight1.html?theme=light"><span>ALL PLAYOFFS</span><h3>Shooting against the clock</h3><p>Where did New York’s shooting edge come from?</p><b aria-hidden="true">↗</b></a><a href="visualizations/insight_charts/insight2.html?theme=light"><span>ALL PLAYOFFS</span><h3>Shooting by position</h3><p>Compare shooting efficiency across position groups.</p><b aria-hidden="true">↗</b></a><a href="visualizations/shot_clock_pressure/index.html?theme=light"><span>REGULAR SEASON</span><h3>Five scorers, one shot clock</h3><p>Follow five scorers as the shot clock runs down.</p><b aria-hidden="true">↗</b></a></div></section>
     <section class="methods-section wrap" aria-labelledby="methods-title"><p class="kicker">About the data</p><h2 id="methods-title">Sources and definitions</h2><div class="methods-grid"><div><h3>The data</h3><p>NBA.com statistics for 2025–26. The three main charts cover Finals Games 1–5, with regular-season and playoff comparisons in the shooting chart.</p><a href="https://www.nba.com/stats">NBA.com Stats ↗</a></div><div><h3>What the charts measure</h3><p>A → B and B → A are separate assist connections. Quarter scores are totals. Shooting percentages use total makes ÷ attempts. All playoffs includes the Finals.</p></div><div><h3>Read with context</h3><p>Tracking assists can differ from box scores. These five games show patterns in playmaking and shooting. Chemistry, experience, and defensive pressure would need separate evidence.</p></div></div><details class="source-notes"><summary>Dataset notes</summary>{#each [data.network, data.quarters, data.shooting] as dataset}<p>{dataset.meta.notes}</p>{/each}</details></section>
