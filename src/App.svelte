@@ -133,7 +133,7 @@
       <QuarterStory data={data.quarters} finals={data.finals} scene={quarterScene} />
     </ScrollChapter>
     <div class="chapter-transition light"><p>While New York was finishing games,<br /><em>San Antonio was missing shots it usually made.</em></p></div>
-    <ScrollChapter id="inside-the-arc" number="03" label="Spurs’ Decline" title="Fewer two-pointers went in." intro="How did the Spurs’ shooting hold up against New York?" steps={shootingSteps} bind:active={shootingScene}>
+    <ScrollChapter id="inside-the-arc" number="03" label="Spurs’ Decline" title="Fewer two-pointers went in." intro="The decline reached San Antonio’s biggest names: Fox and Wembanyama." steps={shootingSteps} bind:active={shootingScene}>
       <ShootingStory data={data.shooting} scene={shootingScene} />
     </ScrollChapter>
     <section id="takeaway" class="takeaway-section" aria-labelledby="takeaway-title"><div class="wrap">
