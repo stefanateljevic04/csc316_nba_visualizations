@@ -1013,6 +1013,11 @@ h1,h2,h3,p {
   margin:1.875rem 0 2.5rem
 }
 
+.takeaway-section h2.takeaway-message {
+  font-size:clamp(2.5rem,6vw,5.5rem);
+  line-height:1.04
+}
+
 .takeaway-section h2 em {
   font-style:normal;
   color:#f69c6b

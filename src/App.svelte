@@ -137,7 +137,7 @@
       <div class="shooting-overview wrap"><ShootingStory data={data.shooting} /></div>
     </section>
     <section id="takeaway" class="takeaway-section" aria-labelledby="takeaway-title"><div class="wrap">
-      <p class="takeaway-question">So why did New York win?</p><h2 id="takeaway-title">Look past<br />the <em>4–1.</em></h2>
+      <p class="takeaway-question">So why did New York win?</p><h2 id="takeaway-title" class="takeaway-message">Teamwork. Comebacks.<br /><em>A Spurs shooting slump.</em></h2>
       <ul class="takeaway-bottom" aria-label="Three takeaways">
         <li>
           <h3>Shared playmaking.</h3>
