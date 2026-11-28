@@ -30,9 +30,10 @@
         <text class="shooting-small-tick" x="64" y={y(tick) + 5} text-anchor="end">{format('.0%')(tick)}</text>
       {/each}
     </svg>
+    <div class="shooting-axis-divider" aria-hidden="true"></div>
     <div class="shooting-shared-baseline" aria-hidden="true"></div>
     {#each panels as panel, index}
-      <figure class="shooting-card" style:--panel-column={index + 2} aria-labelledby="shooting-{panel.id}-title">
+      <figure class="shooting-card" style:--panel-column={index + 3} aria-labelledby="shooting-{panel.id}-title">
         <h3 id="shooting-{panel.id}-title">{panel.title}</h3>
         <svg class="shooting-small-chart" viewBox={stacked ? '0 0 400 325' : '76 0 324 325'} role="img" aria-label="{panel.name}: {panel.rows.map(d => `${stageLabel(d.stage)}, ${pct(d.pct2)}, ${d.fgm2} made out of ${d.fga2} attempts`).join('; ')}.">
           <rect class="shooting-finals-band" x="305" y="39" width="88" height="235" rx="4" />

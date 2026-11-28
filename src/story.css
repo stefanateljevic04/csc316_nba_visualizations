@@ -1916,17 +1916,18 @@ h1,h2,h3,p {
 .shooting-chapter .chapter-deck { max-width:54rem; }
 .shooting-chapter .chapter-deck strong { color:var(--ink); }
 .shooting-overview { margin-top:1.5rem; }
-.shooting-panels { display:grid; grid-template-columns:minmax(0,76fr) repeat(3,minmax(0,324fr)); gap:.5rem .75rem; }
+.shooting-panels { display:grid; grid-template-columns:minmax(0,76fr) 1.25rem repeat(3,minmax(0,324fr)); gap:.5rem .75rem; }
 .shooting-card { display:grid; grid-template-rows:subgrid; grid-row:1 / span 2; grid-column:var(--panel-column); margin:0; min-width:0; padding:0; }
 .shooting-card + .shooting-card { position:relative; }
 .shooting-card + .shooting-card::before { content:""; position:absolute; inset-block:0; inset-inline-start:-.375rem; width:1px; background:var(--border); }
 .shooting-card h3 { grid-row:1; }
 .shooting-small-chart { grid-row:2; }
 .shooting-y-axis,.shooting-local-baseline { display:none; }
+.shooting-axis-divider { grid-column:2; grid-row:1 / span 2; width:1px; justify-self:center; background:var(--border); }
 .shooting-shared-y-axis { grid-column:1; grid-row:2; display:block; width:100%; height:auto; overflow:visible; align-self:start; }
-.shooting-shared-baseline { grid-column:1 / -1; margin-inline-start:calc((100% - 2.25rem) * 76 / 1048); grid-row:2; align-self:start; height:81.53846%; border-bottom:1px solid #7c776c; pointer-events:none; }
+.shooting-shared-baseline { grid-column:1 / -1; margin-inline-start:calc((100% - 4.25rem) * 76 / 1048); grid-row:2; align-self:start; height:81.53846%; border-bottom:1px solid #7c776c; pointer-events:none; }
 .shooting-local-stage-label { display:none; }
-.shooting-shared-stage-label { grid-column:2 / -1; grid-row:3; display:flex; align-items:center; justify-content:center; min-height:3rem; font-size:1.05rem; font-weight:650; }
+.shooting-shared-stage-label { grid-column:3 / -1; grid-row:3; display:flex; align-items:center; justify-content:center; min-height:3rem; font-size:1.05rem; font-weight:650; }
 .shooting-card h3 { min-height:2.6em; margin-inline:.5rem; font-size:.9rem; line-height:1.3; letter-spacing:-.03em; }
 .shooting-small-chart { display:block; width:100%; height:auto; overflow:visible; align-self:start; }
 .shooting-finals-band { fill:#f8cfae; }
@@ -1946,7 +1947,7 @@ h1,h2,h3,p {
   .shooting-card + .shooting-card::before { display:none; }
   .shooting-card + .shooting-card { border-inline-start:0; border-top:1px solid var(--border); margin-top:.75rem; padding-top:1.5rem; }
   .shooting-y-axis,.shooting-local-baseline { display:initial; }
-  .shooting-shared-y-axis,.shooting-shared-baseline { display:none; }
+  .shooting-shared-y-axis,.shooting-shared-baseline,.shooting-axis-divider { display:none; }
   .shooting-small-chart { margin-top:.5rem; }
   .shooting-local-stage-label { display:flex; align-items:center; justify-content:center; min-height:2.5rem; font-size:1.05rem; font-weight:650; margin-block:.25rem; }
   .shooting-shared-stage-label { display:none; }
