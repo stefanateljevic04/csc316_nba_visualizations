@@ -54,7 +54,7 @@
       <span>Rank / Team</span><span>Implied title probability</span><span>Odds</span>
     </div>
     <!-- svelte-ignore a11y_no_noninteractive_tabindex (The scrollable ranking needs keyboard access.) -->
-    <div class="odds-ranking" class:odds-finalists={rows.length === 2} id="odds-ranking" role="region" tabindex="0"
+    <div class="odds-ranking" id="odds-ranking" role="region" tabindex="0"
       aria-label="{checkpoint.label}, {rows.length} teams ranked by odds-implied championship probability. Scroll for all teams.">
       <div class="odds-axis" aria-hidden="true">
         <span></span><div>{#each [0, 25, 50, 75, 100] as tick}<span style:left="{tick}%">{tick}%</span>{/each}</div><span></span>

@@ -1752,7 +1752,6 @@ h1,h2,h3,p {
 .odds-ranking-header { padding: .5rem .7rem; font-size: .65rem; font-weight: 700; }
 .odds-ranking-header > :last-child { text-align: right; }
 .odds-ranking { block-size: 18rem; overflow-y: auto; scrollbar-gutter: stable; border: 1px solid #bdc5cb; background: white; border-radius: .3rem; }
-.odds-ranking.odds-finalists { block-size: auto; }
 .odds-ranking:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
 .odds-axis { position: sticky; top: 0; z-index: 2; background: white; height: 1.5rem; padding-inline: .7rem; border-bottom: 1px solid var(--border); }
 .odds-axis > div { position: relative; margin-right: 2rem; height: .6rem; }
