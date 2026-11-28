@@ -35,10 +35,9 @@
   <p class="kicker">The expectations</p>
   <h2 id="odds-title">Who thought that the Knicks would win?</h2>
   <p class="odds-deck">At playoff entry, the Knicks ranked <strong>7th out of 16 teams</strong>, with just a <strong>4.3% odds-implied chance</strong> of winning the title.
-    <a class="odds-jump" href="#odds-caption">See how this changed throughout the <span class="odds-jump-ending">season <span aria-hidden="true">↓</span></span></a></p>
+    <a class="odds-jump" href="#odds-chart">See how this changed throughout the <span class="odds-jump-ending">season <span aria-hidden="true">↓</span></span></a></p>
 
-  <figure class="odds-figure" aria-labelledby="odds-caption">
-    <figcaption id="odds-caption">NBA championship odds · BetMGM · 2025–26</figcaption>
+  <figure id="odds-chart" class="odds-figure" aria-label="NBA championship odds by checkpoint">
     <div class="odds-controls" role="group" aria-label="Championship odds checkpoint">
       {#each odds.checkpoints as item (item.id)}
         <button type="button" aria-pressed={checkpointId === item.id}
@@ -48,12 +47,7 @@
       {/each}
     </div>
     <div class="odds-scene" aria-live="polite">
-      <p class="odds-date">{checkpoint.date_label}</p>
       <h3>{checkpoint.title} <strong>{headlinePercent(knicks.probability)} implied chance.</strong></h3>
-      <p class="odds-knicks-summary">
-        <strong>Knicks #{knicks.rank} of {rows.length}</strong>
-        <span>American odds {american(knicks.american_odds)}</span>
-      </p>
     </div>
     <div class="odds-ranking-header" aria-hidden="true">
       <span>Rank / Team</span><span>Implied title probability</span><span>Odds</span>
