@@ -1908,3 +1908,4 @@ h1,h2,h3,p {
 .quarter-story .panel-heading h3,.quarter-story .quarter-summary-heading { font-size:1.2rem; font-weight:650; line-height:1.2; letter-spacing:-.04em; }
 .quarter-performance-scores { display:inline-block; white-space:nowrap; }
 @media(max-width:759px) { .quarter-performance { min-height:6rem; } }
+.quarter-summary-heading .quarter-word { color:var(--orange); }

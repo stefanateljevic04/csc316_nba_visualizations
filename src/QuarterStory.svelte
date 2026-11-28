@@ -80,7 +80,7 @@
     {/each}
   </svg>
   <div class="quarter-performance" aria-live="polite">
-    <h3 class="quarter-summary-heading">{performanceLabel} performance: <span class="quarter-performance-scores">Spurs {performanceSAS} · Knicks {performanceNYK}</span></h3>
+    <h3 class="quarter-summary-heading">{#each performanceLabel.split(' ') as word, i}{#if i > 0}{' '}{/if}{#if /^(first|second|third|fourth)$/i.test(word)}<span class="quarter-word">{word}</span>{:else}{word}{/if}{/each} performance: <span class="quarter-performance-scores">Spurs {performanceSAS} · Knicks {performanceNYK}</span></h3>
   </div>
   <p class="chart-note">Points scored in each quarter. Choose a game above. Source — NBA box scores.</p>
   <details class="data-details"><summary>Read the chart as a table</summary><table><caption>{game === 'all' ? 'Series totals' : `Game ${game}`} · points by quarter</caption><thead><tr><th>Team</th>{#each [1,2,3,4] as q}<th>Q{q}</th>{/each}</tr></thead><tbody>{#each series as team}<tr><th>{team.name}</th>{#each team.values as d}<td>{d.pts}</td>{/each}</tr>{/each}</tbody></table></details>
