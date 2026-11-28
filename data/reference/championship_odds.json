@@ -1,0 +1,13 @@
+{
+  "season": "2025-26",
+  "market": "New York Knicks to win the NBA championship",
+  "bookmaker": "BetMGM",
+  "attribution": "Sports Odds History",
+  "source_url": "https://www.sotwe.com/SOHistory",
+  "source_note": "Three checkpoints transcribed from the project-supplied screenshot, dated November 28, 2026. Prices are also reported in an archived Sports Odds History post attributing them to BetMGM. Checkpoint calendar dates come from the supplied screenshot.",
+  "checkpoints": [
+    { "stage": "Season opens", "date": "2025-10-21", "american_odds": 900 },
+    { "stage": "Playoffs begin", "date": "2026-04-18", "american_odds": 2200 },
+    { "stage": "Finals begin", "date": "2026-06-03", "american_odds": 160 }
+  ]
+}

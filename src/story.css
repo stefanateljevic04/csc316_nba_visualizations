@@ -1767,3 +1767,84 @@ h1,h2,h3,p {
   }
 }
 
+
+.odds-opening {
+  padding-block: 4rem;
+}
+.odds-opening h2 {
+  max-width: 30ch;
+  margin-block: .7rem 1rem;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: clamp(2.1rem, 4vw, 3.5rem);
+  line-height: 1.05;
+}
+.odds-deck {
+  max-width: 58ch;
+  line-height: 1.6;
+}
+.odds-figure {
+  margin: 2rem 0 0;
+}
+.odds-figure figcaption {
+  margin-bottom: 1rem;
+  font-size: .85rem;
+  font-weight: 700;
+}
+.odds-checkpoints {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.odds-checkpoints li {
+  padding: 1.2rem;
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--blue);
+  background: white;
+}
+.odds-checkpoints .playoff-checkpoint {
+  border-top-color: #a74820;
+  background: #fbede4;
+}
+.odds-stage {
+  font-weight: 800;
+}
+.odds-checkpoints time, .odds-unit, .odds-price, .odds-context, .odds-method {
+  font-size: .78rem;
+  line-height: 1.6;
+}
+.odds-checkpoints time {
+  display: block;
+  margin-top: .15rem;
+}
+.odds-value {
+  margin-top: 1rem;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 3rem;
+  line-height: 1.1;
+  font-weight: 800;
+  color: var(--blue);
+}
+.playoff-checkpoint .odds-value { color: #a74820; }
+.odds-bar {
+  margin-top: .8rem;
+  height: .5rem;
+  background: #e0e5eb;
+}
+.odds-bar > span { display: block; height: 100%; background: var(--blue); }
+.playoff-checkpoint .odds-bar > span { background: #a74820; }
+.odds-scale { display: flex; justify-content: space-between; margin-top: .2rem; font-size: .6rem; }
+.odds-price { margin-top: .7rem; }
+.odds-price strong { margin-left: .25rem; }
+.odds-context { max-width: 75ch; margin-top: 1rem; }
+.odds-method { margin-top: .6rem; max-width: 80ch; }
+.odds-method summary { cursor: pointer; font-weight: 700; }
+.odds-method p { margin-top: .6rem; }
+.odds-bridge { margin-top: 2rem; max-width: 60ch; line-height: 1.6; }
+.odds-bridge strong { color: var(--blue); }
+@media (max-width: 1000px) {
+  .odds-checkpoints { grid-template-columns: minmax(0, 1fr); }
+  .odds-opening { padding-block: 2.5rem; }
+}

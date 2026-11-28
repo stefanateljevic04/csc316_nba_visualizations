@@ -4,6 +4,7 @@
   import { loadStory } from './story-data.js';
   import ScrollChapter from './ScrollChapter.svelte';
   import NetworkStory from './NetworkStory.svelte';
+  import OddsOpening from './OddsOpening.svelte';
   import QuarterStory from './QuarterStory.svelte';
   import ShootingStory from './ShootingStory.svelte';
   import './playmaking.css';
@@ -79,7 +80,7 @@
   <section class="opening wrap" aria-labelledby="story-title">
     <div class="opening-copy">
       <p class="kicker"><span class="live-dot"></span> 2026 NBA Finals / A story in three plays</p>
-      <h1 id="story-title">A title won<br />in the <em>margins.</em></h1>
+      <h1 id="story-title">A title won<br />against the <em>odds.</em></h1>
       <p class="opening-deck">Five games. Two teams. One question.<br /><strong>How did the Knicks win it all?</strong></p>
       <p class="opening-description">Follow the passes, the final quarters, and the shots that stopped falling. The box score is only the beginning.</p>
       <a href="#story" class="start-link">Follow the story <span aria-hidden="true">↓</span></a>
@@ -99,7 +100,8 @@
   {:else if !data}
     <p class="load-notice wrap" role="status">Loading the Finals data…</p>
   {:else}
-    <section id="story" class="series-section" aria-labelledby="series-title">
+    <OddsOpening />
+    <section id="series-results" class="series-section" aria-labelledby="series-title">
       <div class="wrap">
         <div class="series-intro"><p class="kicker">First, the final scores</p><h2 id="series-title">Four wins. Just {margin} points apart.</h2><p>New York won the series {nykWins}–{sasWins}, but outscored San Antonio by only {margin} points in total. {closeWins} of those wins came by four points or fewer.</p></div>
         <div class="games-strip">{#each data.finals.games as game}<a href="#fourth-quarter" class="game-tile" aria-label="Game {game.game}, Knicks {game.nyk_pts}, Spurs {game.sas_pts}. Explore quarter scoring."><div class="game-top"><span>GAME 0{game.game}</span><span>{new Date(game.date+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span></div><div class="game-score" class:winner={game.winner === 'NYK'}><span>NYK</span><strong>{game.nyk_pts}</strong></div><div class="game-score" class:winner={game.winner === 'SAS'}><span>SAS</span><strong>{game.sas_pts}</strong></div><div class="game-margin">{game.winner === 'NYK' ? 'Knicks' : 'Spurs'} +{Math.abs(game.nyk_pts-game.sas_pts)} <span>↗</span></div></a>{/each}</div>
