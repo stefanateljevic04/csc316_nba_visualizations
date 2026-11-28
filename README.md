@@ -32,7 +32,7 @@ The structure follows the selected Milestone 6 storyboard: hook → three rising
 
 1. **The hook:** a 4–1 Finals result, the five game scores, and a series scoring margin of just 12 points. The unverified betting odds in the sketch are not presented as sourced data.
 2. **The connection:** two equal-sized portrait networks compare the Knicks and Spurs on a shared assist-width scale. Three buttons compare breadth of creation, strongest repeated connections, and the share of assists from the top five connections. Concentration uses a common 0–100% bar scale and deterministic alphabetical tie-breaking. All edges remain as context; one shared player selection can be cleared. The original standalone network retains its team switching and minimum-assist filter.
-3. **The finish:** the team's quarter-scoring visualization adapted into the page. Scrolling emphasizes Q4, then opens Game 4; the selector lets readers inspect all five games and Game 5's comeback.
+3. **Knicks’ Comebacks:** the Spurs won every first quarter; New York recovered across Q2–Q4. Three scroll scenes highlight Q1, Q2–Q3, and the fourth quarters that completed Games 4 and 5’s comebacks. The selector keeps all five games available.
 4. **The decline:** the proposed Spurs two-point slope chart is now functional. Scrolling emphasizes the Finals and compares Fox and Wembanyama; every Spurs player is available in the selector. Attempt counts and missing values stay visible in a table, and small samples use hollow dots.
 5. **The takeaway:** shared creation, late-game execution, and declining opponent efficiency, followed by the process book's suggestions for San Antonio.
 6. **Go deeper:** the other working playoff shot-clock, positional-shooting, and regular-season shot-clock charts.

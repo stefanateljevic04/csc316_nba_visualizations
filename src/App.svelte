@@ -19,10 +19,12 @@
   let quarterScene = $state(0);
   let shootingScene = $state(0);
   const pct = format('.1%');
-  const navigation = [{id:'playmaking', label:"Knicks’ Chemistry"}, {id:'fourth-quarter', label:'Clutch 4th quarters'}, {id:'inside-the-arc', label:"Spurs’ Decline"}];
+  const navigation = [{id:'playmaking', label:"Knicks’ Chemistry"}, {id:'fourth-quarter', label:"Knicks’ Comebacks"}, {id:'inside-the-arc', label:"Spurs’ Decline"}];
   let net = $derived(data?.network.teams);
-  let q4 = $derived(data ? Object.fromEntries(data.quarters.summary.filter(d => d.span === 'q4').map(d => [d.team, d.pts])) : {});
-  let early = $derived(data ? Object.fromEntries(data.quarters.summary.filter(d => d.span === 'q1_q3').map(d => [d.team, d.pts])) : {});
+  let quarterTotals = $derived(data ? [1,2,3,4].map(quarter => ({
+    NYK: sum(data.quarters.rows.filter(row => row.team === 'NYK' && row.quarter === quarter), row => row.pts),
+    SAS: sum(data.quarters.rows.filter(row => row.team === 'SAS' && row.quarter === quarter), row => row.pts),
+  })) : []);
   let margin = $derived(data ? sum(data.finals.games, d => d.nyk_pts - d.sas_pts) : 0);
   let nykWins = $derived(data ? data.finals.games.filter(d => d.winner === 'NYK').length : 0);
   let sasWins = $derived(data ? data.finals.games.filter(d => d.winner === 'SAS').length : 0);
@@ -35,9 +37,9 @@
     {title:'San Antonio’s assists were more concentrated.', text:`Five connections accounted for ${Math.round(connectionShare(net.SAS)*100)}% of Spurs assists, `, emphasis:`compared with ${Math.round(connectionShare(net.NYK)*100)}% for New York.`},
   ] : []);
   let quarterSteps = $derived(data ? [
-    {title:'San Antonio led through three.', text:'Add up the first three quarters of every Finals game. ', emphasis:'The Spurs were ahead.', stat:`−${early.SAS - early.NYK}`, caption:`Knicks margin · Q1–Q3 totals, ${early.NYK}–${early.SAS}`},
-    {title:'New York won the fourth.', text:`${q4.NYK} points to ${q4.SAS}. `, emphasis:'That’s where the scoring margin flipped.', stat:`+${q4.NYK - q4.SAS}`, caption:'Knicks margin · all five fourth quarters'},
-    {title:'Game 4 needed a comeback.', text:`Down ${game4.deficit_entering_q4} entering Q4, New York won ${game4.final.replace('-', '–')}. In Game 5, they erased a ${game5.deficit_entering_q4}-point deficit to win ${game5.final.replace('-', '–')}.`, stat:String(data.quarters.annotations.length), caption:'wins after trailing entering Q4'},
+    {title:'San Antonio owned the opening quarter.', text:'The Spurs won the first quarter in ', emphasis:'all five games.', tail:` They outscored New York ${quarterTotals[0].SAS}–${quarterTotals[0].NYK}.`, stat:`−${quarterTotals[0].SAS-quarterTotals[0].NYK}`, caption:'Knicks margin · all five first quarters'},
+    {title:'New York’s recovery started before the fourth.', text:`The Knicks gained ${quarterTotals[1].NYK-quarterTotals[1].SAS} points in Q2 and ${quarterTotals[2].NYK-quarterTotals[2].SAS} in Q3 across the series. `, emphasis:'The comeback was already underway.', stat:`+${quarterTotals[1].NYK-quarterTotals[1].SAS+quarterTotals[2].NYK-quarterTotals[2].SAS}`, caption:'Knicks margin · Q2–Q3 across five games'},
+    {title:'The fourth quarter finished the last two comebacks.', text:`Game 4: down ${game4.deficit_entering_q4}, New York won Q4 ${game4.q4_nyk}–${game4.q4_sas}. Game 5: down ${game5.deficit_entering_q4}, they won Q4 ${game5.q4_nyk}–${game5.q4_sas}.`, stat:String(data.quarters.annotations.length), caption:'wins after trailing entering Q4'},
   ] : []);
   let shootingSteps = $derived(data ? [
     {title:'Start with the regular season.', text:'The Spurs made ', emphasis:pct(shooting[0].pct2), tail:` of their two-pointers. Across all playoff games, that fell to ${pct(shooting[1].pct2)}.`},
@@ -126,7 +128,7 @@
       <div class="wrap comparison-wrap"><NetworkStory data={data.network} steps={networkSteps} bind:scene={networkScene} /></div>
     </section>
     <div class="chapter-transition"><p>The assists tell us who set up the baskets.<br /><em>When did New York score them?</em></p></div>
-    <ScrollChapter id="fourth-quarter" number="02" label="Clutch 4th quarters" title="The Knicks kept coming back." intro="In Games 4 and 5, San Antonio entered the fourth with the lead." steps={quarterSteps} bind:active={quarterScene}>
+    <ScrollChapter id="fourth-quarter" number="02" label="Knicks’ Comebacks" title="The Spurs started strong. The Knicks fought back." intro="San Antonio won every opening quarter. Across the remaining three quarters combined, New York outscored the Spurs in every game." steps={quarterSteps} bind:active={quarterScene}>
       <QuarterStory data={data.quarters} finals={data.finals} scene={quarterScene} />
     </ScrollChapter>
     <div class="chapter-transition light"><p>While New York was finishing games,<br /><em>San Antonio was missing shots it usually made.</em></p><span aria-hidden="true">↓</span></div>
@@ -136,7 +138,7 @@
     <section id="takeaway" class="takeaway-section" aria-labelledby="takeaway-title"><div class="wrap">
       <p class="kicker">Why New York won</p><h2 id="takeaway-title">Look past<br />the <em>4–1.</em></h2>
       <div class="takeaway-bottom">
-        <p>New York spread the playmaking across more teammates, outscored San Antonio in the fourth, and faced a Spurs team whose two-point shooting fell to <strong>{pct(shooting[2].pct2)}.</strong></p>
+        <p>New York spread the playmaking across more teammates, outscored San Antonio after the first quarter, and faced a Spurs team whose two-point shooting fell to <strong>{pct(shooting[2].pct2)}.</strong></p>
         <p>The series ended in five games. <strong>Games 4 and 5 both required fourth-quarter comebacks.</strong> Those finishes belong in any explanation of the title.</p>
       </div>
     </div></section>

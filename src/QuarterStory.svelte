@@ -4,7 +4,7 @@
   let game = $state('all');
   let previousScene = $state(-1);
   $effect(() => {
-    if (scene !== previousScene) { game = scene < 2 ? 'all' : '4'; previousScene = scene; }
+    if (scene !== previousScene) { game = scene < 2 ? 'all' : '4'; hover = null; previousScene = scene; }
   });
   const teams = [{ id: 'NYK', name: 'Knicks', color: '#175bb5' }, { id: 'SAS', name: 'Spurs', color: '#737d87' }];
   const x = scalePoint().domain([1, 2, 3, 4]).range([66, 528]);
@@ -13,8 +13,10 @@
   })) })));
   let y = $derived(scaleLinear().domain([0, max(series.flatMap(team => team.values), d => d.pts) * 1.25]).nice().range([310, 45]));
   let path = $derived(line().x(d => x(d.quarter)).y(d => y(d.pts)));
-  let nyk = $derived(series[0].values[3].pts);
-  let sas = $derived(series[1].values[3].pts);
+  let highlightedQuarters = $derived(scene === 0 ? [1] : scene === 1 ? [2,3] : [4]);
+  let periodLabel = $derived(scene === 0 ? 'Q1' : scene === 1 ? 'Q2–Q3' : 'Q4');
+  let nyk = $derived(sum(series[0].values.filter(point => highlightedQuarters.includes(point.quarter)), point => point.pts));
+  let sas = $derived(sum(series[1].values.filter(point => highlightedQuarters.includes(point.quarter)), point => point.pts));
   let final = $derived(finals.games.find(d => d.game === +game));
   let hover = $state(null);
 
@@ -28,15 +30,17 @@
 <div class="chart-panel quarter-story">
   <div class="panel-heading"><div><p class="chart-kicker">{game === 'all' ? 'Finals · Series totals' : `Finals · Game ${game}`}</p><h3>Points by quarter</h3></div><span class="chart-index">FIG. 02</span></div>
   <div class="chart-tools"><div class="legend"><span><i class="nyk"></i>Knicks</span><span><i class="sas"></i>Spurs</span></div><label>Show <select aria-label="Quarter chart game" bind:value={game}><option value="all">All 5 games</option>{#each finals.games as g}<option value={String(g.game)}>Game {g.game}</option>{/each}</select></label></div>
-  <svg class="story-svg" viewBox="0 0 610 370" role="img" aria-label="Points per quarter, {game === 'all' ? 'total across five Finals games' : `Game ${game}`} . Fourth quarter: Knicks {nyk}, Spurs {sas}.">
-    <rect class="q4-band" class:emphasized={scene > 0 || game !== 'all'} x="482" y="28" width="92" height="292" rx="3" />
+  <svg class="story-svg" viewBox="0 0 610 370" role="img" aria-label="Points per quarter, {game === 'all' ? 'total across five Finals games' : `Game ${game}`} . Highlighted {periodLabel}: Knicks {nyk}, Spurs {sas}.">
+    {#each highlightedQuarters as quarter (quarter)}
+      <rect class="quarter-band emphasized" x={x(quarter)-46} y="28" width="92" height="292" rx="3" />
+    {/each}
     {#each y.ticks(4) as tick}<line class="grid-line" x1="60" x2="574" y1={y(tick)} y2={y(tick)} /><text class="axis-label" x="46" y={y(tick) + 4} text-anchor="end">{tick}</text>{/each}
     <text class="axis-title" x="60" y="18">POINTS {game === 'all' ? '· SERIES TOTAL' : '· PER QUARTER'}</text>
-    {#each [1, 2, 3, 4] as q}<text class="axis-label" class:q4-label={q === 4} x={x(q)} y="345" text-anchor="middle">Q{q}</text>{/each}
+    {#each [1, 2, 3, 4] as q}<text class="axis-label" class:quarter-active-label={highlightedQuarters.includes(q)} x={x(q)} y="345" text-anchor="middle">Q{q}</text>{/each}
     {#each series as team}
       <path class="data-line" d={path(team.values)} stroke={team.color} stroke-dasharray={team.id === 'SAS' ? '6 5' : undefined} />
       {#each team.values as d}
-        <circle class="chart-dot" cx={x(d.quarter)} cy={y(d.pts)} r={d.quarter === 4 && scene > 0 ? 7 : 5} fill={team.color} />
+        <circle class="chart-dot" cx={x(d.quarter)} cy={y(d.pts)} r={highlightedQuarters.includes(d.quarter) ? 7 : 5} fill={team.color} />
       {/each}
     {/each}
     <!-- Render labels above both lines, so crossing paths cannot cover the numbers. -->
@@ -51,7 +55,7 @@
   </svg>
   <div class="chart-summary" aria-live="polite">
     {#if hover}<strong>Q{hover}: {series[0].values[hover - 1].pts}–{series[1].values[hover - 1].pts}</strong><span>Knicks – Spurs</span>
-    {:else}<strong>{nyk - sas > 0 ? '+' : ''}{nyk - sas}<small> points in Q4</small></strong><span>{final ? `Final: Knicks ${final.nyk_pts} · Spurs ${final.sas_pts}` : `Knicks ${nyk} · Spurs ${sas} across five fourth quarters`}</span>{/if}
+    {:else}<strong>{nyk - sas > 0 ? '+' : ''}{nyk - sas}<small> points in {periodLabel}</small></strong><span>{final ? `Final: Knicks ${final.nyk_pts} · Spurs ${final.sas_pts}` : `Knicks ${nyk} · Spurs ${sas}`}</span>{/if}
   </div>
   <p class="chart-note">Points scored in each quarter. Choose a game above. Source — NBA box scores.</p>
   <details class="data-details"><summary>Read the chart as a table</summary><table><caption>{game === 'all' ? 'Series totals' : `Game ${game}`} · points by quarter</caption><thead><tr><th>Team</th>{#each [1,2,3,4] as q}<th>Q{q}</th>{/each}</tr></thead><tbody>{#each series as team}<tr><th>{team.name}</th>{#each team.values as d}<td>{d.pts}</td>{/each}</tr>{/each}</tbody></table></details>

@@ -815,7 +815,7 @@ h1,h2,h3,p {
   letter-spacing:.08em
 }
 
-.q4-label {
+.quarter-active-label {
   font-weight:800;
   fill:#b95e34
 }
@@ -847,13 +847,13 @@ h1,h2,h3,p {
   fill:var(--ink)
 }
 
-.q4-band {
+.quarter-band {
   fill:#eceee8;
   opacity:.35;
   transition:fill .4s,opacity .4s
 }
 
-.q4-band.emphasized {
+.quarter-band.emphasized {
   fill:#f3d6c3;
   opacity:.55
 }
@@ -1880,3 +1880,15 @@ h1,h2,h3,p {
 .network-comparison .comparison-interaction { margin-bottom:.4rem; font-size:.7rem; text-align:left; }
 .network-comparison .comparison-team .comparison-legend { margin-bottom:0; padding-block:.5rem; justify-content:flex-start; text-align:left; }
 .network-comparison .comparison-team .comparison-legend p { font-size:.65rem; }
+/* Leave enough room for the quarter chart to stay beside its story scenes. */
+@media(min-width:760px) {
+  .quarter-story { padding:1rem; }
+  .quarter-story .panel-heading h3 { font-size:1.2rem; line-height:1.2; }
+  .quarter-story .chart-tools { margin-block:.5rem; }
+  .quarter-story .story-svg { max-height:32vh; }
+  .quarter-story .chart-summary { padding-block:.5rem; }
+  .quarter-story .chart-summary > strong { font-size:1.9rem; }
+  .quarter-story .chart-summary small { font-size:.7rem; }
+  .quarter-story .chart-summary > span { font-size:.65rem; }
+  .quarter-story .chart-note { font-size:.65rem; margin-top:.5rem; }
+}
