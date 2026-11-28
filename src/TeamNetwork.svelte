@@ -1,5 +1,6 @@
 <script>
   import { ascending, descending, pointRadial, sort } from 'd3';
+  import { topConnections } from './network-metrics.js';
 
   let { team, network, minimum, strokeWidth, strokeColor = null, focusId = null, comparison = false, scene = 0, pinnedId = $bindable(null) } = $props();
   const width = 520;
@@ -33,13 +34,14 @@
   ]));
   let strongest = $derived(Math.max(...network.links.map(link => link.ast)));
   let strengths = $derived([...new Set(network.links.map(link => link.ast))]);
-  let leaders = $derived(new Set(players.slice(0, 2).map(player => player.id)));
-  let repeatedPlayers = $derived(new Set(network.links.filter(link => link.ast === strongest).flatMap(link => [link.source, link.target])));
+  let topFive = $derived(new Set(topConnections(network).map(link => `${link.source}-${link.target}`)));
+  let storyLinks = $derived(network.links.filter(link => scene === 1 ? link.ast === strongest : topFive.has(`${link.source}-${link.target}`)));
+  let repeatedPlayers = $derived(new Set(storyLinks.flatMap(link => [link.source, link.target])));
   function storyPlayer(player) {
-    return scene === 0 ? player.ast >= 5 : scene === 1 ? leaders.has(player.id) : repeatedPlayers.has(player.id);
+    return scene === 0 ? player.ast >= 5 : repeatedPlayers.has(player.id);
   }
   function storyLink(link) {
-    return scene === 1 ? leaders.has(link.source) : scene === 2 && link.ast === strongest;
+    return scene === 1 ? link.ast === strongest : scene === 2 && topFive.has(`${link.source}-${link.target}`);
   }
 
   function arrowPath(link) {
@@ -135,7 +137,7 @@
             d={arrowPath(link)} style:stroke={strokeColor?.(link.ast) ?? team.color} stroke-width={strokeWidth(link.ast)} marker-end="url(#{team.id}-arrow-{link.ast})">
             <title>{byId.get(link.source).name} → {byId.get(link.target).name}: {`${link.ast} ${link.ast === 1 ? 'assist' : 'assists'}`}</title>
           </path>
-          {#if comparison && scene === 2 && link.ast === strongest && !active}
+          {#if comparison && scene === 1 && link.ast === strongest && !active}
             {@const label = labelPoint(link)}
             <text class="comparison-edge-count" style:fill={strokeColor?.(link.ast) ?? team.color} x={label[0]} y={label[1]} text-anchor="middle" dominant-baseline="central">{link.ast}</text>
           {/if}

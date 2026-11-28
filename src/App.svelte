@@ -4,6 +4,7 @@
   import { loadStory } from './story-data.js';
   import ScrollChapter from './ScrollChapter.svelte';
   import NetworkStory from './NetworkStory.svelte';
+  import { connectionShare } from './network-metrics.js';
   import OddsOpening from './OddsOpening.svelte';
   import QuarterStory from './QuarterStory.svelte';
   import ShootingStory from './ShootingStory.svelte';
@@ -29,9 +30,9 @@
   let game4 = $derived(data?.quarters.annotations.find(d => d.game === 4));
   let game5 = $derived(data?.quarters.annotations.find(d => d.game === 5));
   let networkSteps = $derived(data ? [
-    {title:'New York shared the playmaking across more players.', text:`${net.NYK.summary.players_5plus_ast} Knicks recorded five or more assists. `, emphasis:`${net.SAS.summary.players_5plus_ast} Spurs reached that mark.`, tail:' Highlighted portraits show those contributors.'},
-    {title:'Hart was one assist behind Brunson.', text:`Brunson led New York with ${net.NYK.nodes.find(p => p.name === 'Jalen Brunson').ast} assists. `, emphasis:`Hart had ${net.NYK.nodes.find(p => p.name === 'Josh Hart').ast}.`, tail:` San Antonio’s leaders were Fox (${net.SAS.nodes.find(p => p.name === "De'Aaron Fox").ast}) and Castle (${net.SAS.nodes.find(p => p.name === 'Stephon Castle').ast}).`},
-    {title:'Two Spurs connections produced 20 assists.', text:'Fox and Castle each assisted Wembanyama ', emphasis:'10 times.', tail:' New York’s strongest connections produced six assists each.'},
+    {title:'More combinations, more contributors.', text:`New York had ${net.NYK.summary.assist_pairs} passer-to-scorer connections to San Antonio’s ${net.SAS.summary.assist_pairs}. `, emphasis:`${net.NYK.summary.players_5plus_ast} Knicks recorded at least five assists, compared with ${net.SAS.summary.players_5plus_ast} Spurs.`},
+    {title:'The Spurs returned to familiar connections.', text:'Fox and Castle each assisted Wembanyama ', emphasis:'10 times.', tail:' No Knicks connection produced more than six assists.'},
+    {title:'San Antonio’s assists were more concentrated.', text:`Five connections accounted for ${Math.round(connectionShare(net.SAS)*100)}% of Spurs assists, `, emphasis:`compared with ${Math.round(connectionShare(net.NYK)*100)}% for New York.`},
   ] : []);
   let quarterSteps = $derived(data ? [
     {title:'San Antonio led through three.', text:'Add up the first three quarters of every Finals game. ', emphasis:'The Spurs were ahead.', stat:`−${early.SAS - early.NYK}`, caption:`Knicks margin · Q1–Q3 totals, ${early.NYK}–${early.SAS}`},

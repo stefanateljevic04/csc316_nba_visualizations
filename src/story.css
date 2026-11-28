@@ -1852,3 +1852,21 @@ h1,h2,h3,p {
   .network-comparison .connection,.network-comparison .player { transition:none; }
 }
 .network-comparison .comparison-edge-count { fill:var(--team); font-size:14px; font-weight:800; paint-order:stroke; stroke:#fffefa; stroke-width:5px; pointer-events:none; }
+.comparison-team > header { height:6rem; }
+.comparison-team > header p { min-height:2.1rem; }
+.comparison-share { position:relative; height:.3rem; background:#e6e9e9; margin-top:.15rem; visibility:hidden; }
+.comparison-share.is-visible { visibility:visible; }
+.comparison-share > span { display:block; height:100%; }
+.comparison-share::before,.comparison-share::after { position:absolute; top:.4rem; font-size:.45rem; color:var(--muted); }
+.comparison-share::before { content:'0%'; left:0; }
+.comparison-share::after { content:'100%'; right:0; }
+.comparison-closing { font-size:.85rem; line-height:1.65; margin-block:.7rem; max-width:80ch; color:var(--muted); }
+.comparison-closing strong { color:var(--ink); }
+.comparison-method { margin-bottom:.7rem; font-size:.6rem; line-height:1.6; color:var(--muted); }
+.comparison-method summary { cursor:pointer; }
+.comparison-method p { max-width:95ch; margin-top:.4rem; }
+@media(max-width:900px) {
+  .comparison-beat { min-height:12.5rem; }
+  .comparison-beat h3 { font-size:1.4rem; }
+  .comparison-beat p { font-size:.75rem; }
+}

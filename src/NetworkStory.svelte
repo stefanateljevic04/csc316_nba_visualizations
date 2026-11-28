@@ -1,12 +1,13 @@
 <script>
   import { max, scaleLinear, scaleSequential, interpolateBlues, interpolateGreys } from 'd3';
   import TeamNetwork from './TeamNetwork.svelte';
+  import { topConnections, connectionShare } from './network-metrics.js';
   let { data, steps, scene = $bindable(0) } = $props();
   const teams = [
     { id: 'NYK', city: 'New York', name: 'Knicks', color: '#175bb5', light: '#eaf0fa' },
     { id: 'SAS', city: 'San Antonio', name: 'Spurs', color: '#636d78', light: '#eef0f2' },
   ];
-  const scenes = ['Shared creation', 'Leading passers', 'Repeated connections'];
+  const scenes = ['Shared creation', 'Repeated connections', 'Assist concentration'];
   let selectedPlayer = $state(null);
   let assistMax = $derived(max(teams.flatMap(team => data.teams[team.id].links), link => link.ast));
   let strokeWidth = $derived(scaleLinear().domain([0, assistMax]).range([0, 6]));
@@ -18,9 +19,9 @@
   function choose(index) { selectedPlayer = null; scene = index; }
   function metric(id) {
     const team = data.teams[id];
-    return scene === 0 ? `${team.summary.players_5plus_ast} players with 5+ assists`
-      : scene === 1 ? [...team.nodes].sort((a,b) => b.ast-a.ast).slice(0,2).map(p => `${p.name.split(' ').at(-1)} ${p.ast}`).join(' · ')
-      : `${max(team.links, link => link.ast)} assists in the strongest connection`;
+    return scene === 0 ? `${team.summary.assist_pairs} connections · ${team.summary.players_5plus_ast} players with 5+ assists`
+      : scene === 1 ? `${max(team.links, link => link.ast)} assists in the strongest connection`
+      : `${Math.round(connectionShare(team)*100)}% from five connections (${topConnections(team).reduce((sum, link) => sum + link.ast, 0)} of ${team.summary.total_ast} assists)`;
   }
 </script>
 
@@ -36,11 +37,17 @@
   <div id="passing-comparison" class="comparison-networks">
     {#each teams as team}
       <section class="comparison-team" aria-labelledby="comparison-{team.id}">
-        <header><h3 id="comparison-{team.id}">{team.name}</h3><p>{metric(team.id)}</p></header>
+        <header><h3 id="comparison-{team.id}">{team.name}</h3><p>{metric(team.id)}</p>
+          <div class="comparison-share" class:is-visible={scene === 2} aria-hidden="true"><span style:width="{connectionShare(data.teams[team.id])*100}%" style:background={team.color}></span></div>
+        </header>
         <TeamNetwork {team} network={data.teams[team.id]} minimum={1} {strokeWidth} strokeColor={colors[team.id]} comparison {scene} bind:pinnedId={selectedPlayer} />
       </section>
     {/each}
   </div>
+  <p class="comparison-closing">The Spurs recorded more assists overall. <strong>The Knicks spread theirs across more connections and contributors.</strong></p>
+  <details class="comparison-method"><summary>How connections are counted</summary>
+    <p>A connection is one passer-to-scorer pair with at least one tracked assist in Finals Games 1–5. The concentration bars show each team’s five highest-assist connections as a share of all its tracked assists, on a 0–100% scale. With no player selected, exactly five connections are highlighted per team; ties are ordered alphabetically by passer, then scorer. Selecting a different tied connection would not change the percentage. Selecting a player highlights their connections; the percentages and team totals stay fixed.</p>
+  </details>
   <div class="comparison-legend">
     <p>Arrows point to the scorer. Darker, thicker lines mean more assists. Both teams use the same assist range.</p>
     {#each teams as team}
