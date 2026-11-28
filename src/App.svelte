@@ -19,7 +19,7 @@
   let quarterScene = $state(0);
   let shootingScene = $state(0);
   const pct = format('.1%');
-  const navigation = [{id:'playmaking', label:'The connection'}, {id:'fourth-quarter', label:'The finish'}, {id:'inside-the-arc', label:'The decline'}];
+  const navigation = [{id:'playmaking', label:"Knicks’ Chemistry"}, {id:'fourth-quarter', label:'Clutch 4th quarters'}, {id:'inside-the-arc', label:"Spurs’ Decline"}];
   let net = $derived(data?.network.teams);
   let q4 = $derived(data ? Object.fromEntries(data.quarters.summary.filter(d => d.span === 'q4').map(d => [d.team, d.pts])) : {});
   let early = $derived(data ? Object.fromEntries(data.quarters.summary.filter(d => d.span === 'q1_q3').map(d => [d.team, d.pts])) : {});
@@ -122,15 +122,15 @@
       <h2><em>How did they do it?</em></h2>
     </div>
     <section id="playmaking" class="story-chapter" aria-labelledby="playmaking-title">
-      <header class="chapter-heading wrap"><p class="kicker"><span>01</span> The connection</p><h2 id="playmaking-title">Brunson had help.</h2></header>
+      <header class="chapter-heading wrap"><p class="kicker"><span>01</span> Knicks’ Chemistry</p><h2 id="playmaking-title">Brunson had help.</h2></header>
       <div class="wrap comparison-wrap"><NetworkStory data={data.network} steps={networkSteps} bind:scene={networkScene} /></div>
     </section>
     <div class="chapter-transition"><p>The assists tell us who set up the baskets.<br /><em>When did New York score them?</em></p></div>
-    <ScrollChapter id="fourth-quarter" number="02" label="The finish" title="The Knicks kept coming back." intro="In Games 4 and 5, San Antonio entered the fourth with the lead." steps={quarterSteps} bind:active={quarterScene}>
+    <ScrollChapter id="fourth-quarter" number="02" label="Clutch 4th quarters" title="The Knicks kept coming back." intro="In Games 4 and 5, San Antonio entered the fourth with the lead." steps={quarterSteps} bind:active={quarterScene}>
       <QuarterStory data={data.quarters} finals={data.finals} scene={quarterScene} />
     </ScrollChapter>
     <div class="chapter-transition light"><p>While New York was finishing games,<br /><em>San Antonio was missing shots it usually made.</em></p><span aria-hidden="true">↓</span></div>
-    <ScrollChapter id="inside-the-arc" number="03" label="The decline" title="Fewer two-pointers went in." intro="How did the Spurs’ shooting hold up against New York?" steps={shootingSteps} bind:active={shootingScene}>
+    <ScrollChapter id="inside-the-arc" number="03" label="Spurs’ Decline" title="Fewer two-pointers went in." intro="How did the Spurs’ shooting hold up against New York?" steps={shootingSteps} bind:active={shootingScene}>
       <ShootingStory data={data.shooting} scene={shootingScene} />
     </ScrollChapter>
     <section id="takeaway" class="takeaway-section" aria-labelledby="takeaway-title"><div class="wrap">
