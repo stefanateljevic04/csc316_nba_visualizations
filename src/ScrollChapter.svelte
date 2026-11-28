@@ -55,14 +55,13 @@
   <header class="chapter-heading wrap">
     <p class="kicker"><span>{number}</span> {label}</p>
     <h2 id="{id}-title">{title}</h2>
-    <p class="chapter-deck">{intro}</p>
+    {#if intro}<p class="chapter-deck">{intro}</p>{/if}
   </header>
   <div class="chapter-layout wrap" class:graphic-in-flow={!canStick}>
     <div class="story-steps">
       {#each steps as step, i}
         <article class="story-step" class:is-active={active === i} data-story-step={i}>
           <div class="step-copy">
-            <p class="step-count">{number} / 0{i + 1}</p>
             <h3>{step.title}</h3>
             <p>{step.text}{#if step.emphasis}<strong>{step.emphasis}</strong>{step.tail ?? ''}{/if}</p>
             {#if step.stat}<div class="step-stat">{step.stat}<span>{step.caption}</span></div>{/if}
