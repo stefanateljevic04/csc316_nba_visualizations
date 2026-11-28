@@ -25,7 +25,6 @@
   let margin = $derived(data ? sum(data.finals.games, d => d.nyk_pts - d.sas_pts) : 0);
   let nykWins = $derived(data ? data.finals.games.filter(d => d.winner === 'NYK').length : 0);
   let sasWins = $derived(data ? data.finals.games.filter(d => d.winner === 'SAS').length : 0);
-  let closeWins = $derived(data ? data.finals.games.filter(d => d.winner === 'NYK' && d.nyk_pts - d.sas_pts <= 4).length : 0);
   let shooting = $derived(data?.shooting.team);
   let game4 = $derived(data?.quarters.annotations.find(d => d.game === 4));
   let game5 = $derived(data?.quarters.annotations.find(d => d.game === 5));
@@ -85,7 +84,6 @@
       <p class="opening-description">They entered the Finals as the underdogs. Five games later, they were champions.</p>
 
       <a href="#story" class="start-link">See how it happened <span aria-hidden="true">↓</span></a>
-      <div class="opening-meta"><span>NEW YORK × SAN ANTONIO</span><span>CSC316 · PROTOTYPE 02</span></div>
     </div>
     <div class="hero-graphic" aria-label="New York versus San Antonio Finals series result">
       <svg class="hero-court" viewBox="0 0 600 660" aria-hidden="true"><defs><pattern id="court-grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="currentColor" stroke-width=".5" /></pattern></defs><rect width="600" height="660" fill="url(#court-grid)" /><g fill="none" stroke="currentColor" stroke-width="1.5"><rect x="35" y="35" width="530" height="590" rx="2" /><path d="M35 330H565 M200 35V180H400V35 M200 625V480H400V625" /><circle cx="300" cy="330" r="72" /><circle cx="300" cy="180" r="55" /><circle cx="300" cy="480" r="55" /><path d="M68 35V120A232 232 0 0 0 532 120V35 M68 625V540A232 232 0 0 1 532 540V625" /></g></svg>
@@ -104,7 +102,7 @@
     <OddsOpening />
     <section id="series-results" class="series-section" aria-labelledby="series-title">
       <div class="wrap">
-        <div class="series-intro"><p class="kicker">The five games</p><h2 id="series-title">Four wins. A {margin}-point margin.</h2><p><strong>{closeWins} Knicks wins came by four points or fewer.</strong> Here’s how each game ended.</p></div>
+        <div class="series-intro"><p class="kicker">The five games</p><h2 id="series-title">Four wins. A {margin}-point margin.</h2></div>
         <div class="games-strip">{#each data.finals.games as game}<a href="#fourth-quarter" class="game-tile" aria-label="Game {game.game}, Knicks {game.nyk_pts}, Spurs {game.sas_pts}. Explore quarter scoring."><div class="game-top"><span>GAME 0{game.game}</span><span>{new Date(game.date+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span></div><div class="game-score" class:winner={game.winner === 'NYK'}><span>NYK</span><strong>{game.nyk_pts}</strong></div><div class="game-score" class:winner={game.winner === 'SAS'}><span>SAS</span><strong>{game.sas_pts}</strong></div><div class="game-margin">{game.winner === 'NYK' ? 'Knicks' : 'Spurs'} +{Math.abs(game.nyk_pts-game.sas_pts)} <span>↗</span></div></a>{/each}</div>
       </div>
     </section>

@@ -264,15 +264,6 @@ h1,h2,h3,p {
   background:var(--blue)
 }
 
-.opening-meta {
-  font-size:0.625rem;
-  letter-spacing:.12em;
-  display:flex;
-  gap:1.25rem;
-  margin-top:2.1875rem;
-  color:var(--muted)
-}
-
 .hero-graphic {
   position:relative;
   min-height:0;
@@ -382,7 +373,7 @@ h1,h2,h3,p {
 
 .series-intro {
   display:grid;
-  grid-template-columns:1.2fr 1fr;
+  grid-template-columns:1fr;
   gap:0.875rem 5rem;
   align-items:end
 }
@@ -396,13 +387,6 @@ h1,h2,h3,p {
   font-size:2.5rem;
   line-height:1.1;
   letter-spacing:-.015em
-}
-
-.series-intro>p:last-child {
-  font-size:1rem;
-  line-height:1.7;
-  color:#59646d;
-  max-width:28.125rem
 }
 
 .games-strip {
@@ -1360,9 +1344,6 @@ h1,h2,h3,p {
     font-size:1rem;
     max-width:25rem
   }
-  .opening-meta {
-    margin-top:1.5625rem
-  }
   .hero-graphic {
     min-height:0;
     aspect-ratio:1.22;
@@ -1404,9 +1385,6 @@ h1,h2,h3,p {
   }
   .series-intro h2 {
     font-size:2.1875rem
-  }
-  .series-intro>p:last-child {
-    font-size:0.875rem
   }
   .games-strip {
     grid-template-columns:repeat(5,minmax(0,1fr));
@@ -1818,7 +1796,7 @@ h1,h2,h3,p {
 }
 
 /* Emphasize the observation the reader should carry into the next chart. */
-.step-copy > p strong, .series-intro > p strong, .odds-deck strong {
+.step-copy > p strong, .odds-deck strong {
   color: var(--ink);
   font-weight: 750;
 }
