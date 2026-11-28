@@ -11,7 +11,7 @@
     if (scene !== previousScene) { game = scene < 2 ? 'all' : scene === 2 ? '4' : '5'; hover = null; previousScene = scene; }
   });
   const teams = [{ id: 'NYK', name: 'Knicks', color: '#175bb5' }, { id: 'SAS', name: 'Spurs', color: '#737d87' }];
-  const x = scalePoint().domain([1, 2, 3, 4]).range([66, 528]);
+  const x = scalePoint().domain([1, 2, 3, 4]).range([90, 550]);
   let series = $derived(teams.map(team => ({ ...team, values: [1, 2, 3, 4].map(quarter => ({
     quarter, pts: sum(data.rows.filter(row => row.team === team.id && row.quarter === quarter && (game === 'all' || row.game === +game)), row => row.pts),
   })) })));
@@ -50,12 +50,16 @@
 <div class="chart-panel quarter-story">
   <div class="panel-heading"><div><p class="chart-kicker">{game === 'all' ? 'Finals · Series totals' : `Finals · Game ${game}`}</p><h3>Points by quarter</h3></div><div class="quarter-game-badge" aria-live="polite">{#key game}<span transition:fly={{y:8, duration:reducedMotion ? 0 : 350}}>{game === 'all' ? 'ALL 5 GAMES' : `GAME ${game}`}</span>{/key}</div></div>
   <div class="chart-tools"><div class="legend"><span><i class="nyk"></i>Knicks</span><span><i class="sas"></i>Spurs</span></div><label>Show <select aria-label="Quarter chart game" bind:value={game}><option value="all">All 5 games</option>{#each finals.games as g}<option value={String(g.game)}>Game {g.game}</option>{/each}</select></label></div>
-  <svg class="story-svg" viewBox="0 0 610 370" role="img" aria-label="Points per quarter, {game === 'all' ? 'total across five Finals games' : `Game ${game}`} . Highlighted {periodLabel}: Knicks {nyk}, Spurs {sas}.">
+  <svg class="story-svg" viewBox="0 0 610 405" role="img" aria-label="Quarter on the horizontal axis; points scored {game === 'all' ? 'in each quarter, summed across five Finals games' : `in each quarter of Game ${game}`} on the vertical axis. Highlighted {periodLabel}: Knicks {nyk}, Spurs {sas}.">
     {#each highlightedQuarters as quarter (quarter)}
       <rect class="quarter-band emphasized" x={x(quarter)-46} y="28" width="92" height="292" rx="3" />
     {/each}
-    {#each y.ticks(4) as tick}<line class="grid-line" x1="60" x2="574" y1={y(tick)} y2={y(tick)} /><text class="axis-label" x="46" y={y(tick) + 4} text-anchor="end">{tick}</text>{/each}
-    <text class="axis-title" x="60" y="18">POINTS {game === 'all' ? '· SERIES TOTAL' : '· PER QUARTER'}</text>
+    {#each y.ticks(4) as tick}<line class="grid-line" x1="70" x2="574" y1={y(tick)} y2={y(tick)} /><line class="quarter-axis-line" x1="65" x2="70" y1={y(tick)} y2={y(tick)} /><text class="axis-label" x="58" y={y(tick) + 4} text-anchor="end">{tick}</text>{/each}
+    <line class="quarter-axis-line" x1="70" x2="70" y1="45" y2="310" />
+    <line class="quarter-axis-line" x1="70" x2="574" y1="310" y2="310" />
+    <text class="quarter-axis-title" transform="translate(22 178) rotate(-90)" text-anchor="middle">Points scored ({game === 'all' ? '5-game total' : `Game ${game}`})</text>
+    <text class="quarter-axis-title" x="322" y="385" text-anchor="middle">Quarter</text>
+    {#each [1,2,3,4] as q}<line class="quarter-axis-line" x1={x(q)} x2={x(q)} y1="310" y2="316" />{/each}
     {#each [1, 2, 3, 4] as q}<text class="axis-label" class:quarter-active-label={highlightedQuarters.includes(q)} x={x(q)} y="345" text-anchor="middle">Q{q}</text>{/each}
     {#each drawnSeries as team}
       <path class="data-line" d={path(team.values)} stroke={team.color} stroke-dasharray={team.id === 'SAS' ? '6 5' : undefined} />

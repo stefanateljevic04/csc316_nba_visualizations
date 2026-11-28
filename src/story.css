@@ -1900,3 +1900,5 @@ h1,h2,h3,p {
 /* Svelte's tween moves these marks together; avoid a second CSS animation lag. */
 .quarter-story .data-line,.quarter-story .chart-dot,.quarter-story .point-label { transition:none; }
 .step-stat.is-sentence { font-size:clamp(1.75rem,3vw,2.25rem); line-height:1.2; }
+.quarter-axis-line { stroke:#667580; stroke-width:1; }
+.quarter-axis-title { fill:var(--ink); font-size:18px; font-weight:650; }
