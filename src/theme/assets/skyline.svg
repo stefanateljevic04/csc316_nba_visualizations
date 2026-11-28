@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 160" preserveAspectRatio="none">
+  <!-- Generic Manhattan skyline silhouette (Empire State–style spire left of centre,
+       Chrysler-style crown right). Used as a CSS mask. -->
+  <path fill="#000" d="
+    M0 160V118h28v-14h22v24h18V96h30v32h14V108h26v-20h20v40h16V84h12V64h8v20h12v44h20V100h34v28h12V92h18v-12h18v48h14
+    V72h10V52h8V30h6V8h4v22h6v22h8v20h10v56h16V96h26v32h18V110h30v18h12V78h24v50h14V100h20v-16h22v44h18V90h28v38h12
+    V86l12-18 12-24 12 24 12 18v42h14V104h26v24h16V92h30v36h12V112h22v-26h18v42h14V98h28v30h16V82h20v46h18V106h24v22
+    h12V94h30v34h16V116h20v-22h26v34h14V100h30v28h22V120h30v40z"/>
+</svg>

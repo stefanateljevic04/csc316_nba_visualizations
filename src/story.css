@@ -1,6 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=DM+Sans:wght@400;450;500;600;650;700;800&display=swap');
 @import './theme/tokens.css';
 @import './theme/knicks.css';
+@import './theme/knicks-motifs.css';
 /* One scale for the entire reading experience: 175% desktop, 137.5% mobile.
    Viewport breakpoints stay in px; rem dimensions scale together. */
 :root {
