@@ -1820,7 +1820,12 @@ h1,h2,h3,p {
 .comparison-controls { display:flex; flex-wrap:wrap; gap:.4rem; align-items:center; }
 .comparison-controls button { border:1px solid #aeb8bd; border-radius:.25rem; background:transparent; color:var(--ink); padding:.5rem .7rem; font-size:.7rem; font-weight:650; }
 .comparison-controls button[aria-pressed=true] { background:var(--ink); color:var(--paper); border-color:var(--ink); }
-.comparison-controls .comparison-reset { margin-left:auto; }
+.comparison-view { display:inline-flex; align-items:center; gap:.4rem; }
+.comparison-view-number { display:inline-flex; align-items:center; justify-content:center; border:1px solid currentColor; border-radius:50%; width:1.1rem; height:1.1rem; font-size:.65rem; flex:0 0 auto; }
+.comparison-navigation { display:flex; align-items:center; gap:.4rem; margin-left:auto; }
+.comparison-progress { font-size:.65rem; color:var(--muted); white-space:nowrap; }
+.comparison-controls .comparison-next { background:var(--blue); color:white; border-color:var(--blue); }
+.comparison-controls .comparison-reset { margin-left:0; }
 .comparison-controls button:disabled { opacity:.45; }
 .comparison-beat { min-height:7rem; padding-block:1rem; }
 .comparison-beat h3 { font-family:'Barlow Condensed',Impact,sans-serif; font-size:1.65rem; line-height:1.1; margin-bottom:.4rem; }
@@ -1855,7 +1860,8 @@ h1,h2,h3,p {
 @media(max-width:900px) {
   .comparison-networks { grid-template-columns:1fr; gap:1rem; }
   .comparison-beat { min-height:9rem; }
-  .comparison-controls .comparison-reset { margin-left:0; }
+  .comparison-navigation { margin-left:0; flex-basis:100%; }
+  .comparison-controls .comparison-reset { margin-left:auto; }
 }
 @media(prefers-reduced-motion:reduce) {
   .network-comparison .connection,.network-comparison .player { transition:none; }
@@ -1965,4 +1971,8 @@ h1,h2,h3,p {
 @media(max-width:759px) {
   .shooting-card { padding:.7rem .55rem; }
   .shooting-small-axis-title,.shooting-small-tick,.shooting-small-stage { font-size:19px; }
+}
+
+@media(max-width:550px) {
+  .comparison-controls .comparison-view { width:100%; justify-content:flex-start; }
 }

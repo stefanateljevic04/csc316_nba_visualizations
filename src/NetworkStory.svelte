@@ -26,9 +26,15 @@
 </script>
 
 <div class="network-comparison">
-  <div class="comparison-controls" role="group" aria-label="Playmaking comparison">
-    {#each scenes as label, i}<button aria-pressed={scene === i} aria-controls="passing-comparison" onclick={() => choose(i)}>{label}</button>{/each}
-    <button class="comparison-reset" disabled={selectedPlayer === null} onclick={() => {selectedPlayer = null;}}>Clear player</button>
+  <div class="comparison-controls" role="group" aria-label="Playmaking comparison views">
+    {#each scenes as label, i}
+      <button class="comparison-view" aria-pressed={scene === i} aria-controls="passing-comparison" onclick={() => choose(i)}><span class="comparison-view-number">{i + 1}</span>{label}</button>
+    {/each}
+    <div class="comparison-navigation">
+      <span class="comparison-progress" aria-live="polite">{scene + 1} of {scenes.length}</span>
+      <button class="comparison-next" aria-controls="passing-comparison" disabled={scene === scenes.length - 1} onclick={() => choose(scene + 1)}>Next view</button>
+      <button class="comparison-reset" disabled={selectedPlayer === null} onclick={() => {selectedPlayer = null;}}>Clear player</button>
+    </div>
   </div>
   <div class="comparison-beat" aria-live="polite">
     <h3>{beat.title}</h3>
