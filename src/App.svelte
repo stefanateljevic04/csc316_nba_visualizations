@@ -120,7 +120,7 @@
       <h2><em>How did they do it?</em></h2>
     </div>
     <section id="playmaking" class="story-chapter" aria-labelledby="playmaking-title">
-      <header class="chapter-heading wrap"><p class="kicker"><span>01</span> Knicks’ Chemistry</p><h2 id="playmaking-title">Brunson had help.</h2></header>
+      <header class="chapter-heading wrap"><p class="kicker"><span>01</span> Knicks’ Chemistry</p><h2 id="playmaking-title">Brunson had help.</h2><p class="chapter-deck">The Spurs had more assists. The Knicks had more connections.</p></header>
       <div class="wrap comparison-wrap"><NetworkStory data={data.network} steps={networkSteps} bind:scene={networkScene} /></div>
     </section>
     <div class="chapter-transition"><p>The assists tell us who set up the baskets.<br /><em>When did New York score them?</em></p></div>
