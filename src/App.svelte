@@ -132,7 +132,7 @@
     <ScrollChapter id="fourth-quarter" number="02" label="Knicks’ Comebacks" title="The Spurs started strong. The Knicks fought back." intro="San Antonio won every opening quarter. Across the remaining three quarters combined, New York outscored the Spurs in every game." steps={quarterSteps} bind:active={quarterScene}>
       <QuarterStory data={data.quarters} finals={data.finals} scene={quarterScene} />
     </ScrollChapter>
-    <div class="chapter-transition light"><p>While New York was finishing games,<br /><em>San Antonio was missing shots it usually made.</em></p><span aria-hidden="true">↓</span></div>
+    <div class="chapter-transition light"><p>While New York was finishing games,<br /><em>San Antonio was missing shots it usually made.</em></p></div>
     <ScrollChapter id="inside-the-arc" number="03" label="Spurs’ Decline" title="Fewer two-pointers went in." intro="How did the Spurs’ shooting hold up against New York?" steps={shootingSteps} bind:active={shootingScene}>
       <ShootingStory data={data.shooting} scene={shootingScene} />
     </ScrollChapter>
