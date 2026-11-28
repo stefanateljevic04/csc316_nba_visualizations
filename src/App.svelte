@@ -137,18 +137,21 @@
       <div class="shooting-overview wrap"><ShootingStory data={data.shooting} /></div>
     </section>
     <section id="takeaway" class="takeaway-section" aria-labelledby="takeaway-title"><div class="wrap">
-      <p class="takeaway-question">So why did New York win?</p><h2 id="takeaway-title" class="takeaway-message">Teamwork. Comebacks.<br /><em>A Spurs shooting slump.</em></h2>
+      <h2 id="takeaway-title" class="takeaway-question">So why did New York win?</h2>
       <ul class="takeaway-bottom" aria-label="Three takeaways">
         <li>
-          <h3>Shared playmaking.</h3>
+          <h3 class="takeaway-term">Teamwork.</h3>
+          <h4>Shared playmaking.</h4>
           <p><strong>{net.NYK.summary.assist_pairs} passer-to-scorer connections</strong>, compared with San Antonio’s {net.SAS.summary.assist_pairs}.</p>
         </li>
         <li>
-          <h3>They kept coming back.</h3>
+          <h3 class="takeaway-term">Comebacks.</h3>
+          <h4>They kept coming back.</h4>
           <p>New York outscored the Spurs across Q2–Q4 combined in every game. <strong>Games 4 and 5 ended in fourth-quarter comebacks.</strong></p>
         </li>
-        <li>
-          <h3>The Spurs’ shooting fell.</h3>
+        <li class="takeaway-spurs">
+          <h3 class="takeaway-term">A Spurs shooting slump.</h3>
+          <h4>The Spurs’ shooting fell.</h4>
           <p>San Antonio’s two-point shooting dropped from <strong>{pct(shooting[0].pct2)} to {pct(shooting[2].pct2)}</strong> in the Finals.</p>
         </li>
       </ul>
