@@ -125,7 +125,7 @@
       <header class="chapter-heading wrap"><p class="kicker"><span>01</span> The connection</p><h2 id="playmaking-title">Brunson had help.</h2></header>
       <div class="wrap comparison-wrap"><NetworkStory data={data.network} steps={networkSteps} bind:scene={networkScene} /></div>
     </section>
-    <div class="chapter-transition"><p>The assists tell us who set up the baskets.<br /><em>When did New York score them?</em></p><span aria-hidden="true">↓</span></div>
+    <div class="chapter-transition"><p>The assists tell us who set up the baskets.<br /><em>When did New York score them?</em></p></div>
     <ScrollChapter id="fourth-quarter" number="02" label="The finish" title="The Knicks kept coming back." intro="In Games 4 and 5, San Antonio entered the fourth with the lead." steps={quarterSteps} bind:active={quarterScene}>
       <QuarterStory data={data.quarters} finals={data.finals} scene={quarterScene} />
     </ScrollChapter>
