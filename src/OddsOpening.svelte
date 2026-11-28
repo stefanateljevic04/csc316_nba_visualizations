@@ -35,7 +35,7 @@
   <p class="kicker">The expectations</p>
   <h2 id="odds-title">Who thought that the Knicks would win?</h2>
   <p class="odds-deck">At playoff entry, the Knicks ranked <strong>7th out of 16 teams</strong>, with just a <strong>4.3% odds-implied chance</strong> of winning the title.
-    <a class="odds-jump" href="#odds-caption">See how this changed throughout the season <span aria-hidden="true">↓</span></a></p>
+    <a class="odds-jump" href="#odds-caption">See how this changed throughout the <span class="odds-jump-ending">season <span aria-hidden="true">↓</span></span></a></p>
 
   <figure class="odds-figure" aria-labelledby="odds-caption">
     <figcaption id="odds-caption">NBA championship odds · BetMGM · 2025–26</figcaption>
@@ -78,7 +78,6 @@
         {/each}
       </ol>
     </div>
-    <p class="odds-context">{rows.length} teams. Scroll for the full field. Blue highlights New York.</p>
     <p class="odds-source">Source — <a href={checkpoint.source_url}>{checkpoint.source}</a></p>
     <details class="odds-method">
       <summary>Snapshot definitions and probability calculation</summary>
@@ -92,5 +91,5 @@
         they do not measure why a team won. Equal prices share a rank.</p>
     </details>
   </figure>
-  <p class="odds-bridge">New York won the title. <strong>Now look at how close the Finals were.</strong></p>
+  <p class="odds-bridge">New York won the final best of 7 series <strong>4-1</strong>, but it wasn't easy:</p>
 </section>

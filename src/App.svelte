@@ -106,9 +106,9 @@
       <div class="wrap">
         <div class="series-intro"><p class="kicker">The five games</p><h2 id="series-title">Four wins. A {margin}-point margin.</h2><p><strong>{closeWins} Knicks wins came by four points or fewer.</strong> Here’s how each game ended.</p></div>
         <div class="games-strip">{#each data.finals.games as game}<a href="#fourth-quarter" class="game-tile" aria-label="Game {game.game}, Knicks {game.nyk_pts}, Spurs {game.sas_pts}. Explore quarter scoring."><div class="game-top"><span>GAME 0{game.game}</span><span>{new Date(game.date+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span></div><div class="game-score" class:winner={game.winner === 'NYK'}><span>NYK</span><strong>{game.nyk_pts}</strong></div><div class="game-score" class:winner={game.winner === 'SAS'}><span>SAS</span><strong>{game.sas_pts}</strong></div><div class="game-margin">{game.winner === 'NYK' ? 'Knicks' : 'Spurs'} +{Math.abs(game.nyk_pts-game.sas_pts)} <span>↗</span></div></a>{/each}</div>
-        <p class="series-bridge">Start with the pass before the basket.</p>
       </div>
     </section>
+    <h2 class="story-question wrap">How did they do it?</h2>
     <ScrollChapter id="playmaking" number="01" label="The connection" title="Brunson had help." intro="Look at who was setting up baskets for New York." steps={networkSteps} bind:active={networkScene}>
       <NetworkStory data={data.network} scene={networkScene} />
     </ScrollChapter>
