@@ -31,10 +31,9 @@
 </script>
 
 <section id="story" class="odds-opening wrap" aria-labelledby="odds-title">
-  <p class="kicker">Before the first tip</p>
-  <h2 id="odds-title">Six teams were favored ahead of New York.<br />The Knicks won anyway.</h2>
-  <p class="odds-deck">Follow the championship market from opening night to the Finals.
-    Where did New York stand against the field?</p>
+  <p class="kicker">The expectations</p>
+  <h2 id="odds-title">Who had the Knicks?</h2>
+  <p class="odds-deck">At playoff entry, <strong>six teams had shorter title odds.</strong> Pick a checkpoint to compare.</p>
 
   <figure class="odds-figure" aria-labelledby="odds-caption">
     <figcaption id="odds-caption">NBA championship odds · BetMGM · 2025–26</figcaption>
@@ -78,8 +77,7 @@
         {/each}
       </ol>
     </div>
-    <p class="odds-context">{rows.length} teams shown. Scroll inside the chart to see the full field.
-      Bars share a 0–100% scale. Teams absent at a later checkpoint are removed from that field.</p>
+    <p class="odds-context">{rows.length} teams. Scroll for the full field. Blue highlights New York.</p>
     <p class="odds-source">Source — <a href={checkpoint.source_url}>{checkpoint.source}</a></p>
     <details class="odds-method">
       <summary>Snapshot definitions and probability calculation</summary>
@@ -93,5 +91,5 @@
         they do not measure why a team won. Equal prices share a rank.</p>
     </details>
   </figure>
-  <p class="odds-bridge">The market set the expectations. <strong>The Finals tell the rest of the story.</strong></p>
+  <p class="odds-bridge">New York won the title. <strong>Now look at how close the Finals were.</strong></p>
 </section>

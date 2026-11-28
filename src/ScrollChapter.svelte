@@ -64,7 +64,7 @@
           <div class="step-copy">
             <p class="step-count">{number} / 0{i + 1}</p>
             <h3>{step.title}</h3>
-            <p>{step.text}</p>
+            <p>{step.text}{#if step.emphasis}<strong>{step.emphasis}</strong>{step.tail ?? ''}{/if}</p>
             {#if step.stat}<div class="step-stat">{step.stat}<span>{step.caption}</span></div>{/if}
           </div>
         </article>
@@ -74,7 +74,7 @@
       {@render children()}
       <div class="scene-progress" aria-label="Story scene {active + 1} of {steps.length}">
         {#each steps as step, i}<span class:current={active === i}></span>{/each}
-        <span class="scene-label">Scroll to follow the story ↓</span>
+        <span class="scene-label">Scroll to continue ↓</span>
       </div>
     </div>
   </div>

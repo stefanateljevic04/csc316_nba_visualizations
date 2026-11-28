@@ -1821,3 +1821,14 @@ h1,h2,h3,p {
 @media (prefers-reduced-motion: reduce) {
   .odds-fill, .odds-probability { transition: none; }
 }
+
+/* Emphasize the observation the reader should carry into the next chart. */
+.step-copy > p strong, .series-intro > p strong, .odds-deck strong {
+  color: var(--ink);
+  font-weight: 750;
+}
+.step-copy > p strong {
+  background: #eaf0fa;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}

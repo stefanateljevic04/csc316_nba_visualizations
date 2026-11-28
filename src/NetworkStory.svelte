@@ -24,7 +24,7 @@
 </script>
 
 <div class="chart-panel network-story">
-  <div class="panel-heading"><div><p class="chart-kicker">Finals · Games 1–5</p><h3>The playmaking web</h3></div><span class="chart-index">FIG. 01</span></div>
+  <div class="panel-heading"><div><p class="chart-kicker">Finals · Games 1–5</p><h3>Who assisted whom?</h3></div><span class="chart-index">FIG. 01</span></div>
   <div class="network-controls">
     <div class="segmented" role="group" aria-label="Choose passing team">
       {#each teams as option}<button aria-pressed={selected === option.id} onclick={() => selected = option.id}>{option.name}</button>{/each}
@@ -32,5 +32,5 @@
     <label>Min. assists <select bind:value={minimum}>{#each Array.from({length: assistMax}, (_, i) => i + 1) as value}<option {value}>{value}+</option>{/each}</select></label>
   </div>
   {#key selected}<TeamNetwork {team} network={data.teams[selected]} {minimum} {strokeWidth} {focusId} />{/key}
-  <p class="chart-note">Arrows: passer → scorer. Width: assists. Hover, tap, or tab to a player. Both teams use the same scale.</p>
+  <p class="chart-note">Arrows point to the scorer. Thicker means more assists. Select a player to see their connections.</p>
 </div>

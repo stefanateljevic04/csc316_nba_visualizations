@@ -20,7 +20,7 @@
   let decline = $derived((data.team[0].pct2 - data.team[2].pct2) * 100);
 </script>
 <div class="chart-panel shooting-story">
-  <div class="panel-heading"><div><p class="chart-kicker">San Antonio · 2025–26</p><h3>Less efficient inside the arc</h3></div><span class="chart-index">FIG. 03</span></div>
+  <div class="panel-heading"><div><p class="chart-kicker">San Antonio · 2025–26</p><h3>Spurs two-point shooting</h3></div><span class="chart-index">FIG. 03</span></div>
   <div class="chart-tools"><div class="legend">{#each series as s}<span><i style:background={s.color}></i>{s.name === 'Spurs team' ? 'Spurs' : s.name.split(' ').at(-1)}</span>{/each}</div><label class="sr-only" for="shooting-player">Compare Spurs player</label><select id="shooting-player" bind:value={selected}><option value="team">Whole team</option><option value="stars">Fox + Wembanyama</option>{#each playerGroups as player}<option value={String(player.id)}>{player.name}</option>{/each}</select></div>
   <svg class="story-svg" viewBox="0 0 610 370" role="img" aria-label="San Antonio two-point shooting: {data.team.map(d => `${d.stage} ${pct(d.pct2)}`).join(', ')}">
     <rect class="q4-band" class:emphasized={scene > 0} x="470" y="28" width="92" height="292" rx="3" />
@@ -36,6 +36,6 @@
     {/each}
   </svg>
   <div class="chart-summary"><strong>−{decline.toFixed(1)}<small> percentage points</small></strong><span>Regular season → Finals · whole-team 2P%</span></div>
-  <p class="chart-note">*All playoffs includes the Finals. Percentages use total makes ÷ attempts. Hollow dots: fewer than 25 attempts. The y-axis spans {format('.0%')(y.domain()[0])}–{format('.0%')(y.domain()[1])}; it expands for players outside the team’s range.</p>
+  <p class="chart-note">*All playoffs includes the Finals. Hollow dots mean fewer than 25 attempts. Percentages use total makes ÷ attempts.</p>
   <details class="data-details"><summary>View shooting percentages & sample sizes</summary><div class="table-scroll"><table><caption>Two-point makes / attempts (percentage)</caption><thead><tr><th>Series</th>{#each data.stages as stage}<th>{stage}</th>{/each}</tr></thead><tbody>{#each series as s}<tr><th>{s.name}</th>{#each s.rows as d}<td>{d.pct2 == null ? 'No attempts' : `${d.fgm2}/${d.fga2} (${pct(d.pct2)})`}</td>{/each}</tr>{/each}</tbody></table></div></details>
 </div>

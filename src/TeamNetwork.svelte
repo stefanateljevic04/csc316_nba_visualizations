@@ -178,7 +178,7 @@
       </div>
     {:else}
       <p class="details-heading">Explore a player</p>
-      <p class="details-note">Hover or focus to see their connections. Select a player to keep the details open.</p>
+      <p class="details-note">Hover for connections. Select a player to keep them open.</p>
     {/if}
   </div>
 </article>
