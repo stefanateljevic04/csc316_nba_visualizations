@@ -64,7 +64,7 @@
           <div class="step-copy">
             <h3>{step.title}</h3>
             <p>{step.text}{#if step.emphasis}<strong>{step.emphasis}</strong>{step.tail ?? ''}{/if}</p>
-            {#if step.stat}<div class="step-stat">{step.stat}<span>{step.caption}</span></div>{/if}
+            {#if step.stat}<div class="step-stat" class:is-sentence={step.statSentence}>{step.stat}{#if step.caption}<span>{step.caption}</span>{/if}</div>{/if}
           </div>
         </article>
       {/each}
