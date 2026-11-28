@@ -3,8 +3,8 @@
   import TeamNetwork from './TeamNetwork.svelte';
   let { data, scene } = $props();
   const teams = [
-    { id: 'NYK', city: 'New York', name: 'Knicks', color: '#175bb5', light: '#eaf0fa' },
-    { id: 'SAS', city: 'San Antonio', name: 'Spurs', color: '#636d78', light: '#eef0f2' },
+    { id: 'NYK', city: 'New York', name: 'Knicks', color: 'var(--nyk)', light: 'var(--nyk-light)' },
+    { id: 'SAS', city: 'San Antonio', name: 'Spurs', color: 'var(--sas)', light: 'var(--sas-light)' },
   ];
   let selected = $state('NYK');
   let minimum = $state(1);

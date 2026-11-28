@@ -10,9 +10,9 @@
   let x = $derived(scalePoint().domain(data.stages).range([84, 516]));
   let playerGroups = $derived([...group(data.players, d => d.player_id)].map(([id, rows]) => ({ id, name: rows[0].player_name, rows: data.stages.map(stage => rows.find(r => r.stage === stage) ?? {stage, pct2: null, fga2: 0}) })));
   let series = $derived([
-    { name: 'Spurs team', color: '#737d87', rows: data.team },
+    { name: 'Spurs team', color: 'var(--sas-line)', rows: data.team },
     ...playerGroups.filter(p => selected === 'stars' ? ["De'Aaron Fox", 'Victor Wembanyama'].includes(p.name) : String(p.id) === selected)
-      .map((p, i) => ({ ...p, color: i === 0 ? '#175bb5' : '#b45324' })),
+      .map((p, i) => ({ ...p, color: i === 0 ? 'var(--sas-player-1)' : 'var(--sas-player-2)' })),
   ]);
   let values = $derived(series.flatMap(s => s.rows).filter(d => d.pct2 != null).map(d => d.pct2));
   let y = $derived(scaleLinear().domain([Math.min(.2, min(values)), Math.max(.8, max(values))]).nice().range([310, 40]));
@@ -28,9 +28,9 @@
     {#each y.ticks(6) as tick}<line class="grid-line" x1="60" x2="562" y1={y(tick)} y2={y(tick)} /><text class="axis-label" x="46" y={y(tick) + 4} text-anchor="end">{format('.0%')(tick)}</text>{/each}
     {#each data.stages as stage}<text class="axis-label" x={x(stage)} y="344" text-anchor="middle">{stage === 'Playoffs' ? 'All playoffs*' : stage}</text>{/each}
     {#each series as s}
-      <path class="data-line" d={path(s.rows)} stroke={s.color} stroke-dasharray={s.name === 'Spurs team' && selected !== 'team' ? '6 5' : undefined} />
+      <path class="data-line" d={path(s.rows)} style:stroke={s.color} stroke-dasharray={s.name === 'Spurs team' && selected !== 'team' ? '6 5' : undefined} />
       {#each s.rows.filter(d => d.pct2 != null) as d}
-        <circle class="chart-dot" cx={x(d.stage)} cy={y(d.pct2)} r="6" fill={d.fga2 < 25 ? '#fff' : s.color} stroke={s.color} stroke-width="2"><title>{s.name}, {d.stage}: {pct(d.pct2)}, {d.fgm2} / {d.fga2} two-point attempts{d.fga2 < 25 ? ' (small sample)' : ''}</title></circle>
+        <circle class="chart-dot" cx={x(d.stage)} cy={y(d.pct2)} r="6" style:fill={d.fga2 < 25 ? 'var(--dot-hollow)' : s.color} stroke={s.color} stroke-width="2"><title>{s.name}, {d.stage}: {pct(d.pct2)}, {d.fgm2} / {d.fga2} two-point attempts{d.fga2 < 25 ? ' (small sample)' : ''}</title></circle>
         {#if selected === 'team'}<text class="shooting-value" x={x(d.stage)} y={y(d.pct2) - 20} text-anchor="middle">{pct(d.pct2)}</text>{/if}
       {/each}
     {/each}

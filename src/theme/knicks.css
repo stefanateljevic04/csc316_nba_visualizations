@@ -1,0 +1,100 @@
+/* Knicks theme — EXPERIMENTAL. Inert unless <html data-theme="knicks">.
+   Turn on with ?theme=knicks (or the dev-only switcher in `npm run dev`).
+
+   Brand anchors: Knicks Blue #006BB6, Knicks Orange #F58426,
+   Silver #BEC0C2, Black. Rules of use:
+   - Blue = the Knicks in every chart. Orange = emphasis only (Q4, highlights,
+     calls-to-action), never a team.
+   - Spurs stay neutral (silver/black, their own brand colours) so the
+     Knicks read first. Spurs players get non-Knicks hues (black, teal).
+   - Bright orange is too light for small text on white (≈2.6:1), so text
+     uses a darker orange; bright orange is kept for fills and dark grounds. */
+:root[data-theme="knicks"] {
+  /* Core */
+  --ink:#0d1b2e;
+  --paper:#f4f6f8;
+  --orange:#f58426;
+  --orange-text:#b4530a;      /* 4.6:1 on paper — bright orange fails as text */
+  --blue:#006bb6;
+  --muted:#56626f;
+  --border:#d6dce3;
+  --header-bg:rgba(244,246,248,.96);
+
+  /* Surfaces */
+  --surface:#ffffff;
+  --surface-hover:#fff3e8;
+  --surface-band:#e7ecf2;
+  --surface-sunken:#edf2f8;
+  --surface-transition:#e4eaf1;
+  --panel-shadow:#0d1b2e12;
+
+  /* Text levels (cool slate; all ≥4.5:1 on white) */
+  --text-2:#4b5765;
+  --text-step:#4f5b69;
+  --text-game-margin:#55616e;
+  --text-bridge:#55616e;
+  --text-game-meta:#58646f;
+  --text-scoreboard:#58646f;
+  --text-table:#5b6773;
+  --text-note:#5e6a76;
+  --text-axis:#617079;
+  --text-faint:#64707c;
+  --text-kicker:#64707c;
+  --text-game-score:#64707c;
+  --text-axis-title:#66727e;
+  --text-step-count:#63707b;
+  --text-index:#68747f;
+
+  /* Rules & borders */
+  --rule-strong:#c6ced8;
+  --rule-game:#cfd6df;
+  --rule-progress:#d0d7e0;
+  --rule-control:#d0d7e0;
+  --rule-panel:#dae0e7;
+  --rule-scoreboard:#d8dfe8;
+  --rule-table:#dfe4ea;
+  --rule-details:#dfe4ea;
+
+  /* Chart furniture */
+  --grid:#e6eaf0;
+  --court-line:#e3e8ee;
+  --q4-band:#eaeef3;
+  --q4-band-emph:#fde3cb;
+  --q4-label:#a04806;
+  --network-label:#0d1b2e;
+  --dot-hollow:#fff;
+
+  /* Teams */
+  --nyk:#006bb6;
+  --nyk-light:#e2effa;
+  --sas:#4e5359;
+  --sas-light:#eceef0;
+  --sas-line:#7d8187;
+  --sas-player-1:#1b1d21;
+  --sas-player-2:#0f8384;
+
+  /* Hero: Knicks blue ground, orange + white type */
+  --hero-bg:#006bb6;
+  --hero-text:#ffffff;
+  --hero-court:#5ea3dc;
+  --hero-rival:#e3eef8;
+  --hero-score:#ffffff;
+  --sticker-ink:#0d1b2e;
+  --sticker-shadow:#00477a;
+  --accent-soft:#ff9f4d;
+
+  /* Chapter transitions (ink ground) */
+  --transition-text:#e9eef4;
+  --transition-em:#ff9f4d;
+  --transition-arrow:#9fb0c2;
+
+  /* Takeaway: 90s black, championship-banner feel */
+  --takeaway-bg:#101317;
+  --takeaway-text:#ffffff;
+  --takeaway-kicker:#bec0c2;
+  --takeaway-accent:#f58426;
+  --takeaway-rule:#3a4048;
+  --takeaway-body:#d4d8dc;
+  --takeaway-strong:#ffb36e;
+  --takeaway-muted:#aeb4ba;
+}
