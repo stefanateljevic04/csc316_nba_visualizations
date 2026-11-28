@@ -1919,7 +1919,7 @@ h1,h2,h3,p {
 .shooting-reading-key { font-size:.7rem; color:var(--muted); margin-bottom:.8rem; }
 .shooting-panels { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.75rem; }
 .shooting-card { margin:0; min-width:0; padding:.85rem .55rem; border:1px solid var(--border); background:var(--paper); }
-.shooting-card h3 { margin-inline:.2rem; font-size:.9rem; line-height:1.3; letter-spacing:-.03em; }
+.shooting-card h3 { min-height:2.6em; margin-inline:.2rem; font-size:.9rem; line-height:1.3; letter-spacing:-.03em; }
 .shooting-small-chart { display:block; width:100%; height:auto; margin-top:.5rem; overflow:visible; }
 .shooting-finals-band { fill:#f8cfae; }
 .shooting-axis-line { stroke:#7c776c; stroke-width:1; }
