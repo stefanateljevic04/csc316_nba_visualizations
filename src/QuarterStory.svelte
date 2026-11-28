@@ -38,7 +38,7 @@
   let sas = $derived(sum(series[1].values.filter(point => highlightedQuarters.includes(point.quarter)), point => point.pts));
   const quarterNames = ['First quarter', 'Second quarter', 'Third quarter', 'Fourth quarter'];
   let performanceLabel = $derived(scene === 0 ? quarterNames[0] : scene === 1 ? 'Second and third quarter' : quarterNames[3]);
-  let chartTitle = $derived(game === 'all' ? 'All five games combined' : game === '4' ? 'Game 4: the comeback' : game === '5' ? 'Game 5: the title clincher' : `Game ${game}: points by quarter`);
+  let chartScope = $derived(game === 'all' ? 'all five games' : `Game ${game}`);
 
   function labelY(team, point) {
     const opponent = drawnSeries.find(other => other.id !== team.id).values[point.quarter - 1];
@@ -48,7 +48,7 @@
   }
 </script>
 <div class="chart-panel quarter-story">
-  <div class="panel-heading"><div><p class="chart-kicker">{game === 'all' ? 'Finals · Series totals' : `Finals · Game ${game}`}</p><h3>{chartTitle}</h3></div><label class="quarter-game-control"><span class="sr-only">Quarter chart game</span><select aria-label="Quarter chart game" bind:value={game}><option value="all">All 5 games</option>{#each finals.games as g}<option value={String(g.game)}>Game {g.game}</option>{/each}</select></label></div>
+  <div class="panel-heading"><div><h3>Total points scored across <mark class="quarter-game-scope">{chartScope}</mark></h3></div><label class="quarter-game-control"><span class="sr-only">Quarter chart game</span><select aria-label="Quarter chart game" bind:value={game}><option value="all">All 5 games</option>{#each finals.games as g}<option value={String(g.game)}>Game {g.game}</option>{/each}</select></label></div>
   <div class="chart-tools"><div class="legend"><span><i class="nyk"></i>Knicks</span><span><i class="sas"></i>Spurs</span></div></div>
   <svg class="story-svg" viewBox="0 0 610 405" role="img" aria-label="Quarter on the horizontal axis; points scored {game === 'all' ? 'in each quarter, summed across five Finals games' : `in each quarter of Game ${game}`} on the vertical axis. Highlighted {periodLabel}: Knicks {nyk}, Spurs {sas}.">
     {#each highlightedQuarters as quarter (quarter)}
@@ -75,7 +75,7 @@
     {/each}
   </svg>
   <div class="quarter-performance" aria-live="polite">
-    <h3 class="quarter-summary-heading">{#if game !== 'all'}Game {game},{' '}{/if}{#each performanceLabel.split(' ') as word, i}{#if i > 0}{' '}{/if}{#if /^(first|second|third|fourth)$/i.test(word)}<span class="quarter-word">{word}</span>{:else}{word}{/if}{/each}{game === 'all' ? ' totals across all five games' : ''}: <span class="quarter-performance-scores">Spurs {sas} · Knicks {nyk}</span></h3>
+    <h3 class="quarter-summary-heading">{#if game !== 'all'}Game {game},{' '}{/if}{#each performanceLabel.split(' ') as word, i}{#if i > 0}{' '}{/if}{#if /^(first|second|third|fourth|quarter)$/i.test(word)}<span class="quarter-word">{word}</span>{:else}{word}{/if}{/each}{game === 'all' ? ' totals across all five games' : ''}: <span class="quarter-performance-scores">Spurs {sas} · Knicks {nyk}</span></h3>
   </div>
   <details class="data-details"><summary>Read the chart as a table</summary><table><caption>{game === 'all' ? 'Series totals' : `Game ${game}`} · points by quarter</caption><thead><tr><th>Team</th>{#each [1,2,3,4] as q}<th>Q{q}</th>{/each}</tr></thead><tbody>{#each series as team}<tr><th>{team.name}</th>{#each team.values as d}<td>{d.pts}</td>{/each}</tr>{/each}</tbody></table></details>
 </div>

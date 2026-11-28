@@ -1909,3 +1909,5 @@ h1,h2,h3,p {
 .quarter-performance-scores { display:inline-block; white-space:nowrap; }
 @media(max-width:759px) { .quarter-performance { min-height:6rem; } }
 .quarter-summary-heading .quarter-word { color:var(--orange); }
+.quarter-game-scope { background:#ffed99; color:var(--ink); padding-inline:.1em; box-decoration-break:clone; -webkit-box-decoration-break:clone; }
+@media(min-width:760px) { .quarter-game-scope { display:inline-block; white-space:nowrap; } }
