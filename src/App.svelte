@@ -17,7 +17,6 @@
   let chapter = $state('opening');
   let networkScene = $state(0);
   let quarterScene = $state(0);
-  let shootingScene = $state(0);
   const pct = format('.1%');
   const navigation = [{id:'playmaking', label:"Knicks’ Chemistry"}, {id:'fourth-quarter', label:"Knicks’ Comebacks"}, {id:'inside-the-arc', label:"Spurs’ Decline"}];
   let net = $derived(data?.network.teams);
@@ -42,11 +41,7 @@
     {title:'The fourth quarter finished the last two comebacks.', text:`Now look at the individual games. In Game 4, down ${game4.deficit_entering_q4} entering the fourth, New York outscored San Antonio ${game4.q4_nyk}–${game4.q4_sas} to win `, emphasis:game4.final.replace('-', '–')+'.', stat:`Knicks fourth quarter margin in Game 4: +${game4.q4_nyk-game4.q4_sas}`, statSentence:true},
     {title:'Then they did it again in Game 5.', text:`Down ${game5.deficit_entering_q4} entering the fourth, the Knicks won the quarter ${game5.q4_nyk}–${game5.q4_sas} and clinched the title with a `, emphasis:game5.final.replace('-', '–')+' win.', stat:`Knicks fourth quarter margin in Game 5: +${game5.q4_nyk-game5.q4_sas}`, statSentence:true},
   ] : []);
-  let shootingSteps = $derived(data ? [
-    {title:'Start with the regular season.', text:'The Spurs made ', emphasis:pct(shooting[0].pct2), tail:` of their two-pointers. Across all playoff games, that fell to ${pct(shooting[1].pct2)}.`},
-    {title:'In the Finals, most missed.', text:'Against New York, San Antonio made ', emphasis:'fewer than half', tail:' of its two-point attempts.', stat:pct(shooting[2].pct2), caption:`Finals 2P% · down from ${pct(shooting[0].pct2)} in the regular season`},
-    {title:'Fox and Wembanyama shot worse.', text:'Compare their percentages with the team. ', emphasis:'Check the attempts', tail:' in the table below the chart. Five Finals games are a small sample.'},
-  ] : []);
+
 
   onMount(() => {
     const request = new AbortController();
@@ -133,9 +128,14 @@
       <QuarterStory data={data.quarters} finals={data.finals} scene={quarterScene} />
     </ScrollChapter>
     <div class="chapter-transition light"><p>While New York was finishing games,<br /><em>San Antonio was missing shots it usually made.</em></p></div>
-    <ScrollChapter id="inside-the-arc" number="03" label="Spurs’ Decline" title="Fewer two-pointers went in." intro="The decline reached San Antonio’s biggest names: Fox and Wembanyama." steps={shootingSteps} bind:active={shootingScene}>
-      <ShootingStory data={data.shooting} scene={shootingScene} />
-    </ScrollChapter>
+    <section id="inside-the-arc" class="story-chapter shooting-chapter" aria-labelledby="inside-the-arc-title">
+      <header class="chapter-heading wrap">
+        <p class="kicker"><span>03</span> Spurs’ Decline</p>
+        <h2 id="inside-the-arc-title">Fewer two-pointers went in.</h2>
+        <p class="chapter-deck">San Antonio’s two-point shooting fell from <strong>{pct(shooting[0].pct2)} to {pct(shooting[2].pct2)}</strong>. Fox and Wembanyama also finished below their regular-season marks.</p>
+      </header>
+      <div class="shooting-overview wrap"><ShootingStory data={data.shooting} /></div>
+    </section>
     <section id="takeaway" class="takeaway-section" aria-labelledby="takeaway-title"><div class="wrap">
       <p class="kicker">Why New York won</p><h2 id="takeaway-title">Look past<br />the <em>4–1.</em></h2>
       <div class="takeaway-bottom">

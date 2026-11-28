@@ -1911,20 +1911,43 @@ h1,h2,h3,p {
 .quarter-summary-heading .quarter-word { color:var(--orange); }
 .quarter-game-scope { background:#ffed99; color:var(--ink); padding-inline:.1em; box-decoration-break:clone; -webkit-box-decoration-break:clone; }
 @media(min-width:760px) { .quarter-game-scope { display:inline-block; white-space:nowrap; } }
-.shooting-band { fill:#f3d6c3; opacity:.3; }
-.shooting-band.emphasized { opacity:.55; }
-.shooting-story .shooting-value { fill:var(--ink); paint-order:stroke; stroke:#fffefa; stroke-width:3px; stroke-linejoin:round; }
-.shooting-axis-line { stroke:#667580; stroke-width:1; }
-.shooting-axis-title { fill:var(--ink); font-size:18px; font-weight:650; }
-.shooting-performance { border-block:1px solid var(--border); padding-block:.5rem; }
-.shooting-story .panel-heading h3,.shooting-story .shooting-summary-heading { font-size:1.2rem; font-weight:650; line-height:1.2; letter-spacing:-.04em; }
-.shooting-performance > p { margin-top:.3rem; font-size:.75rem; color:var(--muted); }
-.shooting-period { color:var(--orange); }
-.shooting-comparison-value { display:inline-block; white-space:nowrap; }
-@media(min-width:760px) {
-  .shooting-story { padding:1rem; }
-  .shooting-story .chart-tools { margin-block:.5rem; }
-  .shooting-story .story-svg { max-height:32vh; }
-  .shooting-story .chart-note { font-size:.65rem; margin-top:.5rem; }
+/* Shooting overview: three simultaneous comparisons, without scroll scenes. */
+.shooting-chapter { padding-bottom:3rem; }
+.shooting-chapter .chapter-deck { max-width:54rem; }
+.shooting-chapter .chapter-deck strong { color:var(--ink); }
+.shooting-overview { margin-top:1.5rem; }
+.shooting-reading-key { font-size:.7rem; color:var(--muted); margin-bottom:.8rem; }
+.shooting-panels { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.75rem; }
+.shooting-card { margin:0; min-width:0; padding:.85rem .55rem; border:1px solid var(--border); background:var(--paper); }
+.shooting-card h3 { margin-inline:.2rem; font-size:.9rem; line-height:1.3; letter-spacing:-.03em; }
+.shooting-small-chart { display:block; width:100%; height:auto; margin-top:.5rem; overflow:visible; }
+.shooting-finals-band { fill:#f8cfae; }
+.shooting-axis-line { stroke:#7c776c; stroke-width:1; }
+.shooting-small-axis-title { fill:var(--ink); font-size:17px; font-weight:600; }
+.shooting-small-tick,.shooting-small-stage { fill:#625f59; font-size:17px; }
+.shooting-small-line { fill:none; stroke:#77716a; stroke-width:3; stroke-linejoin:round; }
+.shooting-small-dot { fill:#77716a; stroke:var(--paper); stroke-width:2; }
+.shooting-small-value { fill:var(--ink); font-family:'Barlow Condensed',Impact,sans-serif; font-size:29px; font-weight:700; }
+.shooting-small-attempts { fill:#625f59; font-size:17px; }
+.shooting-small-value.is-finals,.shooting-small-stage.is-finals { fill:#a84720; font-weight:700; }
+.shooting-small-dot.is-finals { fill:#a84720; }
+.shooting-card-summary { display:flex; flex-direction:column; gap:.25rem; border-top:1px solid var(--border); padding-top:.65rem; margin-inline:.2rem; }
+.shooting-card-summary strong { font-family:'Barlow Condensed',Impact,sans-serif; font-size:1.65rem; font-weight:700; line-height:1; }
+.shooting-card-summary strong span { font-family:'DM Sans',Arial,sans-serif; font-size:.6rem; font-weight:500; white-space:nowrap; }
+.shooting-card-summary > span { font-size:.6rem; color:var(--muted); }
+.shooting-overview-notes { margin-top:.85rem; display:flex; flex-wrap:wrap; justify-content:space-between; gap:.5rem 1rem; font-size:.6rem; line-height:1.65; color:var(--muted); }
+.shooting-data-table { margin-top:.8rem; }
+@media(max-width:1050px) {
+  .shooting-panels { grid-template-columns:1fr; }
+  .shooting-card { width:100%; max-width:25rem; box-sizing:border-box; margin-inline:auto; padding:1rem; }
+  .shooting-card h3 { font-size:1.1rem; }
+  .shooting-reading-key { font-size:.75rem; }
+  .shooting-overview-notes { font-size:.7rem; }
+  .shooting-card-summary strong span,.shooting-card-summary > span { font-size:.7rem; }
 }
-@media(min-width:760px) { .shooting-story .data-details { margin-top:.5rem; } }
+@media print { .shooting-panels { grid-template-columns:repeat(3,minmax(0,1fr)); } .shooting-card { break-inside:avoid; } }
+
+@media(max-width:759px) {
+  .shooting-card { padding:.7rem .55rem; }
+  .shooting-small-axis-title,.shooting-small-tick,.shooting-small-stage,.shooting-small-attempts { font-size:19px; }
+}
