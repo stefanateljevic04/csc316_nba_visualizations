@@ -93,6 +93,10 @@
           viewBox="0 0 8 8" refX="8" refY="4" orient="auto">
           <path class="arrowhead" d="M0 0 L8 4 L0 8 Z" />
         </marker>
+        <marker id="{team.id}-arrow-hl" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8"
+          viewBox="0 0 8 8" refX="8" refY="4" orient="auto">
+          <path class="arrowhead arrowhead-hl" d="M0 0 L8 4 L0 8 Z" />
+        </marker>
         {#each players as player (player.id)}
           <clipPath id="{team.id}-portrait-{player.id}">
             <circle r={portraitRadius} />
@@ -114,7 +118,7 @@
         {#each sort(links, (link) => link.ast) as link (`${link.source}-${link.target}`)}
           {@const highlighted = link.source === activeId || link.target === activeId}
           <path class="connection" class:highlighted class:dimmed={active && !highlighted}
-            d={arrowPath(link)} stroke-width={strokeWidth(link.ast)} marker-end="url(#{team.id}-arrow)">
+            d={arrowPath(link)} stroke-width={strokeWidth(link.ast)} marker-end="url(#{team.id}-arrow{highlighted ? '-hl' : ''})">
             <title>{byId.get(link.source).name} → {byId.get(link.target).name}: {`${link.ast} ${link.ast === 1 ? 'assist' : 'assists'}`}</title>
           </path>
         {/each}

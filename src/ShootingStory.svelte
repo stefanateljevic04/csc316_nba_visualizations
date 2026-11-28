@@ -17,6 +17,15 @@
   let values = $derived(series.flatMap(s => s.rows).filter(d => d.pct2 != null).map(d => d.pct2));
   let y = $derived(scaleLinear().domain([Math.min(.2, min(values)), Math.max(.8, max(values))]).nice().range([310, 40]));
   let path = $derived(line().defined(d => d.pct2 != null).x(d => x(d.stage)).y(d => y(d.pct2)));
+  // Direct labels at each line's last point, nudged apart so they never overlap.
+  let endLabels = $derived.by(() => {
+    const labels = series.map(s => {
+      const last = s.rows.findLast(d => d.pct2 != null);
+      return last && { name: s.name === 'Spurs team' ? 'Spurs' : s.name.split(' ').at(-1), color: s.color, x: x(last.stage), y: y(last.pct2) };
+    }).filter(Boolean).sort((a, b) => a.y - b.y);
+    for (let i = 1; i < labels.length; i++) labels[i].y = Math.max(labels[i].y, labels[i - 1].y + 15);
+    return labels;
+  });
   let decline = $derived((data.team[0].pct2 - data.team[2].pct2) * 100);
 </script>
 <div class="chart-panel shooting-story">
@@ -30,10 +39,11 @@
     {#each series as s}
       <path class="data-line" d={path(s.rows)} style:stroke={s.color} stroke-dasharray={s.name === 'Spurs team' && selected !== 'team' ? '6 5' : undefined} />
       {#each s.rows.filter(d => d.pct2 != null) as d}
-        <circle class="chart-dot" cx={x(d.stage)} cy={y(d.pct2)} r="6" style:fill={d.fga2 < 25 ? 'var(--dot-hollow)' : s.color} stroke={s.color} stroke-width="2"><title>{s.name}, {d.stage}: {pct(d.pct2)}, {d.fgm2} / {d.fga2} two-point attempts{d.fga2 < 25 ? ' (small sample)' : ''}</title></circle>
+        <circle class="chart-dot" class:hollow={d.fga2 < 25} cx={x(d.stage)} cy={y(d.pct2)} r="6" style:--dot={s.color} style:fill={d.fga2 < 25 ? 'var(--dot-hollow)' : s.color} stroke={s.color} stroke-width="2"><title>{s.name}, {d.stage}: {pct(d.pct2)}, {d.fgm2} / {d.fga2} two-point attempts{d.fga2 < 25 ? ' (small sample)' : ''}</title></circle>
         {#if selected === 'team'}<text class="shooting-value" x={x(d.stage)} y={y(d.pct2) - 20} text-anchor="middle">{pct(d.pct2)}</text>{/if}
       {/each}
     {/each}
+    {#each endLabels as label}<text class="end-label" x={label.x + 13} y={label.y + 4} style:fill={label.color}>{label.name}</text>{/each}
   </svg>
   <div class="chart-summary"><strong>−{decline.toFixed(1)}<small> percentage points</small></strong><span>Regular season → Finals · whole-team 2P%</span></div>
   <p class="chart-note">*All playoffs includes the Finals. Percentages use total makes ÷ attempts. Hollow dots: fewer than 25 attempts. The y-axis spans {format('.0%')(y.domain()[0])}–{format('.0%')(y.domain()[1])}; it expands for players outside the team’s range.</p>

@@ -45,6 +45,14 @@
         <text class="point-label" x={x(d.quarter)} y={labelY(team, d)} text-anchor="middle" style:fill={team.color}>{d.pts}</text>
       {/each}
     {/each}
+    {#if scene > 0 || game !== 'all'}
+      {@const top = y(Math.max(nyk, sas))}
+      {@const bottom = y(Math.min(nyk, sas))}
+      <g class="q4-gap" aria-hidden="true">
+        <path d="M546 {top}h6V{bottom}h-6" />
+        <text x="557" y={(top + bottom) / 2 + 4}>{nyk - sas > 0 ? '+' : ''}{nyk - sas}</text>
+      </g>
+    {/if}
     {#each [1, 2, 3, 4] as q}
       <rect x={x(q) - 32} y="28" width="64" height="292" fill="transparent" role="button" tabindex="0" aria-label="Q{q}: Knicks {series[0].values[q - 1].pts}, Spurs {series[1].values[q - 1].pts}" onmouseenter={() => hover = q} onmouseleave={() => hover = null} onfocus={() => hover = q} onblur={() => hover = null} onclick={() => hover = q} onkeydown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hover = q; } }} />
     {/each}

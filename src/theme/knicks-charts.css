@@ -1,0 +1,47 @@
+/* Knicks chart encodings — EXPERIMENTAL, scoped to :root[data-theme="knicks"].
+   One colour rule across all three charts:
+     Knicks data  → Knicks blue
+     Spurs data   → Spurs neutrals (silver/black; teal for a 2nd player)
+     Emphasis     → orange (Q4, the Finals stage, the selected player's links)
+*/
+
+/* Hero headline: brighter orange for large display text (3.3:1, passes AA-large) */
+:root[data-theme="knicks"] .opening h1 em { color:#d9680c }
+
+/* ---------- Spurs numbers in Spurs colours (were Knicks blue) ---------- */
+:root[data-theme="knicks"] #inside-the-arc .step-stat,
+:root[data-theme="knicks"] .shooting-story .chart-summary > strong { color:var(--sas) }
+
+/* ---------- Shooting chart ---------- */
+/* Small-sample dots: the default .chart-dot stroke paints them white-on-white */
+:root[data-theme="knicks"] .shooting-story .chart-dot.hollow {
+  stroke:var(--dot);
+  stroke-width:2.5
+}
+:root[data-theme="knicks"] .end-label {
+  display:inline;
+  font-size:13px;
+  font-weight:750;
+  paint-order:stroke;
+  stroke:var(--surface);
+  stroke-width:4px;
+  stroke-linejoin:round
+}
+
+/* ---------- Quarter chart: label the Q4 gap directly ---------- */
+:root[data-theme="knicks"] .q4-gap { display:inline }
+:root[data-theme="knicks"] .q4-gap path {
+  fill:none;
+  stroke:var(--orange);
+  stroke-width:2;
+  stroke-linejoin:round
+}
+:root[data-theme="knicks"] .q4-gap text {
+  fill:var(--q4-label);
+  font-size:15px;
+  font-weight:800
+}
+
+/* ---------- Passing network: selected player's links in orange ---------- */
+:root[data-theme="knicks"] .network-story .connection.highlighted { stroke:var(--orange) }
+:root[data-theme="knicks"] .network-story .arrowhead-hl { fill:var(--orange) }

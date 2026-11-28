@@ -2,6 +2,7 @@
 @import './theme/tokens.css';
 @import './theme/knicks.css';
 @import './theme/knicks-motifs.css';
+@import './theme/knicks-charts.css';
 /* One scale for the entire reading experience: 175% desktop, 137.5% mobile.
    Viewport breakpoints stay in px; rem dimensions scale together. */
 :root {
@@ -871,6 +872,10 @@ h1,h2,h3,p {
   font-size:30px;
   font-weight:700;
   fill:var(--ink)
+}
+
+.end-label,.q4-gap {
+  display:none
 }
 
 .q4-band {
