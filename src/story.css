@@ -1901,3 +1901,10 @@ h1,h2,h3,p {
 .quarter-game-control { flex:0 0 auto; max-width:50%; }
 .quarter-story .quarter-game-control select { background:var(--blue); color:white; border-color:var(--blue); font-weight:700; font-size:.75rem; padding:.45rem .6rem; width:100%; max-width:100%; cursor:pointer; }
 .quarter-game-control option { background:var(--paper); color:var(--ink); }
+.quarter-game-control { position:relative; }
+.quarter-story .quarter-game-control select { appearance:none; -webkit-appearance:none; padding-right:1.8rem; }
+.quarter-game-control::after { content:''; position:absolute; right:.65rem; top:50%; width:.35rem; height:.35rem; border-right:2px solid white; border-bottom:2px solid white; transform:translateY(-70%) rotate(45deg); pointer-events:none; }
+.quarter-performance { border-block:1px solid var(--border); padding-block:.5rem; min-height:4rem; display:flex; align-items:center; }
+.quarter-story .panel-heading h3,.quarter-story .quarter-summary-heading { font-size:1.2rem; font-weight:650; line-height:1.2; letter-spacing:-.04em; }
+.quarter-performance-scores { display:inline-block; white-space:nowrap; }
+@media(max-width:759px) { .quarter-performance { min-height:6rem; } }

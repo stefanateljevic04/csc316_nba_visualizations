@@ -36,8 +36,11 @@
   let periodLabel = $derived(scene === 0 ? 'Q1' : scene === 1 ? 'Q2–Q3' : 'Q4');
   let nyk = $derived(sum(series[0].values.filter(point => highlightedQuarters.includes(point.quarter)), point => point.pts));
   let sas = $derived(sum(series[1].values.filter(point => highlightedQuarters.includes(point.quarter)), point => point.pts));
-  let final = $derived(finals.games.find(d => d.game === +game));
   let hover = $state(null);
+  const quarterNames = ['First quarter', 'Second quarter', 'Third quarter', 'Fourth quarter'];
+  let performanceLabel = $derived(hover ? quarterNames[hover - 1] : scene === 0 ? quarterNames[0] : scene === 1 ? 'Second and third quarter' : quarterNames[3]);
+  let performanceNYK = $derived(hover ? series[0].values[hover - 1].pts : nyk);
+  let performanceSAS = $derived(hover ? series[1].values[hover - 1].pts : sas);
 
   function labelY(team, point) {
     const opponent = drawnSeries.find(other => other.id !== team.id).values[point.quarter - 1];
@@ -76,9 +79,8 @@
       <rect x={x(q) - 32} y="28" width="64" height="292" fill="transparent" role="button" tabindex="0" aria-label="Q{q}: Knicks {series[0].values[q - 1].pts}, Spurs {series[1].values[q - 1].pts}" onmouseenter={() => hover = q} onmouseleave={() => hover = null} onfocus={() => hover = q} onblur={() => hover = null} onclick={() => hover = q} onkeydown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hover = q; } }} />
     {/each}
   </svg>
-  <div class="chart-summary" aria-live="polite">
-    {#if hover}<strong>Q{hover}: {series[0].values[hover - 1].pts}–{series[1].values[hover - 1].pts}</strong><span>Knicks – Spurs</span>
-    {:else}<strong>{nyk - sas > 0 ? '+' : ''}{nyk - sas}<small> points in {periodLabel}</small></strong><span>{final ? `Final: Knicks ${final.nyk_pts} · Spurs ${final.sas_pts}` : `Knicks ${nyk} · Spurs ${sas}`}</span>{/if}
+  <div class="quarter-performance" aria-live="polite">
+    <h3 class="quarter-summary-heading">{performanceLabel} performance: <span class="quarter-performance-scores">Spurs {performanceSAS} · Knicks {performanceNYK}</span></h3>
   </div>
   <p class="chart-note">Points scored in each quarter. Choose a game above. Source — NBA box scores.</p>
   <details class="data-details"><summary>Read the chart as a table</summary><table><caption>{game === 'all' ? 'Series totals' : `Game ${game}`} · points by quarter</caption><thead><tr><th>Team</th>{#each [1,2,3,4] as q}<th>Q{q}</th>{/each}</tr></thead><tbody>{#each series as team}<tr><th>{team.name}</th>{#each team.values as d}<td>{d.pts}</td>{/each}</tr>{/each}</tbody></table></details>
