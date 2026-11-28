@@ -32,9 +32,14 @@
 </script>
 
 <section id="story" class="odds-opening wrap" aria-labelledby="odds-title">
-  <h2 id="odds-title">Who thought that the Knicks would win?</h2>
-  <p class="odds-deck">At playoff entry, the Knicks ranked <strong>7th out of 16 teams</strong>, with just a <strong>4.3% odds-implied chance</strong> of winning the title.
-    <a class="odds-jump" href="#odds-chart">See how this changed throughout the <span class="odds-jump-ending">season <span aria-hidden="true">↓</span></span></a></p>
+  <div class="odds-copy">
+    <h2 id="odds-title">Who thought that the Knicks would win?</h2>
+    <p class="odds-deck">At playoff entry, the Knicks ranked <strong>7th out of 16 teams</strong>, with just a <strong>4.3% odds-implied chance</strong> of winning the title.
+      <a class="odds-jump" href="#odds-chart">See how this changed throughout the <span class="odds-jump-ending">season <span aria-hidden="true">↓</span></span></a></p>
+    <div class="odds-scene" aria-live="polite">
+      <h3>{checkpoint.title} <strong>{headlinePercent(knicks.probability)} implied chance.</strong></h3>
+    </div>
+  </div>
 
   <figure id="odds-chart" class="odds-figure" aria-label="NBA championship odds by checkpoint">
     <div class="odds-controls" role="group" aria-label="Championship odds checkpoint">
@@ -45,14 +50,11 @@
         </button>
       {/each}
     </div>
-    <div class="odds-scene" aria-live="polite">
-      <h3>{checkpoint.title} <strong>{headlinePercent(knicks.probability)} implied chance.</strong></h3>
-    </div>
     <div class="odds-ranking-header" aria-hidden="true">
       <span>Rank / Team</span><span>Implied title probability</span><span>Odds</span>
     </div>
     <!-- svelte-ignore a11y_no_noninteractive_tabindex (The scrollable ranking needs keyboard access.) -->
-    <div class="odds-ranking" id="odds-ranking" role="region" tabindex="0"
+    <div class="odds-ranking" class:odds-finalists={rows.length === 2} id="odds-ranking" role="region" tabindex="0"
       aria-label="{checkpoint.label}, {rows.length} teams ranked by odds-implied championship probability. Scroll for all teams.">
       <div class="odds-axis" aria-hidden="true">
         <span></span><div>{#each [0, 25, 50, 75, 100] as tick}<span style:left="{tick}%">{tick}%</span>{/each}</div><span></span>

@@ -1738,19 +1738,21 @@ h1,h2,h3,p {
 
 
 
-.odds-opening { padding-block: 3rem; }
-.odds-opening h2 { max-width: 35ch; margin-block: .7rem 1rem; font-family: 'Barlow Condensed', sans-serif; font-size: clamp(2rem, 4vw, 3.2rem); line-height: 1.05; }
+.odds-opening { display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr); gap: 1.5rem clamp(1rem, 3vw, 2.5rem); align-items: start; padding-block: 3rem; }
+.odds-copy, .odds-figure { min-width: 0; }
+.odds-opening h2 { max-width: 35ch; margin-block: 0 1rem; font-family: 'Barlow Condensed', sans-serif; font-size: clamp(2rem, 4vw, 3.2rem); line-height: 1.05; }
 .odds-deck { max-width: 58ch; line-height: 1.6; }
-.odds-figure { margin: 1.5rem 0 0; }
+.odds-figure { margin: 0; scroll-margin-top: 6.25rem; }
 .odds-controls { display: flex; flex-wrap: wrap; gap: .4rem; }
 .odds-controls button { padding: .5rem .8rem; border: 1px solid #abb4bb; border-radius: .3rem; background: white; color: var(--ink); font-size: .75rem; font-weight: 700; }
 .odds-controls button[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: white; }
-.odds-scene { margin-block: 1rem; min-height: 3.5rem; }
+.odds-scene { margin-top: 1.5rem; min-height: 4.5rem; }
 .odds-scene h3 { font-size: 1.1rem; margin-block: .3rem; }
-.odds-ranking-header, .odds-axis, .odds-rows li { display: grid; grid-template-columns: 9rem minmax(0, 1fr) 4rem; gap: .65rem; align-items: center; }
+.odds-ranking-header, .odds-axis, .odds-rows li { display: grid; grid-template-columns: 7rem minmax(0, 1fr) 3.2rem; gap: .45rem; align-items: center; }
 .odds-ranking-header { padding: .5rem .7rem; font-size: .65rem; font-weight: 700; }
 .odds-ranking-header > :last-child { text-align: right; }
 .odds-ranking { block-size: 18rem; overflow-y: auto; scrollbar-gutter: stable; border: 1px solid #bdc5cb; background: white; border-radius: .3rem; }
+.odds-ranking.odds-finalists { block-size: auto; }
 .odds-ranking:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
 .odds-axis { position: sticky; top: 0; z-index: 2; background: white; height: 1.5rem; padding-inline: .7rem; border-bottom: 1px solid var(--border); }
 .odds-axis > div { position: relative; margin-right: 2rem; height: .6rem; }
@@ -1770,17 +1772,23 @@ h1,h2,h3,p {
 .odds-source, .odds-method { font-size: .7rem; line-height: 1.6; max-width: 85ch; margin-top: .7rem; }
 .odds-method summary { cursor: pointer; font-weight: 700; }
 .odds-method p { margin-top: .6rem; }
-.odds-bridge { margin-top: 1.5rem; max-width: 60ch; line-height: 1.6; }
+.odds-bridge { grid-column: 1 / -1; margin-top: 0; max-width: 60ch; line-height: 1.6; }
 .odds-bridge strong { color: var(--blue); }
+@media (max-width: 1100px) {
+  .odds-opening { grid-template-columns: 1fr; }
+  .odds-copy { max-width: 40rem; }
+  .odds-scene { min-height: 3.5rem; }
+}
 @media (max-width: 720px) {
   .odds-opening { padding-block: 2rem; }
-  .odds-ranking-header, .odds-axis, .odds-rows li { grid-template-columns: 6rem minmax(0, 1fr) 3rem; gap: .35rem; }
   .odds-scene { min-height: 5.5rem; }
+  .odds-ranking-header, .odds-axis, .odds-rows li { grid-template-columns: 6rem minmax(0, 1fr) 3rem; gap: .35rem; }
   .odds-ranking { block-size: 19rem; }
   .odds-ranking-header, .odds-axis, .odds-rows li { padding-inline: .4rem; }
   .odds-team { gap: .2rem; }
   .odds-controls button { padding: .5rem; font-size: .7rem; }
   .odds-axis > div, .odds-track { margin-right: 1.8rem; }
+  .odds-axis > div > span:not(:first-child):not(:last-child) { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .odds-fill, .odds-probability { transition: none; }
@@ -1801,3 +1809,6 @@ h1,h2,h3,p {
 .odds-jump-ending { white-space: nowrap; }
 .odds-jump-ending > span { display: inline-block; color: var(--blue); font-size: 1.2em; }
 .odds-scene h3 strong { color: var(--blue); }
+@media (min-width: 1101px) {
+  .odds-jump-ending > span { transform: rotate(-90deg); }
+}
