@@ -17,7 +17,7 @@
 </script>
 
 <div class="shooting-comparison">
-  <p class="shooting-reading-key">Same scale in every chart. Small numbers show makes / attempts.</p>
+  <p class="shooting-reading-key">Same scale in every chart.</p>
   <div class="shooting-panels">
     {#each panels as panel}
       <figure class="shooting-card" aria-labelledby="shooting-{panel.id}-title">
@@ -34,8 +34,7 @@
           <path class="shooting-small-line" d={path(panel.rows)} />
           {#each panel.rows as row}
             <circle class="shooting-small-dot" class:is-finals={row.stage === 'Finals'} cx={x(row.stage)} cy={y(row.pct2)} r="5.5" />
-            <text class="shooting-small-value" class:is-finals={row.stage === 'Finals'} x={x(row.stage)} y={y(row.pct2) - 32} text-anchor="middle">{pct(row.pct2)}</text>
-            <text class="shooting-small-attempts" x={x(row.stage)} y={y(row.pct2) - 12} text-anchor="middle">{row.fgm2} / {row.fga2}</text>
+            <text class="shooting-small-value" class:is-finals={row.stage === 'Finals'} x={x(row.stage)} y={y(row.pct2) - 16} text-anchor="middle">{pct(row.pct2)}</text>
             <line class="shooting-axis-line" x1={x(row.stage)} x2={x(row.stage)} y1="265" y2="271" />
             <text class="shooting-small-stage" class:is-finals={row.stage === 'Finals'} x={x(row.stage)} y="294" text-anchor="middle">
               {#if row.stage === 'Regular Season'}<tspan x={x(row.stage)}>Regular</tspan><tspan x={x(row.stage)} dy="19">season</tspan>

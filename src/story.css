@@ -1928,7 +1928,6 @@ h1,h2,h3,p {
 .shooting-small-line { fill:none; stroke:#77716a; stroke-width:3; stroke-linejoin:round; }
 .shooting-small-dot { fill:#77716a; stroke:var(--paper); stroke-width:2; }
 .shooting-small-value { fill:var(--ink); font-family:'Barlow Condensed',Impact,sans-serif; font-size:29px; font-weight:700; }
-.shooting-small-attempts { fill:#625f59; font-size:17px; }
 .shooting-small-value.is-finals,.shooting-small-stage.is-finals { fill:#a84720; font-weight:700; }
 .shooting-small-dot.is-finals { fill:#a84720; }
 .shooting-card-summary { display:flex; flex-direction:column; gap:.25rem; border-top:1px solid var(--border); padding-top:.65rem; margin-inline:.2rem; }
@@ -1949,5 +1948,5 @@ h1,h2,h3,p {
 
 @media(max-width:759px) {
   .shooting-card { padding:.7rem .55rem; }
-  .shooting-small-axis-title,.shooting-small-tick,.shooting-small-stage,.shooting-small-attempts { font-size:19px; }
+  .shooting-small-axis-title,.shooting-small-tick,.shooting-small-stage { font-size:19px; }
 }
