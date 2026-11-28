@@ -39,7 +39,7 @@
   let quarterSteps = $derived(data ? [
     {title:'San Antonio owned the opening quarter.', text:'The Spurs won the first quarter in ', emphasis:'all five games.', stat:`Knicks first quarter margin: −${quarterTotals[0].SAS-quarterTotals[0].NYK}`, statSentence:true},
     {title:'New York’s recovery started before the fourth.', text:`The Knicks gained ${quarterTotals[1].NYK-quarterTotals[1].SAS} points in Q2 and ${quarterTotals[2].NYK-quarterTotals[2].SAS} in Q3 across the series. `, emphasis:'The comeback was already underway.', stat:`+${quarterTotals[1].NYK-quarterTotals[1].SAS+quarterTotals[2].NYK-quarterTotals[2].SAS}`, caption:'Knicks margin · Q2–Q3 across five games'},
-    {title:'The fourth quarter finished the last two comebacks.', text:`Game 4: down ${game4.deficit_entering_q4} entering the fourth, New York outscored San Antonio ${game4.q4_nyk}–${game4.q4_sas} to win `, emphasis:game4.final.replace('-', '–')+'.', stat:`+${game4.q4_nyk-game4.q4_sas}`, caption:'Knicks margin · Game 4, Q4'},
+    {title:'The fourth quarter finished the last two comebacks.', text:`Now look at the individual games. In Game 4, down ${game4.deficit_entering_q4} entering the fourth, New York outscored San Antonio ${game4.q4_nyk}–${game4.q4_sas} to win `, emphasis:game4.final.replace('-', '–')+'.', stat:`+${game4.q4_nyk-game4.q4_sas}`, caption:'Knicks margin · Game 4, Q4'},
     {title:'Then they did it again in Game 5.', text:`Down ${game5.deficit_entering_q4} entering the fourth, the Knicks won the quarter ${game5.q4_nyk}–${game5.q4_sas} and clinched the title with a `, emphasis:game5.final.replace('-', '–')+' win.', stat:`+${game5.q4_nyk-game5.q4_sas}`, caption:'Knicks margin · Game 5, Q4'},
   ] : []);
   let shootingSteps = $derived(data ? [
