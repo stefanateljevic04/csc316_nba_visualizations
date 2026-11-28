@@ -6,6 +6,7 @@
   import odds from '../data/reference/championship_odds.json';
 
   const percent = format('.1%');
+  const headlinePercent = format('.1~%');
   const width = scaleLinear().domain([0, 1]).range([0, 100]);
   const american = value => value > 0 ? `+${value}` : `−${Math.abs(value)}`;
   const probability = value => value > 0 ? 100 / (value + 100) : Math.abs(value) / (Math.abs(value) + 100);
@@ -32,8 +33,9 @@
 
 <section id="story" class="odds-opening wrap" aria-labelledby="odds-title">
   <p class="kicker">The expectations</p>
-  <h2 id="odds-title">Who had the Knicks?</h2>
-  <p class="odds-deck">At playoff entry, <strong>six teams had shorter title odds.</strong> Pick a checkpoint to compare.</p>
+  <h2 id="odds-title">Who thought that the Knicks would win?</h2>
+  <p class="odds-deck">At playoff entry, the Knicks ranked <strong>7th out of 16 teams</strong>, with just a <strong>4.3% odds-implied chance</strong> of winning the title.
+    <a class="odds-jump" href="#odds-caption">See how this changed throughout the season <span aria-hidden="true">↓</span></a></p>
 
   <figure class="odds-figure" aria-labelledby="odds-caption">
     <figcaption id="odds-caption">NBA championship odds · BetMGM · 2025–26</figcaption>
@@ -47,11 +49,10 @@
     </div>
     <div class="odds-scene" aria-live="polite">
       <p class="odds-date">{checkpoint.date_label}</p>
-      <h3>{checkpoint.title}</h3>
-      <p>{checkpoint.story}</p>
+      <h3>{checkpoint.title} <strong>{headlinePercent(knicks.probability)} implied chance.</strong></h3>
       <p class="odds-knicks-summary">
         <strong>Knicks #{knicks.rank} of {rows.length}</strong>
-        <span>{percent(knicks.probability)} implied · {american(knicks.american_odds)}</span>
+        <span>American odds {american(knicks.american_odds)}</span>
       </p>
     </div>
     <div class="odds-ranking-header" aria-hidden="true">

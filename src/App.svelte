@@ -80,8 +80,9 @@
   <section class="opening wrap" aria-labelledby="story-title">
     <div class="opening-copy">
       <p class="kicker"><span class="live-dot"></span> 2026 NBA Finals</p>
-      <h1 id="story-title">How did the Knicks<br />win <em>it all?</em></h1>
-      <p class="opening-deck">New York beat San Antonio <strong>{data ? nykWins : '—'}–{data ? sasWins : '—'}.</strong><br />The games were much closer than that.</p>
+      <h1 id="story-title">How did the Knicks win it all <em>against the odds?</em></h1>
+      <p class="opening-deck">In the 2026 NBA Finals, New York beat San Antonio <strong>{data ? nykWins : '—'}–{data ? sasWins : '—'}.</strong></p>
+      <p class="opening-description">They entered the Finals as the underdogs. Five games later, they were champions.</p>
 
       <a href="#story" class="start-link">See how it happened <span aria-hidden="true">↓</span></a>
       <div class="opening-meta"><span>NEW YORK × SAN ANTONIO</span><span>CSC316 · PROTOTYPE 02</span></div>

@@ -179,7 +179,7 @@ h1,h2,h3,p {
 
 .opening {
   display:grid;
-  grid-template-columns:1.1fr 1fr;
+  grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);
   gap:4.0625rem;
   align-items:center;
   padding-block:3.625rem 4.375rem
@@ -211,7 +211,7 @@ h1,h2,h3,p {
 
 .opening h1 {
   font-family:'Barlow Condensed','Arial Narrow',Impact,sans-serif;
-  font-size:clamp(4.875rem,8.5vw,8.125rem);
+  font-size:clamp(3rem,6vw,5rem);
   font-weight:800;
   line-height:.9;
   letter-spacing:-.025em;
@@ -275,7 +275,8 @@ h1,h2,h3,p {
 
 .hero-graphic {
   position:relative;
-  min-height:31.25rem;
+  min-height:0;
+  width:100%;
   aspect-ratio: .94;
   background:#183d66;
   color:#ecf0e9;
@@ -1268,12 +1269,6 @@ h1,h2,h3,p {
   .opening {
     gap:2.1875rem
   }
-  .opening h1 {
-    font-size:5.6875rem
-  }
-  .hero-graphic {
-    min-height:28.125rem
-  }
   .chapter-layout {
     gap:5%;
     grid-template-columns:minmax(12.5rem,.63fr) minmax(0,1fr)
@@ -1355,7 +1350,7 @@ h1,h2,h3,p {
     padding-block:2.375rem 2.5rem
   }
   .opening h1 {
-    font-size:clamp(4.625rem,15vw,7rem);
+    font-size:clamp(2.75rem,13vw,4rem);
     margin-top:1.5rem
   }
   .opening-deck {
@@ -1832,3 +1827,7 @@ h1,h2,h3,p {
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
+
+.odds-jump { display: inline; font-weight: 650; }
+.odds-jump > span { display: inline-block; color: var(--blue); font-size: 1.2em; }
+.odds-scene h3 strong { color: var(--blue); }
