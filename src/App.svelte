@@ -78,7 +78,6 @@
 <main id="top" class="story-main">
   <section class="opening wrap" aria-labelledby="story-title">
     <div class="opening-copy">
-      <p class="kicker"><span class="live-dot"></span> 2026 NBA Finals</p>
       <h1 id="story-title">How did the Knicks win it all <em>against the odds?</em></h1>
       <p class="opening-deck">In the 2026 NBA Finals, New York beat San Antonio <strong>{data ? nykWins : '—'}–{data ? sasWins : '—'}.</strong></p>
       <p class="opening-description">They entered the Finals as the underdogs. Five games later, they were champions.</p>
@@ -103,7 +102,6 @@
     <section id="series-results" class="series-section" aria-labelledby="series-title">
       <div class="wrap">
         <div class="series-intro">
-          <p class="kicker">The five games</p>
           <h2 id="series-title">Four wins, scrapped by with a {margin}-point margin.</h2>
           <p class="series-context">Every game was <strong>within five points in the final five minutes</strong>—<a href="https://www.nba.com/news/2026-nba-finals-prove-historically-clutch">a Finals first in 30 years of tracking</a>.</p>
         </div>

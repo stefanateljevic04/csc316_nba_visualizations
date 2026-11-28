@@ -32,7 +32,6 @@
 </script>
 
 <section id="story" class="odds-opening wrap" aria-labelledby="odds-title">
-  <p class="kicker">The expectations</p>
   <h2 id="odds-title">Who thought that the Knicks would win?</h2>
   <p class="odds-deck">At playoff entry, the Knicks ranked <strong>7th out of 16 teams</strong>, with just a <strong>4.3% odds-implied chance</strong> of winning the title.
     <a class="odds-jump" href="#odds-chart">See how this changed throughout the <span class="odds-jump-ending">season <span aria-hidden="true">↓</span></span></a></p>
