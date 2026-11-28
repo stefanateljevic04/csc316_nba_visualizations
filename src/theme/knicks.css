@@ -11,7 +11,7 @@
      uses a darker orange; bright orange is kept for fills and dark grounds. */
 :root[data-theme="knicks"] {
   /* Core */
-  --ink:#0d1b2e;
+  --ink:#001f4d;               /* logo navy */
   --paper:#f4f6f8;
   --orange:#f58426;
   --orange-text:#b4530a;      /* 4.6:1 on paper — bright orange fails as text */
@@ -23,10 +23,10 @@
   /* Surfaces */
   --surface:#ffffff;
   --surface-hover:#fff3e8;
-  --surface-band:#e7ecf2;
+  --surface-band:#d5e5f5;       /* scores band: clear Knicks-blue tint */
   --surface-sunken:#edf2f8;
   --surface-transition:#e4eaf1;
-  --panel-shadow:#0d1b2e12;
+  --panel-shadow:#001f4d14;
 
   /* Text levels (cool slate; all ≥4.5:1 on white) */
   --text-2:#4b5765;
@@ -61,7 +61,7 @@
   --q4-band:#eaeef3;
   --q4-band-emph:#fde3cb;
   --q4-label:#a04806;
-  --network-label:#0d1b2e;
+  --network-label:#001f4d;
   --dot-hollow:#fff;
 
   /* Teams */
@@ -79,8 +79,8 @@
   --hero-court:#5ea3dc;
   --hero-rival:#e3eef8;
   --hero-score:#ffffff;
-  --sticker-ink:#0d1b2e;
-  --sticker-shadow:#00477a;
+  --sticker-ink:#001f4d;
+  --sticker-shadow:#002a66;     /* logo mid-navy */
   --accent-soft:#ff9f4d;
 
   /* Chapter transitions (ink ground) */

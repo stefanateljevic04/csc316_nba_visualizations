@@ -18,13 +18,22 @@
   width:1.6rem;
   height:1.6rem;
   border-radius:50%;
-  background:var(--orange);
-  color:#fff;
+  border:0.125rem solid var(--blue);
+  background:transparent;
+  color:var(--blue);
   font-size:.7rem;
   font-weight:800;
-  letter-spacing:0
+  letter-spacing:0;
+  transition:background .2s,color .2s,border-color .2s
 }
-:root[data-theme="knicks"] .site-header nav a.active span { background:var(--blue) }
+:root[data-theme="knicks"] .site-header nav a:hover span { background:var(--blue); color:#fff }
+:root[data-theme="knicks"] .site-header nav a.active span {
+  background:var(--orange);
+  border-color:var(--orange);
+  color:#fff
+}
+/* the filled bullet marks the current chapter, so drop the underline */
+:root[data-theme="knicks"] .site-header nav a.active::after { display:none }
 
 /* Chapter kicker numbers ("01 The connection") as subway bullets */
 :root[data-theme="knicks"] .chapter-heading .kicker > span {
@@ -74,10 +83,10 @@
   content:"";
   position:absolute;
   inset:auto 0 0;
-  height:4.5rem;
+  height:4.75rem;
   z-index:-1;
   background:var(--blue);
-  opacity:.08;
+  opacity:.13;
   -webkit-mask:url('./assets/skyline.svg') bottom / 100% 100% no-repeat;
   mask:url('./assets/skyline.svg') bottom / 100% 100% no-repeat
 }
@@ -186,3 +195,39 @@
 
 /* The header's orange stripe already plays this role, so hide the scroll bar */
 :root[data-theme="knicks"] .reading-progress { display:none }
+
+/* ---------- Orange is for emphasis only: secondary indicators go blue ---------- */
+:root[data-theme="knicks"] .is-active .step-copy { border-color:var(--blue) }
+:root[data-theme="knicks"] .scene-progress > span.current { background:var(--blue) }
+
+/* ---------- Carry the brand through the chapters ---------- */
+/* Chapter headings: header-style blue-over-orange rule, bigger subway bullet */
+:root[data-theme="knicks"] .chapter-heading {
+  border-top:0;
+  box-shadow:0 -0.125rem 0 var(--orange),0 -0.3125rem 0 var(--blue)
+}
+:root[data-theme="knicks"] .chapter-heading .kicker > span {
+  width:2.75rem;
+  height:2.75rem;
+  font-size:1.05rem;
+  font-weight:800
+}
+/* Chart cards: jersey stripe across the top */
+:root[data-theme="knicks"] .chart-panel {
+  border-top:0.3125rem solid var(--blue);
+  background:
+    linear-gradient(var(--orange),var(--orange)) top / 100% 0.1875rem no-repeat,
+    var(--surface)
+}
+
+/* ---------- Scores band: blue ground, game tiles as white scorecards ---------- */
+:root[data-theme="knicks"] .series-section {
+  border-block:0.0625rem solid #bcd3ea;
+  padding-bottom:6rem   /* room for the skyline below the text */
+}
+:root[data-theme="knicks"] .games-strip {
+  border-color:#bcd3ea;
+  background:var(--surface);
+  box-shadow:0 0.5rem 1.5rem #001f4d14
+}
+:root[data-theme="knicks"] .game-tile { border-right-color:var(--rule-panel) }
