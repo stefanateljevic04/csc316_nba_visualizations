@@ -183,8 +183,6 @@
       {#if active}
         <p><strong>{active.name}</strong> · {active.ast} made · {active.ast_received} received</p>
         <p>Top recipients: {sort(outgoing, link => -link.ast).slice(0, 3).map(link => `${byId.get(link.target).label} ${link.ast}`).join(' · ') || 'No assisted baskets'}.</p>
-      {:else}
-        <p>Select a portrait to inspect a player.</p>
       {/if}
     </div>
   {:else}

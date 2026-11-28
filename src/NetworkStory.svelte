@@ -34,6 +34,17 @@
     <h3>{beat.title}</h3>
     <p>{beat.text}{#if beat.emphasis}<strong>{beat.emphasis}</strong>{beat.tail ?? ''}{/if}</p>
   </div>
+  <p class="comparison-interaction">Select a portrait to inspect a player.</p>
+  <div class="comparison-legend">
+    <p>Arrows point to the scorer. Darker, thicker lines mean more assists. Both teams use the same assist range.</p>
+    {#each teams as team}
+      <div class="comparison-color-key"><span>{team.name}</span>
+        <svg viewBox="0 0 210 28" role="img" aria-label="{team.name}: sequential colour and line width for 1, 5 and {assistMax} assists">
+          {#each [1,5,assistMax] as n,i}<line x1={i*70+4} x2={i*70+34} y1="12" y2="12" stroke={colors[team.id](n)} stroke-width={strokeWidth(n)} /><text x={i*70+40} y="16">{n}</text>{/each}
+        </svg>
+      </div>
+    {/each}
+  </div>
   <div id="passing-comparison" class="comparison-networks">
     {#each teams as team}
       <section class="comparison-team" aria-labelledby="comparison-{team.id}">
@@ -45,18 +56,9 @@
     {/each}
   </div>
   <p class="comparison-closing">The Spurs recorded more assists overall. <strong>The Knicks spread theirs across more connections and contributors.</strong></p>
+
+  <p class="comparison-note">Finals Games 1–5 · Tracked assists: Knicks {data.teams.NYK.summary.total_ast}, Spurs {data.teams.SAS.summary.total_ast}. All connections remain in view; faded lines provide context.</p>
   <details class="comparison-method"><summary>How connections are counted</summary>
     <p>A connection is one passer-to-scorer pair with at least one tracked assist in Finals Games 1–5. The concentration bars show each team’s five highest-assist connections as a share of all its tracked assists, on a 0–100% scale. With no player selected, exactly five connections are highlighted per team; ties are ordered alphabetically by passer, then scorer. Selecting a different tied connection would not change the percentage. Selecting a player highlights their connections; the percentages and team totals stay fixed.</p>
   </details>
-  <div class="comparison-legend">
-    <p>Arrows point to the scorer. Darker, thicker lines mean more assists. Both teams use the same assist range.</p>
-    {#each teams as team}
-      <div class="comparison-color-key"><span>{team.name}</span>
-        <svg viewBox="0 0 210 28" role="img" aria-label="{team.name}: sequential colour and line width for 1, 5 and {assistMax} assists">
-          {#each [1,5,assistMax] as n,i}<line x1={i*70+4} x2={i*70+34} y1="12" y2="12" stroke={colors[team.id](n)} stroke-width={strokeWidth(n)} /><text x={i*70+40} y="16">{n}</text>{/each}
-        </svg>
-      </div>
-    {/each}
-  </div>
-  <p class="comparison-note">Finals Games 1–5 · Tracked assists: Knicks {data.teams.NYK.summary.total_ast}, Spurs {data.teams.SAS.summary.total_ast}. All connections remain in view; faded lines provide context. Select a portrait to inspect a player.</p>
 </div>

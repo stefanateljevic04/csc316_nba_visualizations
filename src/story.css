@@ -1870,3 +1870,10 @@ h1,h2,h3,p {
   .comparison-beat h3 { font-size:1.4rem; }
   .comparison-beat p { font-size:.75rem; }
 }
+.comparison-interaction { font-size:.8rem; font-weight:650; color:var(--ink); }
+.comparison-legend { border-top:0; border-bottom:1px solid var(--border); padding-block:.5rem .8rem; margin-bottom:.7rem; }
+.comparison-legend p,.comparison-color-key { font-size:.75rem; }
+.comparison-color-key > span { min-width:3rem; }
+.comparison-legend svg { width:14rem; }
+.comparison-legend text { font-size:14px; }
+.comparison-method { margin-top:.6rem; margin-bottom:0; }
