@@ -467,18 +467,6 @@ h1,h2,h3,p {
   scroll-margin-top:0.625rem
 }
 
-.story-question {
-  padding-top:3rem;
-  font-family:'Barlow Condensed',Impact,sans-serif;
-  font-size:clamp(2.75rem,6vw,5rem);
-  line-height:1.05;
-  letter-spacing:-.015em
-}
-
-.story-question + .story-chapter {
-  padding-top:1.5rem
-}
-
 .chapter-heading {
   border-top:0.0625rem solid var(--border);
   padding-top:1.375rem
@@ -973,7 +961,7 @@ h1,h2,h3,p {
   gap:1.25rem
 }
 
-.chapter-transition p {
+.chapter-transition p, .chapter-transition h2 {
   font-family:'Barlow Condensed',Impact,sans-serif;
   font-size:clamp(1.75rem,3.5vw,3rem);
   line-height:1.2;
@@ -1573,7 +1561,7 @@ h1,h2,h3,p {
   .chapter-transition {
     padding:2.8125rem 1.25rem
   }
-  .chapter-transition p {
+  .chapter-transition p, .chapter-transition h2 {
     font-size:2rem
   }
   .takeaway-section {
