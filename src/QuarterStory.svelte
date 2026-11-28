@@ -1,18 +1,38 @@
 <script>
+  import { onMount } from 'svelte';
+  import { Tween } from 'svelte/motion';
+  import { cubicInOut } from 'svelte/easing';
+  import { fly } from 'svelte/transition';
   import { scaleLinear, scalePoint, line, sum, max } from 'd3';
   let { data, finals, scene } = $props();
   let game = $state('all');
   let previousScene = $state(-1);
   $effect(() => {
-    if (scene !== previousScene) { game = scene < 2 ? 'all' : '4'; hover = null; previousScene = scene; }
+    if (scene !== previousScene) { game = scene < 2 ? 'all' : scene === 2 ? '4' : '5'; hover = null; previousScene = scene; }
   });
   const teams = [{ id: 'NYK', name: 'Knicks', color: '#175bb5' }, { id: 'SAS', name: 'Spurs', color: '#737d87' }];
   const x = scalePoint().domain([1, 2, 3, 4]).range([66, 528]);
   let series = $derived(teams.map(team => ({ ...team, values: [1, 2, 3, 4].map(quarter => ({
     quarter, pts: sum(data.rows.filter(row => row.team === team.id && row.quarter === quarter && (game === 'all' || row.game === +game)), row => row.pts),
   })) })));
-  let y = $derived(scaleLinear().domain([0, max(series.flatMap(team => team.values), d => d.pts) * 1.25]).nice().range([310, 45]));
-  let path = $derived(line().x(d => x(d.quarter)).y(d => y(d.pts)));
+  // Use one scale for all individual games so Game 4 -> Game 5 is comparable.
+  let y = $derived(scaleLinear().domain([0, (game === 'all'
+    ? max(series.flatMap(team => team.values), d => d.pts)
+    : max(data.rows, row => row.pts)) * 1.25]).nice().range([310, 45]));
+  let reducedMotion = $state(true);
+  onMount(() => {
+    const preference = matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => { reducedMotion = preference.matches; };
+    update(); preference.addEventListener('change', update);
+    return () => preference.removeEventListener('change', update);
+  });
+  const positions = Tween.of(() => series.map(team => team.values.map(point => y(point.pts))), {
+    duration: () => reducedMotion ? 0 : 700, easing: cubicInOut,
+  });
+  let drawnSeries = $derived(series.map((team, ti) => ({...team,
+    values: team.values.map((point, qi) => ({...point, plotY: positions.current[ti][qi]})),
+  })));
+  let path = $derived(line().x(d => x(d.quarter)).y(d => d.plotY));
   let highlightedQuarters = $derived(scene === 0 ? [1] : scene === 1 ? [2,3] : [4]);
   let periodLabel = $derived(scene === 0 ? 'Q1' : scene === 1 ? 'Q2–Q3' : 'Q4');
   let nyk = $derived(sum(series[0].values.filter(point => highlightedQuarters.includes(point.quarter)), point => point.pts));
@@ -21,14 +41,14 @@
   let hover = $state(null);
 
   function labelY(team, point) {
-    const opponent = series.find(other => other.id !== team.id).values[point.quarter - 1];
+    const opponent = drawnSeries.find(other => other.id !== team.id).values[point.quarter - 1];
     // Put labels outside the pair of points, including a consistent split for ties.
-    const above = point.pts > opponent.pts || (point.pts === opponent.pts && team.id === 'NYK');
-    return y(point.pts) + (above ? -15 : 25);
+    const above = point.plotY < opponent.plotY || (point.plotY === opponent.plotY && team.id === 'NYK');
+    return point.plotY + (above ? -15 : 25);
   }
 </script>
 <div class="chart-panel quarter-story">
-  <div class="panel-heading"><div><p class="chart-kicker">{game === 'all' ? 'Finals · Series totals' : `Finals · Game ${game}`}</p><h3>Points by quarter</h3></div><span class="chart-index">FIG. 02</span></div>
+  <div class="panel-heading"><div><p class="chart-kicker">{game === 'all' ? 'Finals · Series totals' : `Finals · Game ${game}`}</p><h3>Points by quarter</h3></div><div class="quarter-game-badge" aria-live="polite">{#key game}<span transition:fly={{y:8, duration:reducedMotion ? 0 : 350}}>{game === 'all' ? 'ALL 5 GAMES' : `GAME ${game}`}</span>{/key}</div></div>
   <div class="chart-tools"><div class="legend"><span><i class="nyk"></i>Knicks</span><span><i class="sas"></i>Spurs</span></div><label>Show <select aria-label="Quarter chart game" bind:value={game}><option value="all">All 5 games</option>{#each finals.games as g}<option value={String(g.game)}>Game {g.game}</option>{/each}</select></label></div>
   <svg class="story-svg" viewBox="0 0 610 370" role="img" aria-label="Points per quarter, {game === 'all' ? 'total across five Finals games' : `Game ${game}`} . Highlighted {periodLabel}: Knicks {nyk}, Spurs {sas}.">
     {#each highlightedQuarters as quarter (quarter)}
@@ -37,14 +57,14 @@
     {#each y.ticks(4) as tick}<line class="grid-line" x1="60" x2="574" y1={y(tick)} y2={y(tick)} /><text class="axis-label" x="46" y={y(tick) + 4} text-anchor="end">{tick}</text>{/each}
     <text class="axis-title" x="60" y="18">POINTS {game === 'all' ? '· SERIES TOTAL' : '· PER QUARTER'}</text>
     {#each [1, 2, 3, 4] as q}<text class="axis-label" class:quarter-active-label={highlightedQuarters.includes(q)} x={x(q)} y="345" text-anchor="middle">Q{q}</text>{/each}
-    {#each series as team}
+    {#each drawnSeries as team}
       <path class="data-line" d={path(team.values)} stroke={team.color} stroke-dasharray={team.id === 'SAS' ? '6 5' : undefined} />
       {#each team.values as d}
-        <circle class="chart-dot" cx={x(d.quarter)} cy={y(d.pts)} r={highlightedQuarters.includes(d.quarter) ? 7 : 5} fill={team.color} />
+        <circle class="chart-dot" cx={x(d.quarter)} cy={d.plotY} r={highlightedQuarters.includes(d.quarter) ? 7 : 5} fill={team.color} />
       {/each}
     {/each}
     <!-- Render labels above both lines, so crossing paths cannot cover the numbers. -->
-    {#each series as team}
+    {#each drawnSeries as team}
       {#each team.values as d}
         <text class="point-label" x={x(d.quarter)} y={labelY(team, d)} text-anchor="middle" fill={team.color}>{d.pts}</text>
       {/each}

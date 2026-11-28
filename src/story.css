@@ -1892,3 +1892,10 @@ h1,h2,h3,p {
   .quarter-story .chart-summary > span { font-size:.65rem; }
   .quarter-story .chart-note { font-size:.65rem; margin-top:.5rem; }
 }
+.quarter-game-badge { position:relative; flex:0 0 5.5rem; height:1.6rem; overflow:hidden; }
+.quarter-game-badge > span { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; border-radius:.2rem; background:var(--blue); color:white; font-size:.6rem; font-weight:750; letter-spacing:.03em; }
+@media(max-width:759px) {
+  .quarter-game-badge { flex-basis:4.7rem; }
+}
+/* Svelte's tween moves these marks together; avoid a second CSS animation lag. */
+.quarter-story .data-line,.quarter-story .chart-dot,.quarter-story .point-label { transition:none; }
