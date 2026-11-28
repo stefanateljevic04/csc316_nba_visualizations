@@ -181,7 +181,14 @@
 
   {#if comparison}
     <div class="comparison-legend">
-      <p>Arrows point to the scorer. Darker, thicker lines mean more assists.</p>
+      <div class="comparison-player-detail" aria-live="polite">
+        {#if active}
+          <p><strong>{active.name}</strong> · {active.ast} made · {active.ast_received} received</p>
+          <p>Top recipients: {sort(outgoing, link => -link.ast).slice(0, 3).map(link => `${byId.get(link.target).label} ${link.ast}`).join(' · ') || 'No assisted baskets'}.</p>
+        {:else}
+          <p>Arrows point to the scorer. Darker, thicker lines mean more assists.</p>
+        {/if}
+      </div>
       <div class="comparison-color-key"><span>{team.name}</span>
         <svg viewBox="0 0 210 28" role="img" aria-label="{team.name}: shared assist scale, 1, 5 and {legendMax} assists">
           {#each [1,5,legendMax] as n,i}
@@ -191,12 +198,7 @@
         </svg>
       </div>
     </div>
-    <div class="comparison-player-detail" aria-live="polite">
-      {#if active}
-        <p><strong>{active.name}</strong> · {active.ast} made · {active.ast_received} received</p>
-        <p>Top recipients: {sort(outgoing, link => -link.ast).slice(0, 3).map(link => `${byId.get(link.target).label} ${link.ast}`).join(' · ') || 'No assisted baskets'}.</p>
-      {/if}
-    </div>
+
   {:else}
   <!-- svelte-ignore a11y_no_noninteractive_tabindex (Keyboard access to the pinned, scrollable details.) -->
   <div class="player-details" role="region" aria-label="{team.name} player details"

@@ -1842,7 +1842,7 @@ h1,h2,h3,p {
 .network-comparison .player { transition:opacity .2s; }
 .network-comparison .player.dimmed { opacity:.45; }
 .network-comparison .story-emphasis .portrait-ring { stroke-width:3.5; }
-.comparison-player-detail { height:3.5rem; overflow-y:auto; padding-block:.5rem; border-top:1px solid var(--border); font-size:.6rem; line-height:1.6; color:var(--muted); }
+.comparison-player-detail { flex-basis:100%; height:2.1rem; overflow-y:auto; font-size:.65rem; line-height:1.6; color:var(--muted); }
 .comparison-player-detail strong { color:var(--ink); }
 .comparison-legend { display:flex; flex-wrap:wrap; align-items:center; gap:.3rem 1rem; padding-top:.7rem; border-top:1px solid var(--border); }
 .comparison-legend p { font-size:.6rem; line-height:1.6; color:var(--muted); }
