@@ -2,7 +2,7 @@
   "meta": {
     "source": "stats.nba.com via nba_api",
     "season": "2025-26",
-    "generated": "2026-11-05",
+    "generated": "2026-11-29",
     "notes": "2026 NBA Finals, New York Knicks vs San Antonio Spurs. Games numbered 1-5 by date. SAS score derived as NYK PTS - PLUS_MINUS."
   },
   "date_from": "2026-06-03",

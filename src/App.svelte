@@ -135,7 +135,7 @@
         <h2 id="inside-the-arc-title">Fewer two-pointers went in.</h2>
         <p class="chapter-deck">San Antonio’s two-point shooting fell from <strong>{pct(shooting[0].pct2)} to {pct(shooting[2].pct2)}</strong>. Their two leading regular-season scorers, <strong>Victor Wembanyama and De’Aaron Fox</strong>, also finished below their regular-season shooting marks.</p>
       </header>
-      <div class="shooting-overview wrap"><ShootingStory data={data.shooting} /></div>
+      <div class="shooting-overview wrap"><ShootingStory data={data.shooting} shots={data.shots} shotDetails={data.shotDetails} /></div>
     </section>
     <section id="takeaway" class="takeaway-section" aria-labelledby="takeaway-title"><div class="wrap">
       <h2 id="takeaway-title" class="takeaway-question">So why did New York win?</h2>

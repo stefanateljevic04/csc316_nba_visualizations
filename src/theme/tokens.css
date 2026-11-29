@@ -65,6 +65,9 @@
   --sas-line:#737d87;          /* quarter + shooting lines */
   --sas-player-1:#175bb5;      /* first selected Spurs player */
   --sas-player-2:#b45324;      /* second selected Spurs player */
+  --shot-made:#00897b;         /* shot chart: made (teal). Pair validated for colour-blind separation */
+  --shot-missed:#d55e00;       /* shot chart: missed (vermillion); shapes (dot / ×) also encode the result */
+  --court-floor:#f3e3c3;       /* shot chart: light maple floor; both shot colours keep >= 3:1 on it */
 
   /* Hero (dark) */
   --hero-bg:#183d66;

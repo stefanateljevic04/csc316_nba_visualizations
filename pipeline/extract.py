@@ -19,6 +19,7 @@ from nba_api.stats.endpoints import (
     playbyplayv3,
     playerdashptpass,
     playergamelogs,
+    shotchartdetail,
     teamgamelogs,
 )
 
@@ -149,6 +150,17 @@ def extract_two_point(refresh: bool, date_from: str, date_to: str):
               team_id_nullable=config.SAS)
 
 
+def extract_spurs_shots(refresh: bool):
+    """Every Spurs field-goal attempt with its court location (LOC_X, LOC_Y) and result.
+    player_id=0 with a team_id returns the whole team. Finals shots are picked out of the
+    playoff file by GAME_ID in transform.py. Shot-clock time is not part of this endpoint."""
+    print("[3] Spurs shot locations")
+    for stage, season_type in (("regular", config.REGULAR), ("playoffs", config.PLAYOFFS)):
+        fetch(shotchartdetail.ShotChartDetail, f"shots_SAS_{stage}", refresh,
+              team_id=config.SAS, player_id=0, context_measure_simple="FGA",
+              season_nullable=config.SEASON, season_type_all_star=season_type)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--refresh", action="store_true", help="re-download files already in data/raw/")
@@ -163,6 +175,7 @@ def main():
     if not args.skip_pbp:
         extract_pbp(args.refresh, games)
     extract_two_point(args.refresh, date_from, date_to)
+    extract_spurs_shots(args.refresh)
     print("Done. Next: python -m pipeline.transform")
 
 
