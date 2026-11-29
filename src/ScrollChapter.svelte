@@ -64,7 +64,13 @@
           <div class="step-copy">
             <h3>{step.title}</h3>
             <p>{step.text}{#if step.emphasis}<strong>{step.emphasis}</strong>{step.tail ?? ''}{/if}</p>
-            {#if step.stat}<div class="step-stat" class:is-sentence={step.statSentence}>{step.stat}{#if step.caption}<span>{step.caption}</span>{/if}</div>{/if}
+            {#if step.stat}
+              {@const marginValue = step.statSentence ? step.stat.match(/[+−-]\d+$/)?.[0] : null}
+              <div class="step-stat" class:is-sentence={step.statSentence}>
+                {#if marginValue}{step.stat.slice(0, -marginValue.length)}<span class="step-stat-number">{marginValue}</span>{:else}{step.stat}{/if}
+                {#if step.caption}<span>{step.caption}</span>{/if}
+              </div>
+            {/if}
           </div>
         </article>
       {/each}

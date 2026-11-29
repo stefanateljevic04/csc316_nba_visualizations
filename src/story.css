@@ -1892,7 +1892,8 @@ h1,h2,h3,p {
 }
 /* Svelte's tween moves these marks together; avoid a second CSS animation lag. */
 .quarter-story .data-line,.quarter-story .chart-dot,.quarter-story .point-label { transition:none; }
-#fourth-quarter .step-stat { color:var(--blue); }
+#fourth-quarter .step-stat { color:var(--orange-text); }
+.step-stat .step-stat-number { display:inline; font:inherit; letter-spacing:inherit; color:var(--blue); margin:0; }
 .quarter-nyk-score { color:var(--orange-text); }
 .quarter-story .legend .nyk { background:var(--orange); }
 .step-stat.is-sentence { font-size:clamp(1.75rem,3vw,2.25rem); line-height:1.2; }
