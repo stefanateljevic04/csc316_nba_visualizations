@@ -241,10 +241,12 @@ h1,h2,h3,p {
 }
 
 .opening-transition {
-  color:var(--ink);
-  font-size:.875rem;
-  line-height:1.6;
-  font-weight:500;
+  color:var(--orange-text);
+  font-family:'Barlow Condensed',Impact,sans-serif;
+  font-size:clamp(1.25rem,2.5vw,1.5rem);
+  line-height:1.2;
+  font-weight:600;
+  letter-spacing:-.01em;
   margin-top:1.75rem
 }
 
