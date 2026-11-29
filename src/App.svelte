@@ -32,9 +32,9 @@
   let game4 = $derived(data?.quarters.annotations.find(d => d.game === 4));
   let game5 = $derived(data?.quarters.annotations.find(d => d.game === 5));
   let networkSteps = $derived(data ? [
-    {title:'More combinations, more contributors.', text:'Highlighted portraits mark players with at least five assists. ', emphasis:'Chemistry goes a long way.'},
-    {title:'The Spurs returned to familiar connections.', text:'Fox and Castle each assisted Wembanyama ', emphasis:'10 times.', tail:' No Knicks connection produced more than six assists.'},
-    {title:'San Antonio’s assists were more concentrated.', text:`Five connections accounted for ${Math.round(connectionShare(net.SAS)*100)}% of Spurs assists, `, emphasis:`compared with ${Math.round(connectionShare(net.NYK)*100)}% for New York.`},
+    {title:'More connections, more chemistry.', text:`New York’s assists ran through ${net.NYK.summary.assist_pairs} different passer-to-scorer pairs, compared with ${net.SAS.summary.assist_pairs} for San Antonio, and ${net.NYK.summary.players_5plus_ast} Knicks recorded at least five assists to the Spurs’ ${net.SAS.summary.players_5plus_ast}. `, emphasis:'When everyone can find everyone, the offense never depends on one player.'},
+    {title:'The Spurs leaned on a few familiar passes.', text:'Fox and Castle each assisted Wembanyama 10 times. ', emphasis:'No Knicks pair produced more than six assists.', tail:' New York’s playmaking didn’t rely on any single partnership.'},
+    {title:'Shared playmaking is harder to stop.', text:`Five connections produced ${Math.round(connectionShare(net.SAS)*100)}% of San Antonio’s assists, but only ${Math.round(connectionShare(net.NYK)*100)}% of New York’s. `, emphasis:'With creation spread across the roster, there was no single passing lane to take away.'},
   ] : []);
   let quarterSteps = $derived(data ? [
     {title:'San Antonio owned the opening quarter.', text:'The Spurs won the first quarter in ', emphasis:'all five games.', stat:`Knicks first quarter margin: −${quarterTotals[0].SAS-quarterTotals[0].NYK}`, statSentence:true},
@@ -121,10 +121,10 @@
       <h2><em>How did they do it?</em></h2>
     </div>
     <section id="playmaking" class="story-chapter" aria-labelledby="playmaking-title">
-      <header class="chapter-heading wrap"><p class="kicker"><span>01</span> Knicks’ Chemistry</p><h2 id="playmaking-title">Brunson had help.</h2><p class="chapter-deck">The Spurs had more assists. The Knicks had more connections.</p></header>
+      <header class="chapter-heading wrap"><p class="kicker"><span>01</span> Knicks’ Chemistry</p><h2 id="playmaking-title">Brunson had help.</h2><p class="chapter-deck">The Spurs had more assists. The Knicks had more connections, and that variety is what chemistry looks like on the court.</p></header>
       <div class="wrap comparison-wrap"><NetworkStory data={data.network} steps={networkSteps} bind:scene={networkScene} /></div>
     </section>
-    <div class="chapter-transition"><p>The assists tell us who set up the baskets.<br /><em>When did New York score them?</em></p></div>
+    <div class="chapter-transition"><p>Shared playmaking gave New York more than one way to score.<br /><em>When did it pay off?</em></p></div>
     <ScrollChapter id="fourth-quarter" number="02" label="Knicks’ Comebacks" title="The Spurs started strong. The Knicks fought back." intro="San Antonio won every opening quarter. Across the remaining three quarters combined, New York outscored the Spurs in every game." steps={quarterSteps} bind:active={quarterScene}>
       <QuarterStory data={data.quarters} scene={quarterScene} />
     </ScrollChapter>
@@ -141,8 +141,8 @@
       <h2 id="takeaway-title" class="takeaway-question">So why did New York win?</h2>
       <ul class="takeaway-bottom" aria-label="Three takeaways">
         <li>
-          <h3 class="takeaway-term">Teamwork.</h3>
-          <p><strong>{net.NYK.summary.assist_pairs} passer-to-scorer connections</strong>, compared with San Antonio’s {net.SAS.summary.assist_pairs}.</p>
+          <h3 class="takeaway-term">Chemistry.</h3>
+          <p><strong>{net.NYK.summary.assist_pairs} passer-to-scorer connections</strong>, compared with San Antonio’s {net.SAS.summary.assist_pairs}. The Knicks’ assists came from everywhere.</p>
         </li>
         <li>
           <h3 class="takeaway-term">Comebacks.</h3>

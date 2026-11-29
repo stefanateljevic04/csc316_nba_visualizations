@@ -3,7 +3,7 @@
   import { topConnections } from './network-metrics.js';
   import { assistLinks } from './assist-explorer.js';
 
-  let { team, network, minimum, strokeWidth, strokeColor = null, legendMax = 10, focusId = null, comparison = false, scene = 0, pinnedId = $bindable(null), partnerId = null, direction = 'both', onselect = null } = $props();
+  let { team, network, minimum, strokeWidth, strokeColor = null, focusId = null, comparison = false, scene = 0, showAll = false, interactive = true, pinnedId = $bindable(null), partnerId = null, direction = 'both', onselect = null } = $props();
   const height = 386;
   let plotWidth = $state(0);
   let plotHeight = $state(0);
@@ -30,7 +30,9 @@
   }));
   let byId = $derived(new Map(players.map((player) => [player.id, player])));
   let links = $derived(network.links.filter((link) => link.ast >= minimum));
-  let activeId = $derived(pinnedId ?? hoveredId ?? focusedId ?? focusId);
+  // The story views narrate fixed insights; player selection only runs where it is enabled.
+  let activeId = $derived(interactive ? pinnedId ?? hoveredId ?? focusedId ?? focusId : focusId);
+  let exploring = $derived(comparison && scene === 3);
   let active = $derived(byId.get(activeId));
   let incoming = $derived(active ? links.filter((link) => link.target === active.id) : []);
   let outgoing = $derived(active ? links.filter((link) => link.source === active.id) : []);
@@ -51,6 +53,11 @@
   function storyLink(link) {
     return scene === 1 ? link.ast === strongest : scene === 2 && topFive.has(`${link.source}-${link.target}`);
   }
+  const key = link => `${link.source}-${link.target}`;
+  // In the story maps, each view draws only the connections it is about; the rest appear on request.
+  let visibleLinks = $derived(!comparison || showAll ? links
+    : active ? links.filter(link => focusedKeys.has(key(link)))
+    : scene === 0 || exploring ? links : storyLinks);
 
   function arrowPath(link) {
     const source = byId.get(link.source);
@@ -82,6 +89,7 @@
   }
 
   function toggle(id) {
+    if (!interactive) return;
     hoveredId = null;
     if (onselect) onselect(pinnedId === id ? null : id);
     else pinnedId = pinnedId === id ? null : id;
@@ -109,7 +117,6 @@
     <div><dt>Tracked assists</dt><dd>{network.summary.total_ast}</dd></div>
   </dl>{/if}
 
-  {#if comparison}<p class="comparison-interaction">{pinnedId != null ? 'Player selected · choose a partner bar to trace a connection.' : 'Select a portrait or a player bar to explore.'}</p>{/if}
   <div class="graph" bind:clientWidth={plotWidth} bind:clientHeight={plotHeight}>
     {#if !comparison}<p class="graph-caption">
       <span>{links.length} of {network.links.length} connections shown</span>
@@ -132,7 +139,7 @@
         {/each}
       </defs>
 
-      <g class="court" transform="scale({width / 520} 1)" aria-hidden="true">
+      {#if !comparison}<g class="court" transform="scale({width / 520} 1)" aria-hidden="true">
         <rect x="18" y="22" width="484" height="342" rx="5" />
         <path d="M260 22V364 M18 150H100V236H18 M502 150H420V236H502
                  M18 56H43 A143 143 0 0 1 43 330H18
@@ -140,18 +147,18 @@
         <circle cx="260" cy="193" r="48" />
         <circle cx="100" cy="193" r="43" />
         <circle cx="420" cy="193" r="43" />
-      </g>
+      </g>{/if}
 
       <g aria-hidden="true">
-        {#each sort(links, link => active && focusedKeys.has(`${link.source}-${link.target}`) ? 100 + link.ast : link.ast) as link (`${link.source}-${link.target}`)}
+        {#each sort(visibleLinks, link => active && focusedKeys.has(`${link.source}-${link.target}`) ? 100 + link.ast : link.ast) as link (`${link.source}-${link.target}`)}
           {@const highlighted = active ? focusedKeys.has(`${link.source}-${link.target}`) : comparison && storyLink(link)}
           <path class="connection" class:highlighted class:dimmed={(active || comparison) && !highlighted}
             class:pair-focus={comparison && pinnedId != null && partnerId != null && highlighted}
             data-source={link.source} data-target={link.target} data-assists={link.ast}
-            d={arrowPath(link)} style:stroke={strokeColor?.(link.ast) ?? team.color} stroke-width={strokeWidth(link.ast)} marker-end="url(#{team.id}-arrow-{link.ast})">
+            d={arrowPath(link)} style:stroke={strokeColor?.(link.ast) ?? team.color} stroke-width={strokeWidth(link.ast)} marker-end={!comparison || highlighted ? `url(#${team.id}-arrow-${link.ast})` : null}>
             <title>{byId.get(link.source).name} → {byId.get(link.target).name}: {`${link.ast} ${link.ast === 1 ? 'assist' : 'assists'}`}</title>
           </path>
-          {#if comparison && ((scene === 1 && link.ast === strongest && !active) || (pinnedId != null && partnerId != null && highlighted))}
+          {#if comparison && ((!active && storyLink(link)) || (pinnedId != null && partnerId != null && highlighted))}
             {@const label = labelPoint(link)}
             <text class="comparison-edge-count" style:fill={strokeColor?.(link.ast) ?? team.color} x={label[0]} y={label[1]} text-anchor="middle" dominant-baseline="central">{link.ast}</text>
           {/if}
@@ -159,17 +166,20 @@
       </g>
 
       {#each players as player (player.id)}
-        <g class="player" class:active={player.id === activeId} class:story-emphasis={comparison && !active && storyPlayer(player)}
-          class:dimmed={active ? player.id !== activeId && !connected.has(player.id) : comparison && !storyPlayer(player)}
-          transform="translate({player.x} {player.y})" role="button" tabindex="0"
+        <!-- svelte-ignore a11y_no_noninteractive_tabindex (tabindex is only set when the role is button.) -->
+        <g class="player" class:active={player.id === activeId} class:static={!interactive}
+          class:story-emphasis={comparison && !exploring && !active && storyPlayer(player)}
+          class:dimmed={active ? player.id !== activeId && !connected.has(player.id) : comparison && !exploring && !storyPlayer(player)}
+          transform="translate({player.x} {player.y})" role={interactive ? 'button' : null} tabindex={interactive ? 0 : null} data-player-id={player.id}
           aria-label="{player.name}, {player.ast} assists made and {player.ast_received} received"
-          aria-pressed={pinnedId === player.id}
-          onpointerenter={() => { hoveredId = player.id; }}
+          aria-pressed={interactive ? pinnedId === player.id : null}
+          onpointerenter={() => { if (interactive) hoveredId = player.id; }}
           onpointerleave={() => { hoveredId = null; }}
           onfocus={() => { focusedId = player.id; }}
           onblur={() => { focusedId = null; }}
           onclick={() => toggle(player.id)}
           onkeydown={(event) => {
+            if (!interactive) return;
             if (event.key === 'Enter' || event.key === ' ') {
               event.preventDefault();
               toggle(player.id);
@@ -177,6 +187,7 @@
               reset();
             }
           }}>
+          <title>{player.name}: {player.ast} assists made · {player.ast_received} received</title>
           <ellipse cx="0" cy="4" rx={portraitRadius + 8} ry={portraitRadius + 10} fill="transparent" />
           <circle class="portrait" r={portraitRadius} />
           {#if !portraits.has(player.id)}
@@ -192,26 +203,7 @@
     </svg>
   </div>
 
-  {#if comparison}
-    <div class="comparison-legend">
-      <div class="comparison-player-detail" aria-live="polite">
-        {#if active && pinnedId == null}
-          <p><strong>{active.name}</strong> · {active.ast} made · {active.ast_received} received. Select to pin.</p>
-        {:else}
-          <p>Arrows point to the scorer. Darker, thicker lines mean more assists.</p>
-        {/if}
-      </div>
-      <div class="comparison-color-key"><span>{team.name}</span>
-        <svg viewBox="0 0 210 28" role="img" aria-label="{team.name}: shared assist scale, 1, 5 and {legendMax} assists">
-          {#each [1,5,legendMax] as n,i}
-            <line x1={i*70+4} x2={i*70+34} y1="12" y2="12" stroke={strokeColor?.(n) ?? team.color} stroke-width={strokeWidth(n)} />
-            <text x={i*70+40} y="16">{n}</text>
-          {/each}
-        </svg>
-      </div>
-    </div>
-
-  {:else}
+  {#if !comparison}
   <!-- svelte-ignore a11y_no_noninteractive_tabindex (Keyboard access to the pinned, scrollable details.) -->
   <div class="player-details" role="region" aria-label="{team.name} player details"
     aria-live="polite" tabindex={pinnedId !== null ? 0 : undefined}>
