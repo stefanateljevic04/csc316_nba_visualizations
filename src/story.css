@@ -3,10 +3,10 @@
 @import './theme/knicks.css';
 @import './theme/knicks-motifs.css';
 @import './theme/knicks-charts.css';
-/* One scale for the entire reading experience: 175% desktop, 137.5% mobile.
-   Viewport breakpoints stay in px; rem dimensions scale together. */
+/* One scale for the entire reading experience: 87.5% desktop, 100% mobile,
+   tuned for 100% browser zoom. Viewport breakpoints stay in px; rem dimensions scale together. */
 :root {
-  font-size:175%;
+  font-size:87.5%;
   font-family:'DM Sans',Arial,sans-serif;
   color:var(--ink);
   background:var(--paper);
@@ -1281,7 +1281,7 @@ h1,h2,h3,p {
 
 @media(max-width:759px) {
   :root {
-    font-size:137.5%;
+    font-size:100%;
   }
   .nav-end {
     display:none;
