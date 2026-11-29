@@ -1739,10 +1739,7 @@ h1,h2,h3,p {
 .odds-controls { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.75rem; position:relative; }
 .odds-controls::before { content:''; position:absolute; top:50%; left:1rem; right:1rem; height:2px; background:var(--rule-strong); }
 .odds-controls button { position:relative; display:flex; align-items:center; justify-content:center; gap:.4rem; min-width:0; }
-.odds-controls button:disabled { opacity:1; cursor:wait; }
 .odds-checkpoint-number { display:grid; place-items:center; width:1.25rem; height:1.25rem; flex:none; border:1px solid currentColor; border-radius:50%; font-variant-numeric:tabular-nums; }
-.odds-rows li { transition:opacity 180ms ease; }
-.odds-rows li.odds-departing { opacity:0; }
 .odds-controls button { padding: .5rem .8rem; border: 1px solid #abb4bb; border-radius: .3rem; background:var(--surface); color: var(--ink); font-size: .75rem; font-weight: 700; }
 .odds-controls button[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: white; }
 .odds-scene { min-height:8rem; display:flex; align-items:center; }
@@ -1757,7 +1754,7 @@ h1,h2,h3,p {
 .odds-axis > div > span { position: absolute; transform: translateX(-50%); font-size: .55rem; }
 .odds-rows { position:relative; margin: 0; padding: .2rem 0; list-style: none; }
 .odds-rows::before { content:''; position:absolute; top:0; bottom:0; left:calc(var(--odds-inset) + var(--odds-name-width) + var(--odds-gap)); width:1px; background:var(--text-game-meta); opacity:.55; pointer-events:none; z-index:1; }
-.odds-axis > div::after { content:''; position:absolute; left:0; bottom:-.45rem; height:.3rem; width:1px; background:var(--text-game-meta); }
+.odds-axis > div > span::after { content:''; position:absolute; left:50%; top:calc(100% + .1rem); height:.25rem; width:1px; background:var(--text-game-meta); }
 .odds-rows li { padding: .3rem .7rem; min-height: 1.6rem; font-size: .7rem; }
 .odds-rows li.odds-knicks { background: rgb(245 132 38 / .1); color: var(--orange-text); }
 .odds-team { display: flex; gap: .5rem; align-items: baseline; min-width: 0; }

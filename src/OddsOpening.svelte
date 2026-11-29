@@ -22,8 +22,6 @@
   const initialRows = rankedRows(odds.checkpoints[0]);
   let checkpointId = $state('season');
   let reducedMotion = $state(true);
-  let transitioning = $state(false);
-  let departing = $state([]);
   let rows = $state(initialRows);
   let rankingElement = $state();
   let checkpoint = $derived(odds.checkpoints.find(item => item.id === checkpointId));
@@ -33,31 +31,14 @@
   const displayedValues = Tween.of(() => barValues, {
     duration: () => reducedMotion ? 0 : 500, easing: cubicInOut,
   });
-  const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
-  async function selectCheckpoint(id) {
-    if (transitioning || id === checkpointId) return;
+  function selectCheckpoint(id) {
+    if (id === checkpointId) return;
     const next = rankedRows(odds.checkpoints.find(item => item.id === id));
     rankingElement?.scrollTo({ top: 0, behavior: reducedMotion ? 'instant' : 'smooth' });
-    if (reducedMotion) {
-      rows = next; checkpointId = id;
-      barValues = { ...barValues, ...Object.fromEntries(next.map(team => [team.id, team.probability])) };
-      return;
-    }
-    transitioning = true;
-    try {
-      // Fade departures before moving retained teams into their new ranks.
-      departing = rows.filter(team => !next.some(other => other.id === team.id)).map(team => team.id);
-      if (departing.length) await pause(180);
-      rows = next;
-      checkpointId = id;
-      departing = [];
-      await pause(420);
-      // Bar lengths and numerical labels share one tween and settle together.
-      barValues = { ...barValues, ...Object.fromEntries(next.map(team => [team.id, team.probability])) };
-      await pause(520);
-    } finally {
-      transitioning = false;
-    }
+    // Start row movement, bar resizing, and label changes in the same update.
+    rows = next;
+    checkpointId = id;
+    barValues = { ...barValues, ...Object.fromEntries(next.map(team => [team.id, team.probability])) };
   }
 
   onMount(() => {
@@ -94,7 +75,7 @@
     <div class="odds-controls" role="group" aria-label="Championship odds checkpoint">
       {#each odds.checkpoints as item, i (item.id)}
         <button type="button" aria-pressed={checkpointId === item.id}
-          aria-controls="odds-ranking" disabled={transitioning} onclick={() => selectCheckpoint(item.id)}>
+          aria-controls="odds-ranking" onclick={() => selectCheckpoint(item.id)}>
           <span class="odds-checkpoint-number" aria-hidden="true">{i + 1}</span><span>{item.label}</span>
         </button>
       {/each}
@@ -103,7 +84,7 @@
       <span>Rank / Team</span><span>Implied title probability</span><span>Odds</span>
     </div>
     <!-- svelte-ignore a11y_no_noninteractive_tabindex (The scrollable ranking needs keyboard access.) -->
-    <div class="odds-ranking" id="odds-ranking" bind:this={rankingElement} role="region" tabindex="0" aria-busy={transitioning}
+    <div class="odds-ranking" id="odds-ranking" bind:this={rankingElement} role="region" tabindex="0"
       aria-label="{checkpoint.label}, {rows.length} teams ranked by odds-implied championship probability. Scroll for all teams.">
       <div class="odds-axis" aria-hidden="true">
         <span></span><div>{#each [0, 25, 50, 75, 100] as tick}<span style:left="{tick}%">{tick}%</span>{/each}</div><span></span>
@@ -111,7 +92,7 @@
       <ol class="odds-rows" aria-label="Ranked teams">
         {#each rows as team (team.id)}
           {@const drawnProbability = displayedValues.current[team.id]}
-          <li class:odds-knicks={team.id === 'NYK'} class:odds-departing={departing.includes(team.id)}
+          <li class:odds-knicks={team.id === 'NYK'}
             animate:flip={{duration: reducedMotion ? 0 : 400, easing: cubicInOut}}
             in:fade={{duration: reducedMotion ? 0 : 180}}>
             <span class="odds-team"><span class="odds-rank">{team.rank}</span><strong>{team.name}</strong></span>
