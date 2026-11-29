@@ -126,7 +126,7 @@
     </section>
     <div class="chapter-transition"><p>The assists tell us who set up the baskets.<br /><em>When did New York score them?</em></p></div>
     <ScrollChapter id="fourth-quarter" number="02" label="Knicks’ Comebacks" title="The Spurs started strong. The Knicks fought back." intro="San Antonio won every opening quarter. Across the remaining three quarters combined, New York outscored the Spurs in every game." steps={quarterSteps} bind:active={quarterScene}>
-      <QuarterStory data={data.quarters} finals={data.finals} scene={quarterScene} />
+      <QuarterStory data={data.quarters} scene={quarterScene} />
     </ScrollChapter>
     <div class="chapter-transition light"><p>While New York was finishing games,<br /><em>San Antonio was missing shots it usually made.</em></p></div>
     <section id="inside-the-arc" class="story-chapter shooting-chapter" aria-labelledby="inside-the-arc-title">

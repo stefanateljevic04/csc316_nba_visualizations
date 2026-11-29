@@ -3,12 +3,9 @@
   import { Tween } from 'svelte/motion';
   import { cubicInOut } from 'svelte/easing';
   import { scaleLinear, scalePoint, line, sum, max } from 'd3';
-  let { data, finals, scene } = $props();
-  let game = $state('all');
-  let previousScene = $state(-1);
-  $effect(() => {
-    if (scene !== previousScene) { game = scene < 2 ? 'all' : scene === 2 ? '4' : '5'; previousScene = scene; }
-  });
+  let { data, scene } = $props();
+  // The scroll scene decides which games are shown; the label only reports it.
+  let game = $derived(scene < 2 ? 'all' : scene === 2 ? '4' : '5');
   const teams = [{ id: 'NYK', name: 'Knicks', color: 'var(--orange)' }, { id: 'SAS', name: 'Spurs', color: 'var(--sas-line)' }];
   const x = scalePoint().domain([1, 2, 3, 4]).range([90, 550]);
   let series = $derived(teams.map(team => ({ ...team, values: [1, 2, 3, 4].map(quarter => ({
@@ -77,7 +74,7 @@
   }
 </script>
 <div class="chart-panel quarter-story">
-  <div class="panel-heading"><div><h3>Total points scored across <mark class="quarter-game-scope">{chartScope}</mark></h3></div><label class="quarter-game-control"><span class="sr-only">Quarter chart game</span><select aria-label="Quarter chart game" bind:value={game}><option value="all">All 5 games</option>{#each finals.games as g}<option value={String(g.game)}>Game {g.game}</option>{/each}</select></label></div>
+  <div class="panel-heading"><div><h3>Total points scored across <mark class="quarter-game-scope">{chartScope}</mark></h3></div><p class="quarter-game-control" aria-hidden="true">{game === 'all' ? 'All 5 games' : `Game ${game}`}</p></div>
   <div class="chart-tools"><div class="legend"><span><i class="nyk"></i>Knicks</span><span><i class="sas"></i>Spurs</span></div></div>
   <svg class="story-svg" viewBox="0 0 610 500" role="img" aria-label="Quarter on the horizontal axis; points scored {game === 'all' ? 'in each quarter, summed across five Finals games' : `in each quarter of Game ${game}`} on the vertical axis. Highlighted {periodLabel}: Knicks {nyk}, Spurs {sas}.">
     {#each highlightedQuarters as quarter (quarter)}
