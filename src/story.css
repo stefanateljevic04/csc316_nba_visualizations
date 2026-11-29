@@ -1914,7 +1914,7 @@ h1,h2,h3,p {
 @media(min-width:760px) { .quarter-game-scope { display:inline-block; white-space:nowrap; } }
 /* Shooting overview: three simultaneous comparisons, without scroll scenes. */
 .shooting-chapter { padding-bottom:3rem; }
-.shooting-chapter .chapter-deck { max-width:none; }
+.shooting-chapter .chapter-deck { max-width:54rem; }
 .shooting-chapter .chapter-deck strong { color:var(--ink); }
 .shooting-overview { margin-top:1.5rem; }
 .shooting-panels { display:grid; grid-template-columns:minmax(0,76fr) 1.25rem repeat(3,minmax(0,324fr)); gap:.5rem .75rem; }
