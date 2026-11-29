@@ -87,6 +87,8 @@
         they do not measure why a team won. Equal prices share a rank.</p>
     </details>
   </figure>
-  <p class="odds-bridge">New York won the final best of 7 series <strong>4-1</strong>, but it wasn't easy:</p>
+  </div>
+  <div class="chapter-transition story-question">
+    <h2><em>New York won the final best of 7 series 4-1, but it wasn't easy:</em></h2>
   </div>
 </section>
