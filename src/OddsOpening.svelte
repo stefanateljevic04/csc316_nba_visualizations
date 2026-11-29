@@ -31,9 +31,12 @@
   });
 </script>
 
-<section id="story" class="odds-opening wrap" aria-labelledby="odds-title">
+<section id="story" aria-labelledby="odds-title">
+  <div class="chapter-transition story-question">
+    <h2 id="odds-title"><em>Who thought that the Knicks would win?</em></h2>
+  </div>
+  <div class="odds-opening wrap">
   <div class="odds-copy">
-    <h2 id="odds-title">Who thought that the Knicks would win?</h2>
     <p class="odds-deck">At playoff entry, the Knicks ranked <strong>7th out of 16 teams</strong>, with just a <strong>4.3% odds-implied chance</strong> of winning the title.
       <a class="odds-jump" href="#odds-chart">See how this changed throughout the <span class="odds-jump-ending">season <span aria-hidden="true">↓</span></span></a></p>
     <div class="odds-scene" aria-live="polite">
@@ -87,4 +90,5 @@
     </details>
   </figure>
   <p class="odds-bridge">New York won the final best of 7 series <strong>4-1</strong>, but it wasn't easy:</p>
+  </div>
 </section>

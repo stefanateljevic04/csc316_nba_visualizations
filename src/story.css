@@ -1742,7 +1742,6 @@ h1,h2,h3,p {
 
 .odds-opening { display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr); gap: 1.5rem clamp(1rem, 3vw, 2.5rem); align-items: start; padding-block: 3rem; }
 .odds-copy, .odds-figure { min-width: 0; }
-.odds-opening h2 { max-width: 35ch; margin-block: 0 1rem; font-family: 'Barlow Condensed', sans-serif; font-size: clamp(2rem, 4vw, 3.2rem); line-height: 1.05; }
 .odds-deck { max-width: 58ch; line-height: 1.6; }
 .odds-figure { margin: 0; scroll-margin-top: 6.25rem; }
 .odds-controls { display: flex; flex-wrap: wrap; gap: .4rem; }
@@ -1973,4 +1972,11 @@ h1,h2,h3,p {
 
 @media(max-width:550px) {
   .comparison-controls .comparison-view { width:100%; justify-content:flex-start; }
+}
+
+@media(max-width:380px) {
+  .site-header .wordmark { font-size:.7rem; }
+  .site-header .ball-mark { font-size:1.2rem; }
+  .site-header nav { gap:.5rem; }
+  .nav-inner { gap:.5rem; }
 }

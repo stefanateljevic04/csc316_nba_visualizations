@@ -68,7 +68,7 @@
 <a class="skip-link" href="#story">Skip to the story</a>
 <header class="site-header">
   <div class="nav-inner wrap">
-    <a class="wordmark" href="#top" aria-label="The Extra Pass, back to top"><span class="ball-mark" aria-hidden="true">✳</span> THE EXTRA PASS<span class="wordmark-dot">.</span></a>
+    <a class="wordmark" href="#top" aria-label="Against the Odds, back to top"><span class="ball-mark" aria-hidden="true">✳</span> AGAINST THE ODDS<span class="wordmark-dot">.</span></a>
     <nav aria-label="Story chapters">{#each navigation as item, i}<a href="#{item.id}" class:active={chapter === item.id} aria-current={chapter === item.id ? 'location' : undefined}><span>0{i + 1}</span>{item.label}</a>{/each}</nav>
     <a class="nav-end" href="#takeaway">The takeaway <span aria-hidden="true">↗</span></a>
   </div>
@@ -166,4 +166,4 @@
     </section>
   {/if}
 </main>
-<footer class="site-footer wrap"><div><a class="wordmark" href="#top">THE EXTRA PASS.</a><p>A CSC316 data story · Prototype 02</p></div><p>Yanki Cer · Enver Azad Chowdhury<br />Tahmid Wasif Zaman · Stefan Ateljevic</p><a href="#top">Back to top ↑</a></footer>
+<footer class="site-footer wrap"><div><a class="wordmark" href="#top">AGAINST THE ODDS.</a><p>A CSC316 data story · Prototype 02</p></div><p>Yanki Cer · Enver Azad Chowdhury<br />Tahmid Wasif Zaman · Stefan Ateljevic</p><a href="#top">Back to top ↑</a></footer>

@@ -1,4 +1,4 @@
-# The Extra Pass — CSC316 NBA data story
+# Against the Odds — CSC316 NBA data story
 
 **How did the Knicks win the 2026 NBA championship?** A scrollytelling website built with Svelte 5, D3 7, and Vite, using the team's existing visualizations and checked-in NBA datasets.
 
