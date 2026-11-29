@@ -317,3 +317,7 @@
   :root[data-theme="knicks"] .hero-graphic { aspect-ratio:1.1; }
   :root[data-theme="knicks"] .series-numbers { font-size:clamp(4rem,22vw,7rem); }
 }
+:root[data-theme="knicks"] .hero-graphic-top {
+  justify-content:flex-start;
+  gap:.75rem;
+}
