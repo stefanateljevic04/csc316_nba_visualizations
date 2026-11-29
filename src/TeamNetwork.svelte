@@ -4,9 +4,13 @@
   import { assistLinks } from './assist-explorer.js';
 
   let { team, network, minimum, strokeWidth, strokeColor = null, legendMax = 10, focusId = null, comparison = false, scene = 0, pinnedId = $bindable(null), partnerId = null, direction = 'both', onselect = null } = $props();
-  const width = 520;
   const height = 386;
-  const portraitRadius = 24;
+  let plotWidth = $state(0);
+  let plotHeight = $state(0);
+  // Match the drawing to the available plot area, keeping portraits circular.
+  let width = $derived(comparison && plotHeight > 0 ? Math.max(520, plotWidth * height / plotHeight) : 520);
+  let portraitRadius = $derived(comparison ? 24 + Math.min(6, Math.max(0, width - 750) / 25) : 24);
+  let portraitScale = $derived(portraitRadius / 24);
 
   let hoveredId = $state(null);
   let focusedId = $state(null);
@@ -18,7 +22,7 @@
     const [x, y] = pointRadial(index * Math.PI * 2 / roster.length, 1);
     return {
       ...player,
-      x: width / 2 + x * 189,
+      x: width / 2 + x * (comparison ? width / 2 - 75 : 189),
       y: height / 2 + y * 139,
       label: player.name.split(' ').at(-1),
       initials: player.name.split(' ').map((part) => part[0]).join(''),
@@ -106,7 +110,7 @@
   </dl>{/if}
 
   {#if comparison}<p class="comparison-interaction">{pinnedId != null ? 'Player selected · choose a partner bar to trace a connection.' : 'Select a portrait or a player bar to explore.'}</p>{/if}
-  <div class="graph">
+  <div class="graph" bind:clientWidth={plotWidth} bind:clientHeight={plotHeight}>
     {#if !comparison}<p class="graph-caption">
       <span>{links.length} of {network.links.length} connections shown</span>
       {#if pinnedId !== null}
@@ -128,7 +132,7 @@
         {/each}
       </defs>
 
-      <g class="court" aria-hidden="true">
+      <g class="court" transform="scale({width / 520} 1)" aria-hidden="true">
         <rect x="18" y="22" width="484" height="342" rx="5" />
         <path d="M260 22V364 M18 150H100V236H18 M502 150H420V236H502
                  M18 56H43 A143 143 0 0 1 43 330H18
@@ -179,7 +183,7 @@
             <text class="initials" text-anchor="middle" y="4">{player.initials}</text>
           {/if}
           <image href="https://cdn.nba.com/headshots/nba/latest/260x190/{player.id}.png"
-            x="-36.5" y="-23" width="73" height="53" clip-path="url(#{team.id}-portrait-{player.id})"
+            x={-36.5 * portraitScale} y={-23 * portraitScale} width={73 * portraitScale} height={53 * portraitScale} clip-path="url(#{team.id}-portrait-{player.id})"
             onload={() => { portraits = new Set([...portraits, player.id]); }} />
           <circle class="portrait-ring" r={portraitRadius} />
           <text class="player-label" text-anchor="middle" y={portraitRadius + 14}>{player.label}</text>
