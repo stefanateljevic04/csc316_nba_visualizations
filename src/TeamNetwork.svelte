@@ -114,9 +114,6 @@
           <path class="arrowhead" style:fill={strokeColor?.(strength) ?? team.color} d="M0 0 L8 4 L0 8 Z" />
         </marker>
         {/each}
-        <marker id="{team.id}-arrow-selected" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" viewBox="0 0 8 8" refX="8" refY="4" orient="auto">
-          <path class="arrowhead" style:fill="var(--orange)" d="M0 0 L8 4 L0 8 Z" />
-        </marker>
         {#each players as player (player.id)}
           <clipPath id="{team.id}-portrait-{player.id}">
             <circle r={portraitRadius} />
@@ -138,7 +135,7 @@
         {#each sort(links, (link) => link.ast) as link (`${link.source}-${link.target}`)}
           {@const highlighted = active ? link.source === activeId || link.target === activeId : comparison && storyLink(link)}
           <path class="connection" class:highlighted class:dimmed={(active || comparison) && !highlighted}
-            d={arrowPath(link)} style:stroke={team.id === 'NYK' && active && highlighted ? 'var(--orange)' : strokeColor?.(link.ast) ?? team.color} stroke-width={strokeWidth(link.ast)} marker-end="url(#{team.id}-arrow-{team.id === 'NYK' && active && highlighted ? 'selected' : link.ast})">
+            d={arrowPath(link)} style:stroke={strokeColor?.(link.ast) ?? team.color} stroke-width={strokeWidth(link.ast)} marker-end="url(#{team.id}-arrow-{link.ast})">
             <title>{byId.get(link.source).name} → {byId.get(link.target).name}: {`${link.ast} ${link.ast === 1 ? 'assist' : 'assists'}`}</title>
           </path>
           {#if comparison && scene === 1 && link.ast === strongest && !active}

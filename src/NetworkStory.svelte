@@ -1,5 +1,5 @@
 <script>
-  import { max, scaleLinear, scaleSequential, interpolateBlues, interpolateGreys } from 'd3';
+  import { max, scaleLinear, scaleSequential, interpolateOranges, interpolateGreys } from 'd3';
   import TeamNetwork from './TeamNetwork.svelte';
   import { topConnections, connectionShare } from './network-metrics.js';
   let { data, steps, scene = $bindable(0) } = $props();
@@ -12,7 +12,7 @@
   let assistMax = $derived(max(teams.flatMap(team => data.teams[team.id].links), link => link.ast));
   let strokeWidth = $derived(scaleLinear().domain([0, assistMax]).range([0, 6]));
   let colors = $derived({
-    NYK: scaleSequential(t => interpolateBlues(.35 + .6 * t)).domain([1, assistMax]).clamp(true),
+    NYK: scaleSequential(t => interpolateOranges(.35 + .6 * t)).domain([1, assistMax]).clamp(true),
     SAS: scaleSequential(t => interpolateGreys(.4 + .5 * t)).domain([1, assistMax]).clamp(true),
   });
   let beat = $derived(steps[scene]);

@@ -52,7 +52,7 @@
   <div class="chart-tools"><div class="legend"><span><i class="nyk"></i>Knicks</span><span><i class="sas"></i>Spurs</span></div></div>
   <svg class="story-svg" viewBox="0 0 610 405" role="img" aria-label="Quarter on the horizontal axis; points scored {game === 'all' ? 'in each quarter, summed across five Finals games' : `in each quarter of Game ${game}`} on the vertical axis. Highlighted {periodLabel}: Knicks {nyk}, Spurs {sas}.">
     {#each highlightedQuarters as quarter (quarter)}
-      <rect class="quarter-band emphasized" x={x(quarter)-46} y="28" width="92" height="292" rx="3" />
+      <rect class="quarter-band emphasized" class:spurs-advantage={series[0].values[quarter - 1].pts < series[1].values[quarter - 1].pts} x={x(quarter)-46} y="28" width="92" height="292" rx="3" />
     {/each}
     {#each y.ticks(4) as tick}<line class="quarter-axis-line" x1="65" x2="70" y1={y(tick)} y2={y(tick)} /><text class="axis-label" x="58" y={y(tick) + 4} text-anchor="end">{tick}</text>{/each}
     <line class="quarter-axis-line" x1="70" x2="70" y1="45" y2="310" />
@@ -60,7 +60,7 @@
     <text class="quarter-axis-title" transform="translate(22 178) rotate(-90)" text-anchor="middle">Points scored ({game === 'all' ? '5-game total' : `Game ${game}`})</text>
     <text class="quarter-axis-title" x="322" y="385" text-anchor="middle">Quarter</text>
     {#each [1,2,3,4] as q}<line class="quarter-axis-line" x1={x(q)} x2={x(q)} y1="310" y2="316" />{/each}
-    {#each [1, 2, 3, 4] as q}<text class="axis-label" class:quarter-active-label={highlightedQuarters.includes(q)} x={x(q)} y="345" text-anchor="middle">Q{q}</text>{/each}
+    {#each [1, 2, 3, 4] as q}<text class="axis-label" class:quarter-active-label={highlightedQuarters.includes(q)} class:spurs-quarter={highlightedQuarters.includes(q) && series[0].values[q - 1].pts < series[1].values[q - 1].pts} x={x(q)} y="345" text-anchor="middle">Q{q}</text>{/each}
     {#each drawnSeries as team}
       <path class="data-line" d={path(team.values)} style:stroke={team.color} stroke-dasharray={team.id === 'SAS' ? '6 5' : undefined} />
       {#each team.values as d}
@@ -73,15 +73,15 @@
         <text class="point-label" x={x(d.quarter)} y={labelY(team, d)} text-anchor="middle" style:fill={team.color}>{d.pts}</text>
       {/each}
     {/each}
-    {#if highlightedQuarters.includes(4)}
-      {@const nykFourth = drawnSeries[0].values[3]}
-      {@const sasFourth = drawnSeries[1].values[3]}
-      {@const gap = nykFourth.pts - sasFourth.pts}
-      <g class="q4-gap" aria-hidden="true">
-        <path d="M564 {Math.min(nykFourth.plotY, sasFourth.plotY)}h6V{Math.max(nykFourth.plotY, sasFourth.plotY)}h-6" />
-        <text x="580" y={(nykFourth.plotY + sasFourth.plotY) / 2 + 4}>{gap > 0 ? '+' : ''}{gap}</text>
+    {#each highlightedQuarters as quarter (quarter)}
+      {@const nykPoint = drawnSeries[0].values[quarter - 1]}
+      {@const sasPoint = drawnSeries[1].values[quarter - 1]}
+      {@const gap = nykPoint.pts - sasPoint.pts}
+      <g class="quarter-gap" class:spurs-gap={gap < 0} data-quarter={quarter} aria-hidden="true">
+        <path d="M{x(quarter) + 14} {Math.min(nykPoint.plotY, sasPoint.plotY)}h6V{Math.max(nykPoint.plotY, sasPoint.plotY)}h-6" />
+        <text x={x(quarter) + 30} y={(nykPoint.plotY + sasPoint.plotY) / 2 + 4}>{gap > 0 ? '+' : gap < 0 ? '−' : ''}{Math.abs(gap)}</text>
       </g>
-    {/if}
+    {/each}
   </svg>
   <div class="quarter-performance" aria-live="polite">
     <h3 class="quarter-summary-heading">{#if game !== 'all'}Game {game},{' '}{/if}{#each performanceLabel.split(' ') as word, i}{#if i > 0}{' '}{/if}{#if /^(first|second|third|fourth|quarter)$/i.test(word)}<span class="quarter-word">{word}</span>{:else}{word}{/if}{/each}{game === 'all' ? ' totals across all five games' : ''}: <span class="quarter-performance-scores">Spurs {sas} · Knicks {nyk}</span></h3>
