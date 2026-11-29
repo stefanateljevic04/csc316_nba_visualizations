@@ -6,6 +6,7 @@
   import NetworkStory from './NetworkStory.svelte';
   import { connectionShare } from './network-metrics.js';
   import OddsOpening from './OddsOpening.svelte';
+  import oddsReference from '../data/reference/championship_odds.json';
   import QuarterStory from './QuarterStory.svelte';
   import ShootingStory from './ShootingStory.svelte';
   import './playmaking.css';
@@ -81,7 +82,7 @@
       <p class="opening-deck">In the 2026 NBA Finals, New York beat San Antonio <strong>{data ? nykWins : '—'}–{data ? sasWins : '—'}.</strong></p>
       <p class="opening-description">They entered the Finals as the underdogs. Five games later, they were champions.</p>
 
-      <a href="#story" class="start-link">See how it happened <span aria-hidden="true">↓</span></a>
+      <p class="scroll-prompt">Scroll to find out</p>
     </div>
     <div class="hero-graphic" aria-label="New York versus San Antonio Finals series result">
       <svg class="hero-court" viewBox="0 0 600 660" aria-hidden="true"><defs><pattern id="court-grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="currentColor" stroke-width=".5" /></pattern></defs><rect width="600" height="660" fill="url(#court-grid)" /><g fill="none" stroke="currentColor" stroke-width="1.5"><rect x="35" y="35" width="530" height="590" rx="2" /><path d="M35 330H565 M200 35V180H400V35 M200 625V480H400V625" /><circle cx="300" cy="330" r="72" /><circle cx="300" cy="180" r="55" /><circle cx="300" cy="480" r="55" /><path d="M68 35V120A232 232 0 0 0 532 120V35 M68 625V540A232 232 0 0 1 532 540V625" /></g></svg>
@@ -102,7 +103,7 @@
       <div class="wrap">
         <div class="series-intro">
           <h2 id="series-title">Four wins, scrapped by with a {margin}-point margin.</h2>
-          <p class="series-context">Every game was <strong>within five points in the final five minutes</strong>—<a href="https://www.nba.com/news/2026-nba-finals-prove-historically-clutch">a Finals first in 30 years of tracking</a>.</p>
+          <p class="series-context">Every game was <strong>within five points in the final five minutes</strong>—a Finals first in 30 years of tracking.</p>
         </div>
         <div class="games-strip">
           {#each data.finals.games as game}
@@ -159,10 +160,21 @@
         <div>
           <h3>The data</h3>
           <p>NBA.com statistics for 2025–26. The three main charts cover Finals Games 1–5, with regular-season and playoff comparisons in the shooting chart.</p>
-          <a href="https://www.nba.com/stats">NBA.com Stats ↗</a>
+          <ul class="data-sources">
+            <li><a href="https://www.nba.com/stats">NBA.com Stats — game, player, and team statistics</a></li>
+            {#each oddsReference.checkpoints as snapshot}
+              <li><a href={snapshot.source_url}>{snapshot.label}: {snapshot.source}</a></li>
+            {/each}
+            <li><a href="https://www.nba.com/news/2026-nba-finals-prove-historically-clutch">NBA.com — historical context on the close Finals games</a></li>
+          </ul>
         </div>
       </div>
-      <details class="source-notes"><summary>Dataset notes</summary>{#each [data.network, data.quarters, data.shooting] as dataset}<p>{dataset.meta.notes}</p>{/each}</details>
+      <details class="source-notes">
+        <summary>Dataset notes</summary>
+        {#each [data.network, data.quarters, data.shooting] as dataset}<p>{dataset.meta.notes}</p>{/each}
+        <p><strong>Championship odds:</strong> {oddsReference.method}</p>
+        {#each oddsReference.checkpoints as snapshot}<p><strong>{snapshot.label} · {snapshot.date_label}:</strong> {snapshot.source_note}</p>{/each}
+      </details>
     </section>
   {/if}
 </main>

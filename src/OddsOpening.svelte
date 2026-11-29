@@ -38,7 +38,7 @@
   <div class="odds-opening wrap">
   <div class="odds-copy">
     <p class="odds-deck">At playoff entry, the Knicks ranked <strong>7th out of 16 teams</strong>, with just a <strong>4.3% odds-implied chance</strong> of winning the title.
-      <a class="odds-jump" href="#odds-chart">See how this changed throughout the <span class="odds-jump-ending">season <span aria-hidden="true">↓</span></span></a></p>
+      <span class="odds-invitation">See how this changed throughout the season.</span></p>
     <div class="odds-scene" aria-live="polite">
       <h3>{checkpoint.title} <strong>{headlinePercent(knicks.probability)} implied chance.</strong></h3>
     </div>
@@ -76,10 +76,8 @@
         {/each}
       </ol>
     </div>
-    <p class="odds-source">Source — <a href={checkpoint.source_url}>{checkpoint.source}</a></p>
     <details class="odds-method">
       <summary>Snapshot definitions and probability calculation</summary>
-      <p>{checkpoint.source_note}</p>
       <p>Each checkpoint uses one matched BetMGM table or column for every team shown.
         For positive American odds, implied probability = 100 ÷ (odds + 100).
         For negative odds, it is |odds| ÷ (|odds| + 100).
