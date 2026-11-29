@@ -2,7 +2,7 @@
   "meta": {
     "source": "stats.nba.com via nba_api",
     "season": "2025-26",
-    "generated": "2026-11-05",
+    "generated": "2026-11-29",
     "notes": "Finals games only (Playoffs vs opponent, Finals date range). Built from NBA player-tracking pass data (PlayerDashPtPass, PassesMade only, so each passer->receiver pair is counted once). Tracked assists can differ slightly from box-score assists: NYK 103 tracked vs 104 box score, SAS 108 tracked vs 108 box score. links include pairs with ast >= 1; passes is the total passes from source to target. Node ast/passes = made by that player; *_received = received from teammates."
   },
   "teams": {

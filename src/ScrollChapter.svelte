@@ -11,11 +11,20 @@
       const headerHeight = document.querySelector('.site-header')?.getBoundingClientRect().height ?? 76;
       const mobile = innerWidth < 760;
       const gap = mobile ? 28 : 48;
-      const height = graphic.getBoundingClientRect().height;
+      let height = graphic.getBoundingClientRect().height;
       // On phones leave space for the narrative below the pinned chart as well.
       const available = mobile
         ? innerHeight - headerHeight - gap - Math.max(260, innerHeight * .35)
         : innerHeight - headerHeight - gap - 28;
+      const quarterChart = graphic.querySelector('.quarter-story .story-svg');
+      if (quarterChart) {
+        const chromeHeight = height - quarterChart.getBoundingClientRect().height;
+        const chartBudget = Math.floor(available - chromeHeight - 2);
+        // Grow the plot within the pinned panel's actual remaining space.
+        if (!mobile && chartBudget >= 220) graphic.style.setProperty('--quarter-chart-max', `${chartBudget}px`);
+        else graphic.style.removeProperty('--quarter-chart-max');
+        height = graphic.getBoundingClientRect().height;
+      }
       canStick = height <= available;
       graphicTop = mobile ? headerHeight + gap
         : Math.max(headerHeight + gap, headerHeight + (innerHeight - headerHeight - height) / 2);
@@ -55,17 +64,22 @@
   <header class="chapter-heading wrap">
     <p class="kicker"><span>{number}</span> {label}</p>
     <h2 id="{id}-title">{title}</h2>
-    <p class="chapter-deck">{intro}</p>
+    {#if intro}<p class="chapter-deck">{intro}</p>{/if}
   </header>
   <div class="chapter-layout wrap" class:graphic-in-flow={!canStick}>
     <div class="story-steps">
       {#each steps as step, i}
         <article class="story-step" class:is-active={active === i} data-story-step={i}>
           <div class="step-copy">
-            <p class="step-count">{number} / 0{i + 1}</p>
             <h3>{step.title}</h3>
-            <p>{step.text}</p>
-            {#if step.stat}<div class="step-stat">{step.stat}<span>{step.caption}</span></div>{/if}
+            <p>{step.text}{#if step.emphasis}<strong>{step.emphasis}</strong>{step.tail ?? ''}{/if}</p>
+            {#if step.stat}
+              {@const marginValue = step.statSentence ? step.stat.match(/[+−-]\d+$/)?.[0] : null}
+              <div class="step-stat" class:is-sentence={step.statSentence}>
+                {#if marginValue}{step.stat.slice(0, -marginValue.length)}<span class="step-stat-number">{marginValue}</span>{:else}{step.stat}{/if}
+                {#if step.caption}<span>{step.caption}</span>{/if}
+              </div>
+            {/if}
           </div>
         </article>
       {/each}
@@ -74,7 +88,7 @@
       {@render children()}
       <div class="scene-progress" aria-label="Story scene {active + 1} of {steps.length}">
         {#each steps as step, i}<span class:current={active === i}></span>{/each}
-        <span class="scene-label">Scroll to follow the story ↓</span>
+        <span class="scene-label">Scroll to continue ↓</span>
       </div>
     </div>
   </div>

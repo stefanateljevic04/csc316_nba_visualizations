@@ -1,6 +1,8 @@
-# The Extra Pass — CSC316 NBA data story
+# Against the Odds — CSC316 NBA data story
 
 **How did the Knicks win the 2026 NBA championship?** A scrollytelling website built with Svelte 5, D3 7, and Vite, using the team's existing visualizations and checked-in NBA datasets.
+
+The site combines the revised Prototype 2 narrative and chart layouts with the Knicks theme: badge, subway chapter numbers, jersey stripes, skyline, trophy, championship banner, and watermark. The theme is enabled by default; `?theme=default` opens the plain version for comparison. Knicks assist connections, arrowheads, and legends use a shared orange scale; Spurs use grey. Line width also encodes assist count. Gap brackets follow the active quarters: grey for the Spurs’ Q1 lead, orange for New York’s Q2/Q3 recovery and Q4 comebacks.
 
 ## Run the website
 
@@ -31,13 +33,15 @@ The build also copies the original standalone visualizations, their datasets, an
 The structure follows the selected Milestone 6 storyboard: hook → three rising insights → main message → suggested next steps.
 
 1. **The hook:** a 4–1 Finals result, the five game scores, and a series scoring margin of just 12 points. The unverified betting odds in the sketch are not presented as sourced data.
-2. **The connection:** the existing directed passing network, with a shared assist-width scale, team switching, minimum-assist filtering, and player inspection. Scrolling highlights Josh Hart, then compares the Spurs.
-3. **The finish:** the team's quarter-scoring visualization adapted into the page. Scrolling emphasizes Q4, then opens Game 4; the selector lets readers inspect all five games and Game 5's comeback.
-4. **The decline:** the proposed Spurs two-point slope chart is now functional. Scrolling emphasizes the Finals and compares Fox and Wembanyama; every Spurs player is available in the selector. Attempt counts and missing values stay visible in a table, and small samples use hollow dots.
+2. **Knicks’ Chemistry:** two equal-sized portrait networks compare the Knicks and Spurs on shared assist-width and sequential colour scales. Three guided views compare breadth of creation, strongest repeated connections, and concentration in the top five connections. Each team also has an independent player selection and a linked bar chart: select a portrait or player bar, switch assists made/received, then select a partner bar to isolate the exact directed map edge. Both bar charts share a zero-based scale that updates for the views currently shown. Return to team clears only that team; choosing a guided view resets both selections. Concentration uses a common 0–100% scale and deterministic alphabetical tie-breaking. The original standalone network retains its team switching and minimum-assist filter.
+
+   Teams are stacked in full-width rows on desktop, with each map on the left and its partner bars on the right. The player layout adapts to the map panel’s aspect ratio, spreading portraits across wider panels and enlarging them where space allows without stretching the faces. Wider chart areas use larger labels and more row spacing. Reserved row space keeps the chart height stable. On mobile, the map stays visible as the user explores its bars. A persistent series-wide strip shows eight Knicks versus six Spurs with at least five assists; selected-player summaries emphasize distinct teammates reached or providing assists. These are separate team-wide and player-level measures, rather than a claim that every Knicks player had more partners.
+3. **Knicks’ Comebacks:** the Spurs won every first quarter; New York recovered across Q2–Q4. Four scroll scenes highlight Q1, Q2–Q3, Game 4’s fourth-quarter comeback, then Game 5’s title-clinching comeback. Lines and points animate between games on a shared individual-game scale, with reduced-motion support. A read-only label shows which games the chart covers; the scroll scenes choose them.
+4. **The decline:** the proposed Spurs two-point slope chart is now functional. Scrolling emphasizes the Finals and compares Fox and Wembanyama; every Spurs player is available in the selector. Attempt counts and missing values stay visible in a table, and small samples use hollow dots. The three panels form a column with a stage filter (Regular season / All playoffs / Finals only) on top; the filter chooses the stage and a click on a panel (Spurs overall / Fox / Wembanyama) chooses the player for the linked half-court shot chart beside it of every two-point attempt, marked made or missed. Its data, `data/processed/spurs_shots.json`, comes from `ShotChartDetail`; run `python -m pipeline.extract` and `python -m pipeline.transform` locally to build it.
 5. **The takeaway:** shared creation, late-game execution, and declining opponent efficiency, followed by the process book's suggestions for San Antonio.
 6. **Go deeper:** the other working playoff shot-clock, positional-shooting, and regular-season shot-clock charts.
 
-Charts stay beside the narrative on desktop and above it on narrower screens. Scroll position changes the relevant chart state; manual controls remain usable within each step. The page includes chapter navigation, reading progress, keyboard-operable player selection, data tables, loading/error states, and reduced-motion support. The passing network preserves the process book's novel player-portrait / directional-assist view.
+Charts stay beside the narrative on desktop and above it on narrower screens. The passing comparison uses explicit scene controls; the quarter and shooting charts change with scroll position and retain their manual controls. The page includes chapter navigation, reading progress, keyboard-operable player selection, data tables, loading/error states, and reduced-motion support. The passing network preserves the process book's novel player-portrait / directional-assist view.
 
 The original full passing-network page is still available at **http://localhost:5173/?view=playmaking** (use your actual Vite port).
 
@@ -65,7 +69,10 @@ The website uses the current dataset (including 103 Knicks tracked assists) rath
 |---|---|
 | `src/App.svelte` | Story, data-derived text, navigation, game scores, sources |
 | `src/ScrollChapter.svelte` | Sticky layout and scroll-driven narrative steps |
-| `src/NetworkStory.svelte` | Story controls around the existing `TeamNetwork.svelte` |
+| `src/NetworkStory.svelte` | Guided views, independent team selections, and the shared partner-bar scale |
+| `src/TeamNetwork.svelte` | Portrait network with directional player/pair highlighting |
+| `src/AssistPartners.svelte` | Linked player rankings, partner bars, and made/received controls |
+| `src/assist-explorer.js` | Shared directional-link selection and player summaries |
 | `src/QuarterStory.svelte` | Series/game quarter scoring with D3 scales and paths |
 | `src/ShootingStory.svelte` | Team/player two-point shooting with D3 scales and paths |
 | `src/story-data.js` | Parallel, abortable loading of the four processed JSON files |
@@ -75,6 +82,8 @@ The website uses the current dataset (including 103 Knicks tracked assists) rath
 For a code submission, include source files, `package.json`, `package-lock.json`, and the checked-in data. Omit `node_modules/` and virtual environments; teammates can recreate dependencies with `npm ci`. This website change does not modify the process-book PDF or assemble the team's final submission ZIP.
 
 Project pipeline rules and the data contract are in [`static/CLAUDE_datapipeline.md`](static/CLAUDE_datapipeline.md).
+
+Check assist direction, reciprocal pairs, zero-assist players, and reconciliation against the checked-in data with `node --test tests/assist-explorer.test.mjs`. Run `npm run build` to check the Svelte production build.
 
 ## Running the pipeline
 

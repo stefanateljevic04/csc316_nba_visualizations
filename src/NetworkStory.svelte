@@ -1,36 +1,107 @@
 <script>
-  import { max, scaleLinear } from 'd3';
+  import { tick } from 'svelte';
+  import { max, scaleLinear, scaleSequential, interpolateOranges, interpolateGreys } from 'd3';
   import TeamNetwork from './TeamNetwork.svelte';
-  let { data, scene } = $props();
+  import AssistPartners from './AssistPartners.svelte';
+  import { connectionShare } from './network-metrics.js';
+  let { data, steps, scene = $bindable(0) } = $props();
   const teams = [
-    { id: 'NYK', city: 'New York', name: 'Knicks', color: '#175bb5', light: '#eaf0fa' },
-    { id: 'SAS', city: 'San Antonio', name: 'Spurs', color: '#636d78', light: '#eef0f2' },
+    { id: 'NYK', city: 'New York', name: 'Knicks', color: 'var(--nyk)', light: 'var(--nyk-light)' },
+    { id: 'SAS', city: 'San Antonio', name: 'Spurs', color: 'var(--sas)', light: 'var(--sas-light)' },
   ];
-  let selected = $state('NYK');
-  let minimum = $state(1);
-  let previousScene = $state(-1);
-  $effect(() => {
-    if (scene !== previousScene) {
-      selected = scene === 2 ? 'SAS' : 'NYK';
-      minimum = 1;
-      previousScene = scene;
-    }
-  });
-  let team = $derived(teams.find(team => team.id === selected));
+  // The first three views narrate; the last one hands the maps to the reader.
+  const scenes = ['Shared creation', 'Repeated connections', 'Assist concentration', 'Explore players'];
+  const EXPLORE = 3;
+  const empty = { teamId: null, playerId: null, partnerId: null, direction: 'made' };
+  // One player at a time across both maps, so a single detail panel can explain them.
+  let selection = $state({ ...empty });
+  let showAll = $state(false);
+  let selectedTeam = $derived(teams.find(team => team.id === selection.teamId));
+  let selectedPlayer = $derived(selectedTeam ? data.teams[selectedTeam.id].nodes.find(player => player.id === selection.playerId) : null);
+  let totalConnections = $derived(teams.reduce((sum, team) => sum + data.teams[team.id].links.length, 0));
   let assistMax = $derived(max(teams.flatMap(team => data.teams[team.id].links), link => link.ast));
-  let strokeWidth = $derived(scaleLinear().domain([1, assistMax]).range([1, 5]));
-  let focusId = $derived(scene === 1 && selected === 'NYK'
-    ? data.teams.NYK.nodes.find(player => player.name === 'Josh Hart')?.id : null);
+  let strokeWidth = $derived(scaleLinear().domain([0, assistMax]).range([0, 6]));
+  let colors = $derived({
+    NYK: scaleSequential(t => interpolateOranges(.35 + .6 * t)).domain([1, assistMax]).clamp(true),
+    SAS: scaleSequential(t => interpolateGreys(.4 + .5 * t)).domain([1, assistMax]).clamp(true),
+  });
+  let exploring = $derived(scene === EXPLORE);
+  let beat = $derived(steps[scene]);
+  const surname = player => player.name.split(' ').at(-1);
+  function choose(index) {
+    selection = { ...empty };
+    scene = index;
+  }
+  function selectPlayer(teamId, playerId) {
+    selection = playerId == null ? { ...empty } : { ...empty, teamId, playerId };
+  }
+  // A row in the detail panel maps one direction; selecting it again shows all partners.
+  function focusPair(direction, partnerId) {
+    const same = selection.direction === direction && selection.partnerId === partnerId;
+    selection = { ...selection, direction, partnerId: same ? null : partnerId };
+  }
+  function changeDirection(direction) {
+    selection = { ...selection, direction, partnerId: null };
+  }
+  async function closeDetail() {
+    const { teamId, playerId } = selection;
+    selection = { ...empty };
+    await tick();
+    document.querySelector(`#comparison-section-${teamId} [data-player-id="${playerId}"]`)?.focus();
+  }
+  function metric(id) {
+    const team = data.teams[id];
+    return scene === EXPLORE ? `${team.summary.assist_pairs} connections · ${team.summary.total_ast} tracked assists`
+      : scene === 0 ? `${team.summary.assist_pairs} connections · ${team.summary.players_5plus_ast} players with 5+ assists`
+      : scene === 1 ? `Strongest connection: ${max(team.links, link => link.ast)} assists`
+      : `Top five connections: ${Math.round(connectionShare(team)*100)}% of assists`;
+  }
 </script>
 
-<div class="chart-panel network-story">
-  <div class="panel-heading"><div><p class="chart-kicker">Finals · Games 1–5</p><h3>The playmaking web</h3></div><span class="chart-index">FIG. 01</span></div>
-  <div class="network-controls">
-    <div class="segmented" role="group" aria-label="Choose passing team">
-      {#each teams as option}<button aria-pressed={selected === option.id} onclick={() => selected = option.id}>{option.name}</button>{/each}
-    </div>
-    <label>Min. assists <select bind:value={minimum}>{#each Array.from({length: assistMax}, (_, i) => i + 1) as value}<option {value}>{value}+</option>{/each}</select></label>
+<div class="network-comparison">
+  <div class="comparison-controls" role="group" aria-label="Playmaking comparison views">
+    {#each scenes as label, i}
+      <button class="comparison-view" aria-pressed={scene === i} aria-controls="passing-comparison" onclick={() => choose(i)}><span class="comparison-view-number">{i + 1}</span>{label}</button>
+    {/each}
   </div>
-  {#key selected}<TeamNetwork {team} network={data.teams[selected]} {minimum} {strokeWidth} {focusId} />{/key}
-  <p class="chart-note">Arrows: passer → scorer. Width: assists. Hover, tap, or tab to a player. Both teams use the same scale.</p>
+  <div class="comparison-beat" aria-live="polite">
+    {#if selectedPlayer}
+      <h3>Exploring {selectedPlayer.name}</h3>
+      <p>The {selectedTeam.name} map now shows only {surname(selectedPlayer)}’s connections. The {teams.find(team => team !== selectedTeam).name} map stays on the current insight.</p>
+    {:else if exploring}
+      <h3>See the chemistry player by player.</h3>
+      <p>Select any player to see how many teammates they set up and who set up their baskets. <strong>Hover a portrait for a quick look.</strong></p>
+    {:else}
+      <h3>{beat.title}</h3>
+      <p>{beat.text}{#if beat.emphasis}<strong>{beat.emphasis}</strong>{beat.tail ?? ''}{/if}</p>
+    {/if}
+  </div>
+  <div id="passing-comparison" class="comparison-networks">
+    {#each teams as team}
+      <section id="comparison-section-{team.id}" class="comparison-team" aria-labelledby="comparison-{team.id}">
+        <header><h3 id="comparison-{team.id}">{team.name}</h3><p>{selection.teamId === team.id ? `${surname(selectedPlayer)}’s ${selection.direction === 'made' ? 'assists made' : 'assists received'}` : metric(team.id)}</p>
+          <div class="comparison-share" class:is-visible={scene === 2 && selection.teamId !== team.id} aria-hidden="true"><span style:width="{connectionShare(data.teams[team.id])*100}%" style:background={team.color}></span></div>
+        </header>
+        <TeamNetwork {team} network={data.teams[team.id]} minimum={1} {strokeWidth} strokeColor={colors[team.id]} comparison {scene} {showAll} interactive={exploring}
+          pinnedId={selection.teamId === team.id ? selection.playerId : null} partnerId={selection.partnerId} direction={selection.direction}
+          onselect={id => selectPlayer(team.id, id)} />
+      </section>
+    {/each}
+  </div>
+  <div class="comparison-footer">
+    <p>Arrows run from passer to scorer · thicker lines mean more assists · <strong>{exploring ? 'select a player for details' : 'open Explore players to look up any player'}</strong></p>
+    {#if scene === 1 || scene === 2 || selectedPlayer}
+      <label class="comparison-show-all"><input type="checkbox" bind:checked={showAll} />Show all {totalConnections} connections</label>
+    {/if}
+  </div>
+  {#if selectedPlayer}
+    <AssistPartners team={selectedTeam} network={data.teams[selectedTeam.id]} playerId={selection.playerId}
+      partnerId={selection.partnerId} direction={selection.direction} maxValue={assistMax}
+      onpairselect={focusPair} ondirectionchange={changeDirection} onclose={closeDetail} />
+  {/if}
+  <details class="comparison-method"><summary>How connections are counted</summary>
+    <p>Finals Games 1–5 · Tracked assists: Knicks {data.teams.NYK.summary.total_ast}, Spurs {data.teams.SAS.summary.total_ast}. A connection is one passer-to-scorer pair with at least one tracked assist.</p>
+    <p>Shared creation shows every connection as a faint web and outlines the players with at least five assists. Repeated connections and Assist concentration draw only the connections they describe; “Show all connections” adds the rest as faded context. In Assist concentration, the bars show each team’s five highest-assist connections as a share of all its tracked assists, on a 0–100% scale. Ties are ordered alphabetically by passer, then scorer; selecting a different tied connection would not change the percentage.</p>
+    <p>Player selection is available in Explore players; the three story views keep their highlighted connections fixed. Selecting a player opens a panel listing the teammates they assisted and the passers who set up their baskets. The map draws one direction at a time; select a teammate’s row to isolate that directed connection. The bars share a zero-based scale across both teams. Team totals and percentages stay fixed while a player is selected. Portrait positions are a layout, not actual locations on the court.</p>
+  </details>
 </div>

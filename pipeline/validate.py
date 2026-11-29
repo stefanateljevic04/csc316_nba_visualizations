@@ -169,19 +169,58 @@ def check_spurs_2p(d: dict) -> None:
         check(abs(share - 1) < 0.01, f"3: {stage} share_fga2 sums to 1", f"{share:.4f}")
 
 
+def check_spurs_shots(d: dict, spurs: dict) -> None:
+    """The shot locations must account for exactly the attempts and makes in spurs_2p.json."""
+    shots = d["shots"]
+    n = len(shots["x"])
+    check(all(len(shots[k]) == n for k in ("player", "y", "made", "stage")), "3b: shot columns have equal length")
+    check(set(shots["made"]) <= {0, 1}, "3b: made is 0 or 1")
+    check(set(shots["stage"]) <= {0, 1, 2}, "3b: stage codes are 0, 1 or 2")
+    check(all(-250 <= x <= 250 for x in shots["x"]) and all(-60 <= y <= 420 for y in shots["y"]),
+          "3b: every shot lies on the half court")
+
+    in_stage = {"Regular Season": {0}, "Playoffs": {1, 2}, "Finals": {2}}
+    ids = [p["player_id"] for p in d["players"]]
+    for t in spurs["team"]:
+        rows = [i for i in range(n) if shots["stage"][i] in in_stage[t["stage"]]]
+        eq(f"3b: {t['stage']} team 2PM/2PA match spurs_2p.json",
+           (sum(shots["made"][i] for i in rows), len(rows)), (t["fgm2"], t["fga2"]))
+    for name in ("De'Aaron Fox", "Victor Wembanyama"):
+        for r in (r for r in spurs["players"] if r["player_name"] == name):
+            pi = ids.index(r["player_id"]) if r["player_id"] in ids else -1
+            rows = [i for i in range(n) if shots["player"][i] == pi and shots["stage"][i] in in_stage[r["stage"]]]
+            eq(f"3b: {name} {r['stage']} 2PM/2PA match spurs_2p.json",
+               (sum(shots["made"][i] for i in rows), len(rows)), (r["fgm2"], r["fga2"]))
+
+
+def check_spurs_shot_details(d: dict, shots: dict) -> None:
+    """Tooltip details must line up one-to-one with spurs_shots.json."""
+    det, n = d["shots"], len(shots["shots"]["x"])
+    check(all(len(det[k]) == n for k in ("action", "game", "period", "clock")), "3b: shot details line up with every shot")
+    check(all(0 <= a < len(d["action_types"]) for a in det["action"]), "3b: every shot has a known shot type")
+    check(all(0 <= g < len(d["games"]) for g in det["game"]), "3b: every shot has a known game")
+    check(all(1 <= p <= 8 for p in det["period"]), "3b: periods are quarters 1-4 or overtime")
+    check(all(0 <= c <= 720 for c in det["clock"]), "3b: clock is 0-720 seconds left in the period")
+
+
 def main() -> int:
     games = load("finals_games.json")
     network = load("pass_network.json")
     quarters = load("quarters.json")
     spurs = load("spurs_2p.json")
+    shots = load("spurs_shots.json")
+    shot_details = load("spurs_shot_details.json")
     for name, d in [("finals_games.json", games), ("pass_network.json", network),
-                    ("quarters.json", quarters), ("spurs_2p.json", spurs)]:
+                    ("quarters.json", quarters), ("spurs_2p.json", spurs), ("spurs_shots.json", shots),
+                    ("spurs_shot_details.json", shot_details)]:
         no_numeric_strings(name, d)
 
     check_games(games)
     check_pass_network(network)
     check_quarters(quarters, games)
     check_spurs_2p(spurs)
+    check_spurs_shots(shots, spurs)
+    check_spurs_shot_details(shot_details, shots)
 
     failed = [r for r in results if not r[0]]
     for ok, label, detail in results:

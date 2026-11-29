@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 520">
+  <!-- Original stylised championship trophy (ball on a netted hoop, cylinder base).
+       Used as a CSS mask: opaque = drawn, transparent = cut away. -->
+  <g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round">
+    <!-- ball -->
+    <circle cx="120" cy="88" r="62" fill="#000" fill-opacity=".28" stroke-width="7"/>
+    <path d="M58 88h124M120 26v124M76 44c22 22 22 66 0 88M164 44c-22 22-22 66 0 88" stroke-width="5"/>
+    <!-- rim -->
+    <ellipse cx="120" cy="160" rx="74" ry="13" fill="#000" stroke-width="7"/>
+    <!-- net -->
+    <path d="M48 162 L86 318 H154 L192 162" fill="#000" fill-opacity=".16" stroke-width="6"/>
+    <path d="M62 170l46 148M88 172l42 146M114 173l34 145M140 172l-28 146M166 170l-38 148M182 168l-48 150M72 168l-8 0" stroke-width="3.5"/>
+    <path d="M68 172l-6 0M58 196h124M64 222h112M70 248h100M76 274h88M82 298h76" stroke-width="3"/>
+    <!-- stem + collar -->
+    <path d="M100 318v28h40v-28" fill="#000" fill-opacity=".35" stroke-width="6"/>
+    <rect x="84" y="346" width="72" height="16" rx="3" fill="#000" stroke-width="5"/>
+    <!-- base -->
+    <path d="M60 372h120l10 124H50z" fill="#000" fill-opacity=".3" stroke-width="7"/>
+    <path d="M57 412h126M53 456h134" stroke-width="4"/>
+    <rect x="40" y="494" width="160" height="18" rx="3" fill="#000" stroke-width="5"/>
+  </g>
+</svg>

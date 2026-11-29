@@ -29,10 +29,12 @@ def meta(notes: str) -> dict:
     }
 
 
-def write(name: str, obj: dict) -> None:
+def write(name: str, obj: dict, compact: bool = False) -> None:
+    """compact=True drops indentation so large per-shot files stay small enough for D3."""
     config.PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
     path = config.PROCESSED_DIR / name
-    path.write_text(json.dumps(obj, indent=2, ensure_ascii=False) + "\n")
+    text = json.dumps(obj, separators=(",", ":"), ensure_ascii=False) if compact else json.dumps(obj, indent=2, ensure_ascii=False)
+    path.write_text(text + "\n")
     print(f"  wrote {path.relative_to(config.ROOT)} ({path.stat().st_size / 1024:.1f} KB)")
 
 
@@ -381,6 +383,84 @@ def build_spurs_2p(games: pd.DataFrame) -> dict:
     }
 
 
+# ---------------------------------------------------------------- 3b. Spurs shot locations
+
+SHOT_STAGE_CODES = {"Regular Season": 0, "Playoffs": 1, "Finals": 2}
+
+
+def build_spurs_shots(games: pd.DataFrame) -> tuple[dict, dict]:
+    """One entry per Spurs two-point attempt: who took it, where, the result, and the stage.
+    Stored column-wise (one array per field) so ~5,400 shots stay under the D3 size limit.
+    Returns (shots, details): details holds the tooltip fields in a second file, in the same order."""
+    finals_ids = set(games["GAME_ID"])
+    frames = []
+    for stage, raw in (("Regular Season", "shots_SAS_regular"), ("Playoffs", "shots_SAS_playoffs")):
+        df = frame(load_raw(raw), "Shot_Chart_Detail")
+        df = df[(df["TEAM_ID"] == config.SAS) & (df["SHOT_TYPE"] == "2PT Field Goal")].copy()
+        df["stage_code"] = SHOT_STAGE_CODES[stage]
+        if stage == "Playoffs":
+            df.loc[df["GAME_ID"].isin(finals_ids), "stage_code"] = SHOT_STAGE_CODES["Finals"]
+        frames.append(df)
+    shots = pd.concat(frames, ignore_index=True).sort_values(["GAME_ID", "GAME_EVENT_ID"])
+
+    players = (shots.groupby("PLAYER_ID")["PLAYER_NAME"].first()
+               .loc[shots["PLAYER_ID"].value_counts().index])  # busiest shooters first
+    index = {pid: i for i, pid in enumerate(players.index)}
+
+    shot_data = {
+        "meta": meta(
+            "Every San Antonio two-point field-goal attempt (SHOT_TYPE = '2PT Field Goal') from ShotChartDetail. "
+            "Columns are parallel arrays: shots.player[i] indexes players; shots.x / shots.y are LOC_X / LOC_Y in "
+            "tenths of a foot with the basket at (0, 0) and y increasing away from the baseline; shots.made is 1 or 0; "
+            "shots.stage is 0 = regular season, 1 = playoffs before the Finals, 2 = Finals (playoff games vs NYK). "
+            "'All playoffs' = stage >= 1, matching spurs_2p.json where 'Playoffs' includes the Finals. "
+            "Shot-clock time is not available per shot and is not included. "
+            "Tooltip details for the same shots, in the same order, are in spurs_shot_details.json."
+        ),
+        "stages": STAGES,
+        "players": [{"player_id": int(pid), "player_name": name} for pid, name in players.items()],
+        "shots": {
+            "player": [index[pid] for pid in shots["PLAYER_ID"]],
+            "x": [as_int(v) for v in shots["LOC_X"]],
+            "y": [as_int(v) for v in shots["LOC_Y"]],
+            "made": [as_int(v) for v in shots["SHOT_MADE_FLAG"]],
+            "stage": [int(v) for v in shots["stage_code"]],
+        },
+    }
+
+    # Tooltip details. Repeated text (shot types, games) is stored once and referenced by index.
+    actions = shots["ACTION_TYPE"].value_counts().index.tolist()
+    action_index = {a: i for i, a in enumerate(actions)}
+    game_rows = shots.drop_duplicates("GAME_ID")[["GAME_ID", "GAME_DATE", "HTM", "VTM"]]
+    game_list = []
+    for g in game_rows.itertuples(index=False):
+        home = g.HTM == "SAS"
+        game_list.append({
+            "game_id": g.GAME_ID,
+            "date": f"{g.GAME_DATE[:4]}-{g.GAME_DATE[4:6]}-{g.GAME_DATE[6:8]}",
+            "opponent": g.VTM if home else g.HTM,
+            "home": bool(home),
+        })
+    game_index = {g["game_id"]: i for i, g in enumerate(game_list)}
+
+    details = {
+        "meta": meta(
+            "Tooltip details for spurs_shots.json; shots.* arrays are parallel to (same order as) that file's. "
+            "shots.action indexes action_types (NBA.com ACTION_TYPE, e.g. 'Driving Layup Shot'); "
+            "shots.game indexes games (date, opponent, and whether San Antonio was at home); "
+            "shots.period is the quarter (5+ = overtime); shots.clock is the seconds left in that period."
+        ),
+        "action_types": actions,
+        "games": game_list,
+        "shots": {
+            "action": [action_index[a] for a in shots["ACTION_TYPE"]],
+            "game": [game_index[g] for g in shots["GAME_ID"]],
+            "period": [int(v) for v in shots["PERIOD"]],
+            "clock": [int(m) * 60 + int(sec) for m, sec in zip(shots["MINUTES_REMAINING"], shots["SECONDS_REMAINING"])],
+        },
+    }
+    return shot_data, details
+
 # ---------------------------------------------------------------- main
 
 def main():
@@ -390,6 +470,9 @@ def main():
     write("pass_network.json", build_pass_network())
     write("quarters.json", build_quarters(games))
     write("spurs_2p.json", build_spurs_2p(games))
+    shot_data, shot_details = build_spurs_shots(games)
+    write("spurs_shots.json", shot_data, compact=True)
+    write("spurs_shot_details.json", shot_details, compact=True)
     print("Done. Next: python -m pipeline.validate")
 
 

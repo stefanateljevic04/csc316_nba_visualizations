@@ -1,0 +1,54 @@
+/* Knicks chart encodings — EXPERIMENTAL, scoped to :root[data-theme="knicks"].
+   One colour rule across all three charts:
+     Knicks data  → Knicks blue
+     Spurs data   → Spurs neutrals (silver/black; teal for a 2nd player)
+     Knicks emphasis → orange; Spurs emphasis → charcoal on silver
+*/
+
+/* Hero headline: brighter orange for large display text (3.3:1, passes AA-large) */
+:root[data-theme="knicks"] .opening h1 em { color:#d9680c }
+
+/* ---------- Spurs numbers in Spurs colours (were Knicks blue) ---------- */
+:root[data-theme="knicks"] #inside-the-arc .step-stat,
+:root[data-theme="knicks"] .shooting-story .chart-summary > strong { color:var(--sas) }
+
+/* ---------- Shooting chart ---------- */
+/* Small-sample dots: the default .chart-dot stroke paints them white-on-white */
+:root[data-theme="knicks"] .shooting-story .chart-dot.hollow {
+  stroke:var(--dot);
+  stroke-width:2.5
+}
+:root[data-theme="knicks"] .end-label {
+  display:inline;
+  font-size:13px;
+  font-weight:750;
+  paint-order:stroke;
+  stroke:var(--surface);
+  stroke-width:4px;
+  stroke-linejoin:round
+}
+
+/* Gap brackets follow the highlighted quarters; grey = Spurs lead, orange = Knicks lead. */
+.quarter-gap path {
+  fill:none;
+  stroke:var(--orange);
+  stroke-width:2;
+  stroke-linejoin:round;
+}
+.quarter-gap text {
+  fill:var(--orange-text);
+  font-size:15px;
+  font-weight:800;
+  paint-order:stroke;
+  stroke:var(--surface);
+  stroke-width:4px;
+  stroke-linejoin:round;
+}
+.quarter-gap.spurs-gap path { stroke:var(--sas); }
+.quarter-gap text.tight-gap-label { stroke:none; }
+.quarter-gap.spurs-gap text { fill:var(--sas); }
+.quarter-band.emphasized.spurs-advantage { fill:var(--sas-light); opacity:.8; }
+.quarter-active-label.spurs-quarter { fill:var(--sas); }
+
+/* The network uses one sequential scale per team for lines, arrowheads, and legend:
+   orange for Knicks assists, grey for Spurs assists; widths also encode assist counts. */
