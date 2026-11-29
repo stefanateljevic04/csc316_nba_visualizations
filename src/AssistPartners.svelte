@@ -177,6 +177,22 @@
   .partner-pair p { color:var(--muted); font-size:14px; line-height:1.3; margin:0; }
   .partner-pair strong { color:var(--partner-ink); font-weight:650; }
   button:focus-visible { outline:3px solid var(--blue); outline-offset:2px; }
+  @container(min-width:420px) {
+    .partner-direction { gap:8px; margin-bottom:10px; }
+    .partner-direction button { font-size:16px; min-height:34px; padding:6px 12px; }
+    .partner-heading { min-height:104px; }
+    h4 { font-size:22px; }
+    .partner-question,.partner-summary,.partner-return { font-size:16px; }
+    .partner-summary .partner-reach { font-size:21px; }
+    .partner-axis { height:22px; }
+    .partner-axis > div > span,.partner-axis-title,.partner-pair p { font-size:16px; }
+    .partner-axis,.partner-row { grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) 32px; column-gap:12px; }
+    .partner-rows { min-height:calc(var(--partner-row-slots) * 28px); }
+    .partner-row { height:28px; padding:3px 5px; }
+    .partner-name,.partner-value { font-size:18px; }
+    .partner-track { height:9px; }
+    .partner-pair { min-height:52px; padding-top:9px; margin-top:8px; }
+  }
   @container(max-width:380px) {
     .partner-axis,.partner-row { grid-template-columns:minmax(0,.8fr) minmax(0,1fr) 24px; column-gap:7px; }
     .partner-name-full { display:none; }
