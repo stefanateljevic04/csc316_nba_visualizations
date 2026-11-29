@@ -107,7 +107,7 @@
         </div>
         <div class="games-strip">
           {#each data.finals.games as game}
-            <article class="game-tile" aria-label="Game {game.game}, Knicks {game.nyk_pts}, Spurs {game.sas_pts}">
+            <article class="game-tile" class:knicks-win={game.winner === 'NYK'} aria-label="Game {game.game}, Knicks {game.nyk_pts}, Spurs {game.sas_pts}">
               <div class="game-top"><span>GAME 0{game.game}</span><span>{new Date(game.date+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span></div>
               <div class="game-score" class:winner={game.winner === 'NYK'}><span>NYK</span><strong>{game.nyk_pts}</strong></div>
               <div class="game-score" class:winner={game.winner === 'SAS'}><span>SAS</span><strong>{game.sas_pts}</strong></div>

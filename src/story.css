@@ -416,6 +416,11 @@ h1,h2,h3,p {
   font-weight:700
 }
 
+.game-tile.knicks-win .game-top span:first-child,
+.game-tile.knicks-win .game-margin {
+  color:var(--orange-text)
+}
+
 .game-score {
   display:flex;
   align-items:center;
