@@ -9,7 +9,7 @@
   $effect(() => {
     if (scene !== previousScene) { game = scene < 2 ? 'all' : scene === 2 ? '4' : '5'; previousScene = scene; }
   });
-  const teams = [{ id: 'NYK', name: 'Knicks', color: 'var(--nyk)' }, { id: 'SAS', name: 'Spurs', color: 'var(--sas-line)' }];
+  const teams = [{ id: 'NYK', name: 'Knicks', color: 'var(--orange)' }, { id: 'SAS', name: 'Spurs', color: 'var(--sas-line)' }];
   const x = scalePoint().domain([1, 2, 3, 4]).range([90, 550]);
   let series = $derived(teams.map(team => ({ ...team, values: [1, 2, 3, 4].map(quarter => ({
     quarter, pts: sum(data.rows.filter(row => row.team === team.id && row.quarter === quarter && (game === 'all' || row.game === +game)), row => row.pts),
@@ -70,7 +70,7 @@
     <!-- Render labels above both lines, so crossing paths cannot cover the numbers. -->
     {#each drawnSeries as team}
       {#each team.values as d}
-        <text class="point-label" x={x(d.quarter)} y={labelY(team, d)} text-anchor="middle" style:fill={team.color}>{d.pts}</text>
+        <text class="point-label" x={x(d.quarter)} y={labelY(team, d)} text-anchor="middle" style:fill={team.id === 'NYK' ? 'var(--orange-text)' : team.color}>{d.pts}</text>
       {/each}
     {/each}
     {#each highlightedQuarters as quarter (quarter)}
@@ -84,7 +84,7 @@
     {/each}
   </svg>
   <div class="quarter-performance" aria-live="polite">
-    <h3 class="quarter-summary-heading">{#if game !== 'all'}Game {game},{' '}{/if}{#each performanceLabel.split(' ') as word, i}{#if i > 0}{' '}{/if}{#if /^(first|second|third|fourth|quarter)$/i.test(word)}<span class="quarter-word">{word}</span>{:else}{word}{/if}{/each}{game === 'all' ? ' totals across all five games' : ''}: <span class="quarter-performance-scores">Spurs {sas} · Knicks {nyk}</span></h3>
+    <h3 class="quarter-summary-heading">{#if game !== 'all'}Game {game},{' '}{/if}{#each performanceLabel.split(' ') as word, i}{#if i > 0}{' '}{/if}{#if /^(first|second|third|fourth|quarter)$/i.test(word)}<span class="quarter-word">{word}</span>{:else}{word}{/if}{/each}{game === 'all' ? ' totals across all five games' : ''}: <span class="quarter-performance-scores">Spurs {sas} · <span class="quarter-nyk-score">Knicks {nyk}</span></span></h3>
   </div>
   <details class="data-details"><summary>Read the chart as a table</summary><table><caption>{game === 'all' ? 'Series totals' : `Game ${game}`} · points by quarter</caption><thead><tr><th>Team</th>{#each [1,2,3,4] as q}<th>Q{q}</th>{/each}</tr></thead><tbody>{#each series as team}<tr><th>{team.name}</th>{#each team.values as d}<td>{d.pts}</td>{/each}</tr>{/each}</tbody></table></details>
 </div>
