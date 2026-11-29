@@ -61,6 +61,20 @@
     // Keep the value visible when the lines are too close to fit a bracket cleanly.
     return bottom - top >= 4 ? { top, bottom } : null;
   }
+
+  function gapLabel(quarter) {
+    // Account for both slopes across the label's width, rather than centering at the dots.
+    const bounds = drawnSeries.map(team => {
+      const point = team.values[quarter - 1];
+      const next = team.values[quarter];
+      return [30, 64].map(offset => point.plotY + (next
+        ? (next.plotY - point.plotY) * offset / (x(quarter + 1) - x(quarter)) : 0));
+    });
+    const upper = drawnSeries[0].values[quarter - 1].plotY <= drawnSeries[1].values[quarter - 1].plotY ? 0 : 1;
+    const top = Math.max(...bounds[upper]);
+    const bottom = Math.min(...bounds[1 - upper]);
+    return { y: (top + bottom) / 2, tight: bottom - top < 24 };
+  }
 </script>
 <div class="chart-panel quarter-story">
   <div class="panel-heading"><div><h3>Total points scored across <mark class="quarter-game-scope">{chartScope}</mark></h3></div><label class="quarter-game-control"><span class="sr-only">Quarter chart game</span><select aria-label="Quarter chart game" bind:value={game}><option value="all">All 5 games</option>{#each finals.games as g}<option value={String(g.game)}>Game {g.game}</option>{/each}</select></label></div>
@@ -93,9 +107,10 @@
       {@const sasPoint = drawnSeries[1].values[quarter - 1]}
       {@const gap = nykPoint.pts - sasPoint.pts}
       {@const bracket = gapBracket(quarter)}
+      {@const label = gapLabel(quarter)}
       <g class="quarter-gap" class:spurs-gap={gap < 0} data-quarter={quarter} aria-hidden="true">
         {#if bracket}<path d="M{x(quarter) + 14} {bracket.top}h6V{bracket.bottom}h-6" />{/if}
-        <text x={x(quarter) + 30} y={(nykPoint.plotY + sasPoint.plotY) / 2 + 4}>{gap > 0 ? '+' : gap < 0 ? '−' : ''}{Math.abs(gap)}</text>
+        <text class:tight-gap-label={label.tight} x={x(quarter) + 30} y={label.y} dominant-baseline="central">{gap > 0 ? '+' : gap < 0 ? '−' : ''}{Math.abs(gap)}</text>
       </g>
     {/each}
   </svg>
