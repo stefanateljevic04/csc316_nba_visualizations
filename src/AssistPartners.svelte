@@ -73,7 +73,8 @@
     <p class="partner-question">{question}</p>
     <p class="partner-summary">
       {#if selected}
-        <strong>{summary.total}</strong> assists {direction === 'made' ? 'made' : 'received'} · <strong>{summary.partners}</strong> {summary.partners === 1 ? 'teammate' : 'teammates'}
+        <strong class="partner-reach">{summary.partners} {summary.partners === 1 ? 'teammate' : 'teammates'} {direction === 'made' ? 'reached' : 'provided assists'}</strong>
+        <span class="partner-assist-total">{summary.total} assists {direction === 'made' ? 'made' : 'received'}</span>
       {:else}
         <strong>{network.summary.total_ast}</strong> tracked assists · Finals Games 1–5
       {/if}
@@ -83,7 +84,7 @@
   <div class="partner-axis" aria-hidden="true">
     <span></span><div>{#each ticks as tick, index}<span style:left="{index * 50}%">{Number.isInteger(tick) ? tick : tick.toFixed(1)}</span>{/each}</div><span></span>
   </div>
-  <div class="partner-rows" aria-label="{team.name}: {selected ? question : `player assists ${direction}`}">
+  <div class="partner-rows" role="group" aria-label="{team.name}: {selected ? question : `player assists ${direction}`}">
     {#each rows as row (row.id)}
       <button class="partner-row" class:is-selected={selected && partnerId === row.id} type="button" data-player-id={row.id}
         aria-pressed={selected ? partnerId === row.id : false}
@@ -91,7 +92,7 @@
           ? `${team.name}: ${direction === 'made' ? selected.name : row.name} to ${direction === 'made' ? row.name : selected.name}, ${row.value} ${row.value === 1 ? 'assist' : 'assists'}`
           : `${team.name}: select ${row.name}, ${row.value} assists ${direction}`}
         onclick={() => selectRow(row)}>
-        <span class="partner-name">{row.name}</span>
+        <span class="partner-name" title={row.name} aria-hidden="true"><span class="partner-name-full">{row.name}</span><span class="partner-name-short">{surname(row)}</span></span>
         <span class="partner-track" aria-hidden="true"><span class="partner-fill" style:width="{barScale(row.value)}%"></span></span>
         <strong class="partner-value">{row.value}</strong>
       </button>
@@ -99,11 +100,11 @@
       <p class="partner-empty">No {direction === 'made' ? 'assists made' : 'assists received'} in this series.</p>
     {/each}
   </div>
-  <p class="partner-axis-title">Assists</p>
+  <p class="partner-axis-title">Assists · same scale for both teams</p>
 
   <div class="partner-pair" aria-live="polite" aria-atomic="true">
     {#if selectedPartner}
-      <p><strong>{pairText}</strong><br />{selectedPartner.value} {selectedPartner.value === 1 ? 'assist' : 'assists'} in the series</p>
+      <p aria-label="{pairText}, {selectedPartner.value} {selectedPartner.value === 1 ? 'assist' : 'assists'} in the series"><strong>{direction === 'made' ? surname(selected) : surname(selectedPartner)} → {direction === 'made' ? surname(selectedPartner) : surname(selected)}</strong> · {selectedPartner.value} {selectedPartner.value === 1 ? 'assist' : 'assists'}</p>
       <button class="partner-return" type="button" onclick={clearPair}>Show all partners</button>
     {:else}
       <p>{selected ? rows.length ? 'Select a partner bar to isolate that connection in the map.' : 'Choose another portrait or return to the team to keep exploring.' : 'Select a bar or portrait to explore a player.'}</p>
@@ -116,43 +117,46 @@
     --partner-ink:var(--sas);
     --partner-fill:var(--sas);
     border-top:1px solid var(--border);
-    padding-top:.7rem;
+    padding-top:10px;
     min-width:0;
+    container-type:inline-size;
   }
   .assist-partners.knicks { --partner-ink:var(--orange-text); --partner-fill:var(--orange); }
-  .partner-direction { display:flex; flex-wrap:wrap; gap:.3rem; margin-bottom:.7rem; }
+  .partner-direction { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:6px; }
   .partner-direction button {
     border:1px solid var(--border);
-    border-radius:.2rem;
+    border-radius:4px;
     background:var(--surface);
     color:var(--ink);
-    font-size:.65rem;
+    font-size:14px;
     font-weight:650;
-    line-height:1.3;
-    padding:.35rem .5rem;
-    min-height:1.45rem;
+    line-height:1.2;
+    padding:5px 9px;
+    min-height:29px;
     cursor:pointer;
   }
   .partner-direction button[aria-pressed=true] { background:var(--ink); border-color:var(--ink); color:var(--paper); }
-  .partner-heading { min-height:5rem; }
-  .partner-heading-top { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:.2rem .5rem; }
-  h4 { color:var(--ink); font-size:.9rem; line-height:1.25; margin:0; }
-  .partner-question { color:var(--ink); font-size:.72rem; line-height:1.45; margin-top:.25rem; }
-  .partner-summary { color:var(--muted); font-size:.65rem; line-height:1.5; margin-top:.2rem; }
+  .partner-heading { min-height:86px; }
+  .partner-heading-top { display:flex; align-items:baseline; justify-content:space-between; gap:6px; }
+  h4 { color:var(--ink); font-size:18px; line-height:1.25; margin:0; }
+  .partner-question { color:var(--ink); font-size:14px; line-height:1.3; margin-top:3px; }
+  .partner-summary { color:var(--muted); font-size:14px; line-height:1.3; margin-top:3px; }
   .partner-summary strong { color:var(--partner-ink); }
-  .partner-return { border:0; padding:.2rem 0; color:var(--ink); background:transparent; font-size:.6rem; font-weight:650; text-decoration:underline; cursor:pointer; }
-  .partner-axis,.partner-row { display:grid; grid-template-columns:minmax(6rem,1.1fr) minmax(0,1fr) 1.1rem; column-gap:.45rem; align-items:center; }
-  .partner-axis { padding-inline:.25rem; height:1rem; color:var(--muted); }
+  .partner-summary .partner-reach { display:block; font-size:18px; line-height:1.3; font-weight:750; }
+  .partner-assist-total { display:block; }
+  .partner-return { flex-shrink:0; border:0; padding:3px 0; color:var(--ink); background:transparent; font-size:14px; line-height:1.2; font-weight:650; text-decoration:underline; cursor:pointer; }
+  .partner-axis,.partner-row { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) 25px; column-gap:8px; align-items:center; }
+  .partner-axis { padding-inline:4px; height:18px; color:var(--muted); }
   .partner-axis > div { position:relative; height:100%; }
-  .partner-axis > div > span { position:absolute; top:0; transform:translateX(-50%); font-size:.5rem; line-height:1.4; font-variant-numeric:tabular-nums; }
-  .partner-rows { min-height:calc(var(--partner-row-slots) * 1.35rem); }
+  .partner-axis > div > span { position:absolute; top:0; transform:translateX(-50%); font-size:14px; line-height:1.2; font-variant-numeric:tabular-nums; }
+  .partner-rows { min-height:calc(var(--partner-row-slots) * 24px); }
   .partner-row {
     width:100%;
-    min-height:1.35rem;
+    height:24px;
     margin:0;
-    padding:.2rem .25rem;
+    padding:2px 4px;
     border:0;
-    border-radius:.15rem;
+    border-radius:3px;
     background:transparent;
     color:var(--ink);
     font:inherit;
@@ -161,24 +165,24 @@
   }
   .partner-row:hover { background:color-mix(in srgb,var(--partner-fill) 9%,transparent); }
   .partner-row.is-selected { background:color-mix(in srgb,var(--partner-fill) 13%,transparent); box-shadow:inset 3px 0 var(--partner-fill); }
-  .partner-name { font-size:.62rem; line-height:1.35; overflow-wrap:anywhere; }
-  .partner-track { display:block; height:.33rem; border-inline-start:1px solid var(--border); }
+  .partner-name { font-size:14px; line-height:1.25; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .partner-name-short { display:none; }
+  .partner-track { display:block; height:7px; border-inline-start:1px solid var(--border); }
   .partner-fill { display:block; height:100%; background:var(--partner-fill); transition:width 220ms ease; }
-  .partner-value { text-align:right; color:var(--partner-ink); font-size:.65rem; line-height:1.35; font-variant-numeric:tabular-nums; }
+  .partner-value { text-align:right; color:var(--partner-ink); font-size:14px; line-height:1.25; font-variant-numeric:tabular-nums; }
   .partner-row.is-selected .partner-name { font-weight:750; }
-  .partner-axis-title { margin-top:.25rem; text-align:center; color:var(--muted); font-size:.6rem; }
-  .partner-empty { color:var(--muted); font-size:.7rem; line-height:1.5; padding:.5rem .25rem; }
-  .partner-pair { min-height:4rem; display:flex; flex-wrap:wrap; justify-content:space-between; align-content:flex-start; align-items:baseline; gap:.25rem .5rem; border-top:1px solid var(--border); padding-top:.5rem; margin-top:.5rem; }
-  .partner-pair p { color:var(--muted); font-size:.62rem; line-height:1.5; margin:0; }
+  .partner-axis-title { margin-top:3px; text-align:center; color:var(--muted); font-size:14px; line-height:1.3; }
+  .partner-empty { color:var(--muted); font-size:14px; line-height:1.4; padding:7px 4px; }
+  .partner-pair { min-height:49px; display:flex; flex-wrap:wrap; justify-content:space-between; align-content:flex-start; align-items:baseline; gap:3px 7px; border-top:1px solid var(--border); padding-top:6px; margin-top:5px; }
+  .partner-pair p { color:var(--muted); font-size:14px; line-height:1.3; margin:0; }
   .partner-pair strong { color:var(--partner-ink); font-weight:650; }
   button:focus-visible { outline:3px solid var(--blue); outline-offset:2px; }
-  @media(max-width:500px) {
-    .partner-heading { min-height:6rem; }
-    .partner-axis,.partner-row { grid-template-columns:minmax(5.3rem,1.2fr) minmax(0,1fr) 1.1rem; column-gap:.35rem; }
-    .partner-rows { min-height:calc(var(--partner-row-slots) * 2.1rem); }
-    .partner-row { min-height:2.1rem; }
-    .partner-name { font-size:.6rem; line-height:1.25; }
-    .partner-pair { min-height:5.5rem; }
+  @container(max-width:380px) {
+    .partner-axis,.partner-row { grid-template-columns:minmax(0,.8fr) minmax(0,1fr) 24px; column-gap:7px; }
+    .partner-name-full { display:none; }
+    .partner-name-short { display:inline; }
+    h4 { font-size:16px; }
+    .partner-summary .partner-reach { font-size:17px; }
   }
   @media(prefers-reduced-motion:reduce) { .partner-fill { transition:none; } }
 </style>

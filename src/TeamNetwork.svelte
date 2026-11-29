@@ -105,7 +105,7 @@
     <div><dt>Tracked assists</dt><dd>{network.summary.total_ast}</dd></div>
   </dl>{/if}
 
-  {#if comparison}<p class="comparison-interaction">{pinnedId != null ? 'Player pinned · choose a bar below to trace a connection.' : 'Select a portrait or a player bar to explore.'}</p>{/if}
+  {#if comparison}<p class="comparison-interaction">{pinnedId != null ? 'Player selected · choose a partner bar to trace a connection.' : 'Select a portrait or a player bar to explore.'}</p>{/if}
   <div class="graph">
     {#if !comparison}<p class="graph-caption">
       <span>{links.length} of {network.links.length} connections shown</span>

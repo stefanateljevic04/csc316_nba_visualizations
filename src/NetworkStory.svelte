@@ -3,7 +3,7 @@
   import TeamNetwork from './TeamNetwork.svelte';
   import AssistPartners from './AssistPartners.svelte';
   import { playerSummary } from './assist-explorer.js';
-  import { topConnections, connectionShare } from './network-metrics.js';
+  import { connectionShare } from './network-metrics.js';
   let { data, steps, scene = $bindable(0) } = $props();
   const teams = [
     { id: 'NYK', city: 'New York', name: 'Knicks', color: 'var(--nyk)', light: 'var(--nyk-light)' },
@@ -30,6 +30,7 @@
     SAS: scaleSequential(t => interpolateGreys(.4 + .5 * t)).domain([1, assistMax]).clamp(true),
   });
   let beat = $derived(steps[scene]);
+  const contributors = id => data.teams[id].nodes.filter(player => player.ast >= 5);
   function choose(index) {
     for (const team of teams) selections[team.id] = { playerId: null, partnerId: null, direction: 'made' };
     scene = index;
@@ -45,10 +46,9 @@
   }
   function metric(id) {
     const team = data.teams[id];
-    if (selections[id].playerId != null) return `Selected: ${team.nodes.find(player => player.id === selections[id].playerId).name}`;
-    return scene === 0 ? `${team.summary.assist_pairs} connections · ${team.summary.players_5plus_ast} players highlighted`
-      : scene === 1 ? `${max(team.links, link => link.ast)} assists in the strongest connection`
-      : `${Math.round(connectionShare(team)*100)}% from five connections (${topConnections(team).reduce((sum, link) => sum + link.ast, 0)} of ${team.summary.total_ast} assists)`;
+    return scene === 0 ? `${team.summary.assist_pairs} passer-to-scorer connections`
+      : scene === 1 ? `Strongest connection: ${max(team.links, link => link.ast)} assists`
+      : `Top five connections: ${Math.round(connectionShare(team)*100)}% of assists`;
   }
 </script>
 
@@ -63,9 +63,20 @@
     </div>
   </div>
   <div class="comparison-beat" aria-live="polite">
-    <h3>{exploring ? 'Follow the assists. Make your own comparison.' : beat.title}</h3>
-    {#if exploring}<p>Select one player on each team. Switch assist direction or select a bar to trace an exact connection.</p>
+    <h3>{exploring ? 'More Knicks shared the playmaking.' : beat.title}</h3>
+    {#if exploring}<p>Compare the teammates each player assisted, or the passers who set up their baskets.</p>
     {:else}<p>{beat.text}{#if beat.emphasis}<strong>{beat.emphasis}</strong>{beat.tail ?? ''}{/if} Select a portrait or a player bar to explore.</p>{/if}
+  </div>
+  <div class="comparison-breadth" role="group" aria-label="Team involvement across all five Finals games">
+    <div class="breadth-label"><strong>Players with 5+ assists</strong><span>Across all five games</span></div>
+    {#each teams as team}
+      <div class="breadth-team" class:knicks={team.id === 'NYK'}>
+        <p><span>{team.name}</span><strong>{data.teams[team.id].summary.players_5plus_ast}</strong></p>
+        <div class="breadth-people" aria-hidden="true">
+          {#each contributors(team.id) as player (player.id)}<span class:is-selected={selections[team.id].playerId === player.id} title="{player.name}{selections[team.id].playerId === player.id ? ' (selected)' : ''}"></span>{/each}
+        </div>
+      </div>
+    {/each}
   </div>
   <div id="passing-comparison" class="comparison-networks">
     {#each teams as team}
@@ -73,6 +84,7 @@
         <header><h3 id="comparison-{team.id}">{team.name}</h3><p>{metric(team.id)}</p>
           <div class="comparison-share" class:is-visible={scene === 2 && selections[team.id].playerId == null} aria-hidden="true"><span style:width="{connectionShare(data.teams[team.id])*100}%" style:background={team.color}></span></div>
         </header>
+        <div class="comparison-team-body">
         <TeamNetwork {team} network={data.teams[team.id]} minimum={1} {strokeWidth} strokeColor={colors[team.id]} legendMax={assistMax} comparison {scene}
           pinnedId={selections[team.id].playerId} partnerId={selections[team.id].partnerId} direction={selections[team.id].direction}
           onselect={id => selectPlayer(team.id, id)} />
@@ -80,12 +92,13 @@
           partnerId={selections[team.id].partnerId} direction={selections[team.id].direction} maxValue={barMax} {rowSlots}
           onplayerselect={id => selectPlayer(team.id, id)} onpartnerselect={id => selectPartner(team.id, id)}
           ondirectionchange={value => changeDirection(team.id, value)} />
+        </div>
       </section>
     {/each}
   </div>
   <details class="comparison-method"><summary>How connections are counted</summary>
     <p>Finals Games 1–5 · Tracked assists: Knicks {data.teams.NYK.summary.total_ast}, Spurs {data.teams.SAS.summary.total_ast}. All connections remain in view; faded lines provide context.</p>
     <p>A connection is one passer-to-scorer pair with at least one tracked assist. In Assist concentration, the bars show each team’s five highest-assist connections as a share of all its tracked assists, on a 0–100% scale. With no player selected in that view, exactly five connections are highlighted per team; ties are ordered alphabetically by passer, then scorer. Selecting a different tied connection would not change the percentage. Selecting a player highlights their connections; the percentages and team totals stay fixed.</p>
-    <p>Each team keeps its own player selection. Partner bars show tracked assists made to, or received from, teammates. Select a bar to isolate that directed connection. The bar charts share a zero-based scale; their common maximum updates for the two views currently shown. Team-wide story figures stay fixed; selected-player summaries and bars use the chosen direction. Portrait positions are a layout, not actual locations on the court.</p>
+    <p>Each team keeps its own player selection. Partner bars show tracked assists made to, or received from, teammates. Select a bar to isolate that directed connection. The bar charts share a zero-based scale; their common maximum updates for the two views currently shown. The involvement strip always covers all five games: one person mark per player with at least five assists, with a blue outline on the current selection. This team-wide comparison stays fixed while player summaries change. Portrait positions are a layout, not actual locations on the court.</p>
   </details>
 </div>

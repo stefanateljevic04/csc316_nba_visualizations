@@ -39,5 +39,6 @@ test('directional summaries reconcile with every player and both tracked team to
       assert.equal(playerSummary(network, player.id, 'received').total, player.ast_received);
     }
     assert.equal(network.nodes.reduce((sum, player) => sum + player.ast, 0), network.summary.total_ast);
+    assert.equal(network.nodes.filter(player => player.ast >= 5).length, network.summary.players_5plus_ast);
   }
 });
