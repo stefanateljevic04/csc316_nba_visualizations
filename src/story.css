@@ -1931,15 +1931,18 @@ h1,h2,h3,p {
 .shooting-shared-stage-label { grid-column:3 / -1; grid-row:3; display:flex; align-items:center; justify-content:center; min-height:3rem; font-size:1.05rem; font-weight:650; }
 .shooting-card h3 { min-height:2.6em; margin-inline:.5rem; font-size:.9rem; line-height:1.3; letter-spacing:-.03em; }
 .shooting-small-chart { display:block; width:100%; height:auto; overflow:visible; align-self:start; }
-.shooting-finals-band { fill:var(--sas-light); }
+.shooting-finals-band { fill:color-mix(in srgb,var(--sas) 18%,var(--sas-light)); }
 .shooting-axis-line { stroke:var(--text-axis); stroke-width:1; }
 .shooting-small-axis-title { fill:var(--ink); font-size:17px; font-weight:600; }
 .shooting-small-tick,.shooting-small-stage { fill:var(--text-axis); font-size:17px; }
 .shooting-small-line { fill:none; stroke:var(--sas-line); stroke-width:3; stroke-linejoin:round; }
+.shooting-finals-line { fill:none; stroke:var(--sas); stroke-width:4; stroke-linecap:round; }
 .shooting-small-dot { fill:var(--sas-line); stroke:var(--paper); stroke-width:2; }
 .shooting-small-value { fill:var(--ink); font-family:'Barlow Condensed',Impact,sans-serif; font-size:29px; font-weight:700; }
-.shooting-small-value.is-finals,.shooting-small-stage.is-finals { fill:var(--sas); font-weight:700; }
-.shooting-small-dot.is-finals { fill:var(--sas); }
+.shooting-finals-value-background { fill:var(--sas); }
+.shooting-small-value.is-finals { fill:#fff; font-weight:700; }
+.shooting-small-stage.is-finals { fill:var(--sas); font-weight:750; }
+.shooting-small-dot.is-finals { fill:var(--sas); stroke-width:2.5; }
 .shooting-data-table { margin-top:.8rem; }
 .shooting-sample-note { margin-top:.65rem; font-size:.7rem; line-height:1.6; color:var(--muted); }
 @media(max-width:1050px) {

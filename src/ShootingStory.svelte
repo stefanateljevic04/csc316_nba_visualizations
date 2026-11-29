@@ -47,9 +47,13 @@
           </g>
           <line class="shooting-axis-line shooting-local-baseline" x1="76" x2="393" y1="265" y2="265" />
           <path class="shooting-small-line" d={path(panel.rows)} />
+          <path class="shooting-finals-line" d={path(panel.rows.slice(1))} />
           {#each panel.rows as row}
-            <circle class="shooting-small-dot" class:is-finals={row.stage === 'Finals'} cx={x(row.stage)} cy={y(row.pct2)} r="5.5" />
-            <text class="shooting-small-value" class:is-finals={row.stage === 'Finals'} x={x(row.stage)} y={y(row.pct2) - 16} text-anchor="middle">{pct(row.pct2)}</text>
+            <circle class="shooting-small-dot" class:is-finals={row.stage === 'Finals'} cx={x(row.stage)} cy={y(row.pct2)} r={row.stage === 'Finals' ? 7.5 : 5.5} />
+            {#if row.stage === 'Finals'}
+              <rect class="shooting-finals-value-background" x={x(row.stage) - 42} y={y(row.pct2) - 52} width="84" height="42" rx="5" />
+            {/if}
+            <text class="shooting-small-value" class:is-finals={row.stage === 'Finals'} x={x(row.stage)} y={y(row.pct2) - (row.stage === 'Finals' ? 20 : 16)} text-anchor="middle">{pct(row.pct2)}</text>
             <line class="shooting-axis-line" x1={x(row.stage)} x2={x(row.stage)} y1="265" y2="271" />
             <text class="shooting-small-stage" class:is-finals={row.stage === 'Finals'} x={x(row.stage)} y="294" text-anchor="middle">
               {#if row.stage === 'Regular Season'}<tspan x={x(row.stage)}>Regular</tspan><tspan x={x(row.stage)} dy="19">season</tspan>
