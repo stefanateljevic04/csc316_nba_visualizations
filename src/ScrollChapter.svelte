@@ -11,11 +11,20 @@
       const headerHeight = document.querySelector('.site-header')?.getBoundingClientRect().height ?? 76;
       const mobile = innerWidth < 760;
       const gap = mobile ? 28 : 48;
-      const height = graphic.getBoundingClientRect().height;
+      let height = graphic.getBoundingClientRect().height;
       // On phones leave space for the narrative below the pinned chart as well.
       const available = mobile
         ? innerHeight - headerHeight - gap - Math.max(260, innerHeight * .35)
         : innerHeight - headerHeight - gap - 28;
+      const quarterChart = graphic.querySelector('.quarter-story .story-svg');
+      if (quarterChart) {
+        const chromeHeight = height - quarterChart.getBoundingClientRect().height;
+        const chartBudget = Math.floor(available - chromeHeight - 2);
+        // Grow the plot within the pinned panel's actual remaining space.
+        if (!mobile && chartBudget >= 220) graphic.style.setProperty('--quarter-chart-max', `${chartBudget}px`);
+        else graphic.style.removeProperty('--quarter-chart-max');
+        height = graphic.getBoundingClientRect().height;
+      }
       canStick = height <= available;
       graphicTop = mobile ? headerHeight + gap
         : Math.max(headerHeight + gap, headerHeight + (innerHeight - headerHeight - height) / 2);

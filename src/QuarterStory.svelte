@@ -17,7 +17,7 @@
   // Use one scale for all individual games so Game 4 -> Game 5 is comparable.
   let y = $derived(scaleLinear().domain([0, (game === 'all'
     ? max(series.flatMap(team => team.values), d => d.pts)
-    : max(data.rows, row => row.pts)) * 1.25]).nice().range([310, 45]));
+    : max(data.rows, row => row.pts)) * 1.25]).nice().range([405, 45]));
   let reducedMotion = $state(true);
   onMount(() => {
     const preference = matchMedia('(prefers-reduced-motion: reduce)');
@@ -64,40 +64,32 @@
 
   function gapLabel(quarter) {
     // Account for both slopes across the label's width, rather than centering at the dots.
-    const boundsAt = offset => drawnSeries.map(team => {
+    const bounds = drawnSeries.map(team => {
       const point = team.values[quarter - 1];
       const next = team.values[quarter];
-      return [offset, offset + 34].map(dx => point.plotY + (next
-        ? (next.plotY - point.plotY) * dx / (x(quarter + 1) - x(quarter)) : 0));
+      return [30, 64].map(offset => point.plotY + (next
+        ? (next.plotY - point.plotY) * offset / (x(quarter + 1) - x(quarter)) : 0));
     });
     const upper = drawnSeries[0].values[quarter - 1].plotY <= drawnSeries[1].values[quarter - 1].plotY ? 0 : 1;
-    let offset = 30;
-    let bounds = boundsAt(offset);
-    const tight = Math.min(...bounds[1 - upper]) - Math.max(...bounds[upper]) < 24;
-    if (tight && quarter < 4) {
-      const shifted = boundsAt(54);
-      if (Math.min(...shifted[1 - upper]) - Math.max(...shifted[upper]) > Math.min(...bounds[1 - upper]) - Math.max(...bounds[upper])) {
-        offset = 54;
-        bounds = shifted;
-      }
-    }
-    return { x: x(quarter) + offset, y: (Math.max(...bounds[upper]) + Math.min(...bounds[1 - upper])) / 2, tight };
+    const top = Math.max(...bounds[upper]);
+    const bottom = Math.min(...bounds[1 - upper]);
+    return { x: x(quarter) + 30, y: (top + bottom) / 2, tight: bottom - top < 24 };
   }
 </script>
 <div class="chart-panel quarter-story">
   <div class="panel-heading"><div><h3>Total points scored across <mark class="quarter-game-scope">{chartScope}</mark></h3></div><label class="quarter-game-control"><span class="sr-only">Quarter chart game</span><select aria-label="Quarter chart game" bind:value={game}><option value="all">All 5 games</option>{#each finals.games as g}<option value={String(g.game)}>Game {g.game}</option>{/each}</select></label></div>
   <div class="chart-tools"><div class="legend"><span><i class="nyk"></i>Knicks</span><span><i class="sas"></i>Spurs</span></div></div>
-  <svg class="story-svg" viewBox="0 0 610 405" role="img" aria-label="Quarter on the horizontal axis; points scored {game === 'all' ? 'in each quarter, summed across five Finals games' : `in each quarter of Game ${game}`} on the vertical axis. Highlighted {periodLabel}: Knicks {nyk}, Spurs {sas}.">
+  <svg class="story-svg" viewBox="0 0 610 500" role="img" aria-label="Quarter on the horizontal axis; points scored {game === 'all' ? 'in each quarter, summed across five Finals games' : `in each quarter of Game ${game}`} on the vertical axis. Highlighted {periodLabel}: Knicks {nyk}, Spurs {sas}.">
     {#each highlightedQuarters as quarter (quarter)}
-      <rect class="quarter-band emphasized" class:spurs-advantage={series[0].values[quarter - 1].pts < series[1].values[quarter - 1].pts} x={x(quarter)-46} y="28" width="92" height="292" rx="3" />
+      <rect class="quarter-band emphasized" class:spurs-advantage={series[0].values[quarter - 1].pts < series[1].values[quarter - 1].pts} x={x(quarter)-46} y="28" width="92" height="387" rx="3" />
     {/each}
     {#each y.ticks(4) as tick}<line class="quarter-axis-line" x1="65" x2="70" y1={y(tick)} y2={y(tick)} /><text class="axis-label" x="58" y={y(tick) + 4} text-anchor="end">{tick}</text>{/each}
-    <line class="quarter-axis-line" x1="70" x2="70" y1="45" y2="310" />
-    <line class="quarter-axis-line" x1="70" x2="574" y1="310" y2="310" />
-    <text class="quarter-axis-title" transform="translate(22 178) rotate(-90)" text-anchor="middle">Points scored ({game === 'all' ? '5-game total' : `Game ${game}`})</text>
-    <text class="quarter-axis-title" x="322" y="385" text-anchor="middle">Quarter</text>
-    {#each [1,2,3,4] as q}<line class="quarter-axis-line" x1={x(q)} x2={x(q)} y1="310" y2="316" />{/each}
-    {#each [1, 2, 3, 4] as q}<text class="axis-label" class:quarter-active-label={highlightedQuarters.includes(q)} class:spurs-quarter={highlightedQuarters.includes(q) && series[0].values[q - 1].pts < series[1].values[q - 1].pts} x={x(q)} y="345" text-anchor="middle">Q{q}</text>{/each}
+    <line class="quarter-axis-line" x1="70" x2="70" y1="45" y2="405" />
+    <line class="quarter-axis-line" x1="70" x2="574" y1="405" y2="405" />
+    <text class="quarter-axis-title" transform="translate(22 225) rotate(-90)" text-anchor="middle">Points scored ({game === 'all' ? '5-game total' : `Game ${game}`})</text>
+    <text class="quarter-axis-title" x="322" y="480" text-anchor="middle">Quarter</text>
+    {#each [1,2,3,4] as q}<line class="quarter-axis-line" x1={x(q)} x2={x(q)} y1="405" y2="411" />{/each}
+    {#each [1, 2, 3, 4] as q}<text class="axis-label" class:quarter-active-label={highlightedQuarters.includes(q)} class:spurs-quarter={highlightedQuarters.includes(q) && series[0].values[q - 1].pts < series[1].values[q - 1].pts} x={x(q)} y="440" text-anchor="middle">Q{q}</text>{/each}
     {#each drawnSeries as team}
       <path class="data-line" d={path(team.values)} style:stroke={team.color} stroke-dasharray={team.id === 'SAS' ? '6 5' : undefined} />
       {#each team.values as d}

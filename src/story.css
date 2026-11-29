@@ -1878,12 +1878,12 @@ h1,h2,h3,p {
 .network-comparison .comparison-interaction { margin-bottom:.4rem; font-size:.7rem; text-align:left; }
 .network-comparison .comparison-team .comparison-legend { margin-bottom:0; padding-block:.5rem; justify-content:flex-start; text-align:left; }
 .network-comparison .comparison-team .comparison-legend p { font-size:.65rem; }
-/* Leave enough room for the quarter chart to stay beside its story scenes. */
+/* A taller plot gives the gap labels space while retaining the pinned story layout. */
+.quarter-story .story-svg { max-height:min(40vh,var(--quarter-chart-max,40vh)); }
 @media(min-width:760px) {
   .quarter-story { padding:1rem; }
   .quarter-story .panel-heading h3 { font-size:1.2rem; line-height:1.2; }
   .quarter-story .chart-tools { margin-block:.5rem; }
-  .quarter-story .story-svg { max-height:32vh; }
   .quarter-story .chart-summary { padding-block:.5rem; }
   .quarter-story .chart-summary > strong { font-size:1.9rem; }
   .quarter-story .chart-summary small { font-size:.7rem; }
