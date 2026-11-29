@@ -46,6 +46,21 @@
     const above = point.plotY < opponent.plotY || (point.plotY === opponent.plotY && team.id === 'NYK');
     return point.plotY + (above ? -15 : 25);
   }
+
+  function gapBracket(quarter) {
+    // Inset the caps from the sloping lines at the bracket's actual horizontal position.
+    const bounds = drawnSeries.map(team => {
+      const point = team.values[quarter - 1];
+      const next = team.values[quarter];
+      return [14, 20].map(offset => point.plotY + (next
+        ? (next.plotY - point.plotY) * offset / (x(quarter + 1) - x(quarter)) : 0));
+    });
+    const upper = drawnSeries[0].values[quarter - 1].plotY <= drawnSeries[1].values[quarter - 1].plotY ? 0 : 1;
+    const top = Math.max(...bounds[upper]) + 6;
+    const bottom = Math.min(...bounds[1 - upper]) - 6;
+    // Keep the value visible when the lines are too close to fit a bracket cleanly.
+    return bottom - top >= 4 ? { top, bottom } : null;
+  }
 </script>
 <div class="chart-panel quarter-story">
   <div class="panel-heading"><div><h3>Total points scored across <mark class="quarter-game-scope">{chartScope}</mark></h3></div><label class="quarter-game-control"><span class="sr-only">Quarter chart game</span><select aria-label="Quarter chart game" bind:value={game}><option value="all">All 5 games</option>{#each finals.games as g}<option value={String(g.game)}>Game {g.game}</option>{/each}</select></label></div>
@@ -77,8 +92,9 @@
       {@const nykPoint = drawnSeries[0].values[quarter - 1]}
       {@const sasPoint = drawnSeries[1].values[quarter - 1]}
       {@const gap = nykPoint.pts - sasPoint.pts}
+      {@const bracket = gapBracket(quarter)}
       <g class="quarter-gap" class:spurs-gap={gap < 0} data-quarter={quarter} aria-hidden="true">
-        <path d="M{x(quarter) + 14} {Math.min(nykPoint.plotY, sasPoint.plotY)}h6V{Math.max(nykPoint.plotY, sasPoint.plotY)}h-6" />
+        {#if bracket}<path d="M{x(quarter) + 14} {bracket.top}h6V{bracket.bottom}h-6" />{/if}
         <text x={x(quarter) + 30} y={(nykPoint.plotY + sasPoint.plotY) / 2 + 4}>{gap > 0 ? '+' : gap < 0 ? '−' : ''}{Math.abs(gap)}</text>
       </g>
     {/each}
