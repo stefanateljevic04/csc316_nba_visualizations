@@ -240,22 +240,12 @@ h1,h2,h3,p {
   margin-top:1rem
 }
 
-.scroll-prompt {
-  display:flex;
-  flex-direction:column;
-  align-items:flex-start;
-  gap:.5rem;
-  color:var(--muted);
-  font-size:.7rem;
+.opening-transition {
+  color:var(--ink);
+  font-size:.875rem;
+  line-height:1.6;
   font-weight:500;
-  margin-top:2rem
-}
-
-.scroll-prompt::after {
-  content:'';
-  width:2px;
-  height:1.5rem;
-  background:var(--orange)
+  margin-top:1.75rem
 }
 
 .hero-graphic {
@@ -1674,7 +1664,7 @@ h1,h2,h3,p {
 }
 
 @media print {
-  .site-header,.scroll-prompt,.scene-progress,.chapter-transition,.further-section {
+  .site-header,.scene-progress,.chapter-transition,.further-section {
     display:none
   }
   .wrap {
