@@ -1,8 +1,9 @@
 <script>
   import { ascending, descending, pointRadial, sort } from 'd3';
   import { topConnections } from './network-metrics.js';
+  import { assistLinks } from './assist-explorer.js';
 
-  let { team, network, minimum, strokeWidth, strokeColor = null, legendMax = 10, focusId = null, comparison = false, scene = 0, pinnedId = $bindable(null) } = $props();
+  let { team, network, minimum, strokeWidth, strokeColor = null, legendMax = 10, focusId = null, comparison = false, scene = 0, pinnedId = $bindable(null), partnerId = null, direction = 'both', onselect = null } = $props();
   const width = 520;
   const height = 386;
   const portraitRadius = 24;
@@ -29,8 +30,11 @@
   let active = $derived(byId.get(activeId));
   let incoming = $derived(active ? links.filter((link) => link.target === active.id) : []);
   let outgoing = $derived(active ? links.filter((link) => link.source === active.id) : []);
+  let focusedLinks = $derived(active ? assistLinks(links, active.id,
+    comparison && pinnedId != null ? direction : 'both', comparison && pinnedId != null ? partnerId : null) : []);
+  let focusedKeys = $derived(new Set(focusedLinks.map(link => `${link.source}-${link.target}`)));
   let connected = $derived(new Set([
-    ...incoming.map((link) => link.source), ...outgoing.map((link) => link.target),
+    ...focusedLinks.map((link) => link.source), ...focusedLinks.map((link) => link.target),
   ]));
   let strongest = $derived(Math.max(...network.links.map(link => link.ast)));
   let strengths = $derived([...new Set(network.links.map(link => link.ast))]);
@@ -74,11 +78,14 @@
   }
 
   function toggle(id) {
-    pinnedId = pinnedId === id ? null : id;
+    hoveredId = null;
+    if (onselect) onselect(pinnedId === id ? null : id);
+    else pinnedId = pinnedId === id ? null : id;
   }
 
   function reset() {
-    pinnedId = null;
+    if (onselect) onselect(null);
+    else pinnedId = null;
     hoveredId = null;
     focusedId = null;
   }
@@ -98,7 +105,7 @@
     <div><dt>Tracked assists</dt><dd>{network.summary.total_ast}</dd></div>
   </dl>{/if}
 
-  {#if comparison}<p class="comparison-interaction">Select a portrait to inspect a player.</p>{/if}
+  {#if comparison}<p class="comparison-interaction">{pinnedId != null ? 'Player pinned · choose a bar below to trace a connection.' : 'Select a portrait or a player bar to explore.'}</p>{/if}
   <div class="graph">
     {#if !comparison}<p class="graph-caption">
       <span>{links.length} of {network.links.length} connections shown</span>
@@ -132,13 +139,15 @@
       </g>
 
       <g aria-hidden="true">
-        {#each sort(links, (link) => link.ast) as link (`${link.source}-${link.target}`)}
-          {@const highlighted = active ? link.source === activeId || link.target === activeId : comparison && storyLink(link)}
+        {#each sort(links, link => active && focusedKeys.has(`${link.source}-${link.target}`) ? 100 + link.ast : link.ast) as link (`${link.source}-${link.target}`)}
+          {@const highlighted = active ? focusedKeys.has(`${link.source}-${link.target}`) : comparison && storyLink(link)}
           <path class="connection" class:highlighted class:dimmed={(active || comparison) && !highlighted}
+            class:pair-focus={comparison && pinnedId != null && partnerId != null && highlighted}
+            data-source={link.source} data-target={link.target} data-assists={link.ast}
             d={arrowPath(link)} style:stroke={strokeColor?.(link.ast) ?? team.color} stroke-width={strokeWidth(link.ast)} marker-end="url(#{team.id}-arrow-{link.ast})">
             <title>{byId.get(link.source).name} → {byId.get(link.target).name}: {`${link.ast} ${link.ast === 1 ? 'assist' : 'assists'}`}</title>
           </path>
-          {#if comparison && scene === 1 && link.ast === strongest && !active}
+          {#if comparison && ((scene === 1 && link.ast === strongest && !active) || (pinnedId != null && partnerId != null && highlighted))}
             {@const label = labelPoint(link)}
             <text class="comparison-edge-count" style:fill={strokeColor?.(link.ast) ?? team.color} x={label[0]} y={label[1]} text-anchor="middle" dominant-baseline="central">{link.ast}</text>
           {/if}
@@ -182,9 +191,8 @@
   {#if comparison}
     <div class="comparison-legend">
       <div class="comparison-player-detail" aria-live="polite">
-        {#if active}
-          <p><strong>{active.name}</strong> · {active.ast} made · {active.ast_received} received</p>
-          <p>Top recipients: {sort(outgoing, link => -link.ast).slice(0, 3).map(link => `${byId.get(link.target).label} ${link.ast}`).join(' · ') || 'No assisted baskets'}.</p>
+        {#if active && pinnedId == null}
+          <p><strong>{active.name}</strong> · {active.ast} made · {active.ast_received} received. Select to pin.</p>
         {:else}
           <p>Arrows point to the scorer. Darker, thicker lines mean more assists.</p>
         {/if}
