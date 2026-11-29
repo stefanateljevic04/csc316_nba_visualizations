@@ -248,10 +248,10 @@
   :root[data-theme="knicks"] body::before { display:none }
 }
 
-/* Integration: leave room above the three-column conclusion for the rafter banner. */
+/* Symmetric space keeps the question centered and clear of the rafter banner. */
 @media(min-width:901px) {
   :root[data-theme="knicks"] .takeaway-section .takeaway-question {
-    max-width:calc(100% - 12rem);
+    max-width:calc(100% - 24rem);
     min-height:7.5rem;
     display:flex;
     align-items:center;

@@ -991,7 +991,9 @@ h1,h2,h3,p {
 
 .takeaway-section .takeaway-question {
   color:var(--transition-em);
-  margin:0 0 2rem
+  margin:0 auto 2rem;
+  text-align:center;
+  justify-content:center
 }
 
 .takeaway-bottom {
