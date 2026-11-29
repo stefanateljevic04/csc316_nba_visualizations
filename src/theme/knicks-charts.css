@@ -45,7 +45,7 @@
   stroke-linejoin:round;
 }
 .quarter-gap.spurs-gap path { stroke:var(--sas); }
-.quarter-gap text.tight-gap-label { font-size:12px; stroke:none; }
+.quarter-gap text.tight-gap-label { stroke:none; }
 .quarter-gap.spurs-gap text { fill:var(--sas); }
 .quarter-band.emphasized.spurs-advantage { fill:var(--sas-light); opacity:.8; }
 .quarter-active-label.spurs-quarter { fill:var(--sas); }

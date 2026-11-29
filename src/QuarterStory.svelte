@@ -64,16 +64,24 @@
 
   function gapLabel(quarter) {
     // Account for both slopes across the label's width, rather than centering at the dots.
-    const bounds = drawnSeries.map(team => {
+    const boundsAt = offset => drawnSeries.map(team => {
       const point = team.values[quarter - 1];
       const next = team.values[quarter];
-      return [30, 64].map(offset => point.plotY + (next
-        ? (next.plotY - point.plotY) * offset / (x(quarter + 1) - x(quarter)) : 0));
+      return [offset, offset + 34].map(dx => point.plotY + (next
+        ? (next.plotY - point.plotY) * dx / (x(quarter + 1) - x(quarter)) : 0));
     });
     const upper = drawnSeries[0].values[quarter - 1].plotY <= drawnSeries[1].values[quarter - 1].plotY ? 0 : 1;
-    const top = Math.max(...bounds[upper]);
-    const bottom = Math.min(...bounds[1 - upper]);
-    return { y: (top + bottom) / 2, tight: bottom - top < 24 };
+    let offset = 30;
+    let bounds = boundsAt(offset);
+    const tight = Math.min(...bounds[1 - upper]) - Math.max(...bounds[upper]) < 24;
+    if (tight && quarter < 4) {
+      const shifted = boundsAt(54);
+      if (Math.min(...shifted[1 - upper]) - Math.max(...shifted[upper]) > Math.min(...bounds[1 - upper]) - Math.max(...bounds[upper])) {
+        offset = 54;
+        bounds = shifted;
+      }
+    }
+    return { x: x(quarter) + offset, y: (Math.max(...bounds[upper]) + Math.min(...bounds[1 - upper])) / 2, tight };
   }
 </script>
 <div class="chart-panel quarter-story">
@@ -110,7 +118,7 @@
       {@const label = gapLabel(quarter)}
       <g class="quarter-gap" class:spurs-gap={gap < 0} data-quarter={quarter} aria-hidden="true">
         {#if bracket}<path d="M{x(quarter) + 14} {bracket.top}h6V{bracket.bottom}h-6" />{/if}
-        <text class:tight-gap-label={label.tight} x={x(quarter) + 30} y={label.y} dominant-baseline="central">{gap > 0 ? '+' : gap < 0 ? '−' : ''}{Math.abs(gap)}</text>
+        <text class:tight-gap-label={label.tight} x={label.x} y={label.y} dominant-baseline="central">{gap > 0 ? '+' : gap < 0 ? '−' : ''}{Math.abs(gap)}</text>
       </g>
     {/each}
   </svg>
