@@ -952,7 +952,7 @@ h1,h2,h3,p {
   gap:1.25rem
 }
 
-.chapter-transition p, .chapter-transition h2 {
+.chapter-transition p, .chapter-transition h2, .takeaway-section .takeaway-question {
   font-family:'Barlow Condensed',Impact,sans-serif;
   font-size:clamp(1.75rem,3.5vw,3rem);
   line-height:1.2;
@@ -990,12 +990,7 @@ h1,h2,h3,p {
 }
 
 .takeaway-section .takeaway-question {
-  font-family:'DM Sans',Arial,sans-serif;
-  font-size:clamp(1.35rem,3vw,1.8rem);
-  font-weight:650;
-  line-height:1.25;
-  letter-spacing:normal;
-  color:var(--takeaway-strong);
+  color:var(--transition-em);
   margin:0 0 2rem
 }
 
@@ -1568,7 +1563,7 @@ h1,h2,h3,p {
   .chapter-transition {
     padding:2.8125rem 1.25rem
   }
-  .chapter-transition p, .chapter-transition h2 {
+  .chapter-transition p, .chapter-transition h2, .takeaway-section .takeaway-question {
     font-size:2rem
   }
   .takeaway-section {
