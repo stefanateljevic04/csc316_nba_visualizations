@@ -180,7 +180,7 @@
 /* (default theme paints every winner Knicks blue, incl. the Spurs' Game 3) */
 :root[data-theme="knicks"] .game-score + .game-score.winner { color:var(--sas) }
 :root[data-theme="knicks"] .game-tile { border-top:0.25rem solid transparent }
-:root[data-theme="knicks"] .game-tile:has(.game-top + .game-score.winner) { border-top-color:var(--blue) }
+:root[data-theme="knicks"] .game-tile:has(.game-top + .game-score.winner) { border-top-color:var(--orange) }
 :root[data-theme="knicks"] .game-tile:has(.game-score + .game-score.winner) { border-top-color:var(--sas-line) }
 
 /* ---------- Header logo: Knicks skyline badge replaces the ✳ glyph ---------- */
