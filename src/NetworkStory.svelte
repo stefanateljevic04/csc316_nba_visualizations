@@ -4,8 +4,8 @@
   import { topConnections, connectionShare } from './network-metrics.js';
   let { data, steps, scene = $bindable(0) } = $props();
   const teams = [
-    { id: 'NYK', city: 'New York', name: 'Knicks', color: '#175bb5', light: '#eaf0fa' },
-    { id: 'SAS', city: 'San Antonio', name: 'Spurs', color: '#636d78', light: '#eef0f2' },
+    { id: 'NYK', city: 'New York', name: 'Knicks', color: 'var(--nyk)', light: 'var(--nyk-light)' },
+    { id: 'SAS', city: 'San Antonio', name: 'Spurs', color: 'var(--sas)', light: 'var(--sas-light)' },
   ];
   const scenes = ['Shared creation', 'Repeated connections', 'Assist concentration'];
   let selectedPlayer = $state(null);

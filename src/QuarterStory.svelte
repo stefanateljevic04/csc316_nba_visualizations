@@ -9,7 +9,7 @@
   $effect(() => {
     if (scene !== previousScene) { game = scene < 2 ? 'all' : scene === 2 ? '4' : '5'; previousScene = scene; }
   });
-  const teams = [{ id: 'NYK', name: 'Knicks', color: '#175bb5' }, { id: 'SAS', name: 'Spurs', color: '#737d87' }];
+  const teams = [{ id: 'NYK', name: 'Knicks', color: 'var(--nyk)' }, { id: 'SAS', name: 'Spurs', color: 'var(--sas-line)' }];
   const x = scalePoint().domain([1, 2, 3, 4]).range([90, 550]);
   let series = $derived(teams.map(team => ({ ...team, values: [1, 2, 3, 4].map(quarter => ({
     quarter, pts: sum(data.rows.filter(row => row.team === team.id && row.quarter === quarter && (game === 'all' || row.game === +game)), row => row.pts),
@@ -62,17 +62,26 @@
     {#each [1,2,3,4] as q}<line class="quarter-axis-line" x1={x(q)} x2={x(q)} y1="310" y2="316" />{/each}
     {#each [1, 2, 3, 4] as q}<text class="axis-label" class:quarter-active-label={highlightedQuarters.includes(q)} x={x(q)} y="345" text-anchor="middle">Q{q}</text>{/each}
     {#each drawnSeries as team}
-      <path class="data-line" d={path(team.values)} stroke={team.color} stroke-dasharray={team.id === 'SAS' ? '6 5' : undefined} />
+      <path class="data-line" d={path(team.values)} style:stroke={team.color} stroke-dasharray={team.id === 'SAS' ? '6 5' : undefined} />
       {#each team.values as d}
-        <circle class="chart-dot" cx={x(d.quarter)} cy={d.plotY} r={highlightedQuarters.includes(d.quarter) ? 7 : 5} fill={team.color} />
+        <circle class="chart-dot" cx={x(d.quarter)} cy={d.plotY} r={highlightedQuarters.includes(d.quarter) ? 7 : 5} style:fill={team.color} />
       {/each}
     {/each}
     <!-- Render labels above both lines, so crossing paths cannot cover the numbers. -->
     {#each drawnSeries as team}
       {#each team.values as d}
-        <text class="point-label" x={x(d.quarter)} y={labelY(team, d)} text-anchor="middle" fill={team.color}>{d.pts}</text>
+        <text class="point-label" x={x(d.quarter)} y={labelY(team, d)} text-anchor="middle" style:fill={team.color}>{d.pts}</text>
       {/each}
     {/each}
+    {#if highlightedQuarters.includes(4)}
+      {@const nykFourth = drawnSeries[0].values[3]}
+      {@const sasFourth = drawnSeries[1].values[3]}
+      {@const gap = nykFourth.pts - sasFourth.pts}
+      <g class="q4-gap" aria-hidden="true">
+        <path d="M564 {Math.min(nykFourth.plotY, sasFourth.plotY)}h6V{Math.max(nykFourth.plotY, sasFourth.plotY)}h-6" />
+        <text x="580" y={(nykFourth.plotY + sasFourth.plotY) / 2 + 4}>{gap > 0 ? '+' : ''}{gap}</text>
+      </g>
+    {/if}
   </svg>
   <div class="quarter-performance" aria-live="polite">
     <h3 class="quarter-summary-heading">{#if game !== 'all'}Game {game},{' '}{/if}{#each performanceLabel.split(' ') as word, i}{#if i > 0}{' '}{/if}{#if /^(first|second|third|fourth|quarter)$/i.test(word)}<span class="quarter-word">{word}</span>{:else}{word}{/if}{/each}{game === 'all' ? ' totals across all five games' : ''}: <span class="quarter-performance-scores">Spurs {sas} · Knicks {nyk}</span></h3>

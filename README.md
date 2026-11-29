@@ -2,6 +2,8 @@
 
 **How did the Knicks win the 2026 NBA championship?** A scrollytelling website built with Svelte 5, D3 7, and Vite, using the team's existing visualizations and checked-in NBA datasets.
 
+The site combines the revised Prototype 2 narrative and chart layouts with the Knicks theme: badge, subway chapter numbers, jersey stripes, skyline, trophy, championship banner, and watermark. The theme is enabled by default; `?theme=default` opens the plain version for comparison. Selected Knicks assist connections turn orange while line width continues to encode assist count. The Q4 gap bracket appears in the Game 4 and Game 5 comeback scenes.
+
 ## Run the website
 
 Install **Node.js 20.19+ or 22.12+** (with npm). From the repository root:

@@ -1,0 +1,93 @@
+/* Design tokens: the single source of colour for the story.
+   These defaults reproduce the original look exactly. Alternative themes
+   (e.g. src/theme/knicks.css) override them under :root[data-theme="…"],
+   so nothing changes unless a theme is explicitly switched on. */
+:root {
+  /* Core */
+  --ink:#172a3c;
+  --paper:#f7f5ef;
+  --orange:#e46832;            /* accent: focus rings, highlights, emphasis */
+  --orange-text:var(--orange); /* orange used as text on light grounds */
+  --blue:#175bb5;              /* secondary accent: hovers, active states */
+  --muted:#64707a;
+  --border:#dcded6;
+  --header-bg:rgba(247,245,239,.96);
+
+  /* Surfaces */
+  --surface:#fffefa;
+  --surface-hover:#fff8ec;
+  --surface-band:#eceee7;
+  --surface-sunken:#f0f3ee;
+  --surface-transition:#e9ece4;
+  --panel-shadow:#182a3b0d;
+
+  /* Text levels */
+  --text-2:#59646d;
+  --text-step:#626e76;
+  --text-game-margin:#63706d;
+  --text-bridge:#65706c;
+  --text-game-meta:#69716e;
+  --text-scoreboard:#69746d;
+  --text-table:#6d777d;
+  --text-note:#727c82;
+  --text-axis:#77828a;
+  --text-faint:#7a8589;
+  --text-kicker:#7a8289;
+  --text-game-score:#7b8588;
+  --text-axis-title:#879087;
+  --text-step-count:#8a8e88;
+  --text-index:#8a918f;
+
+  /* Rules & borders */
+  --rule-strong:#ced3c9;
+  --rule-game:#d5dacd;
+  --rule-progress:#d6dcd3;
+  --rule-control:#d8dcd3;
+  --rule-panel:#dfe1d8;
+  --rule-scoreboard:#dfe3d9;
+  --rule-table:#e2e6dc;
+  --rule-details:#e3e6dc;
+
+  /* Chart furniture */
+  --grid:#e8ebe4;
+  --court-line:#e7e4d7;
+  --q4-band:#eceee8;
+  --q4-band-emph:#f3d6c3;
+  --q4-label:#b95e34;
+  --network-label:#15263e;
+  --dot-hollow:#fff;
+
+  /* Teams (data colours) */
+  --nyk:#175bb5;
+  --nyk-light:#eaf0fa;
+  --sas:#636d78;               /* network */
+  --sas-light:#eef0f2;
+  --sas-line:#737d87;          /* quarter + shooting lines */
+  --sas-player-1:#175bb5;      /* first selected Spurs player */
+  --sas-player-2:#b45324;      /* second selected Spurs player */
+
+  /* Hero (dark) */
+  --hero-bg:#183d66;
+  --hero-text:#ecf0e9;
+  --hero-court:#7590aa;
+  --hero-rival:#bac8d4;
+  --hero-score:#faede1;
+  --sticker-ink:#152a3c;
+  --sticker-shadow:#153252;
+  --accent-soft:#f5a375;
+
+  /* Chapter transitions (dark) */
+  --transition-text:#e8e9df;
+  --transition-em:#f09b6d;
+  --transition-arrow:#b3bdb9;
+
+  /* Takeaway (dark) */
+  --takeaway-bg:#193e68;
+  --takeaway-text:#f6f0e7;
+  --takeaway-kicker:#c9d5de;
+  --takeaway-accent:#f69c6b;
+  --takeaway-rule:#46617c;
+  --takeaway-body:#d3dce3;
+  --takeaway-strong:#fff0df;
+  --takeaway-muted:#bccbd8;
+}
