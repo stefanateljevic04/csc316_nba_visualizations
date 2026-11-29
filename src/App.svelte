@@ -133,7 +133,7 @@
       <header class="chapter-heading wrap">
         <p class="kicker"><span>03</span> Spurs’ Decline</p>
         <h2 id="inside-the-arc-title">Fewer two-pointers went in.</h2>
-        <p class="chapter-deck">San Antonio’s two-point shooting fell from <strong>{pct(shooting[0].pct2)} to {pct(shooting[2].pct2)}</strong>. Fox and Wembanyama also finished below their regular-season marks.</p>
+        <p class="chapter-deck">San Antonio’s two-point shooting fell from <strong>{pct(shooting[0].pct2)} to {pct(shooting[2].pct2)}</strong>. Their two leading regular-season scorers, <strong>Victor Wembanyama and De’Aaron Fox</strong>, also finished below their regular-season shooting marks.</p>
       </header>
       <div class="shooting-overview wrap"><ShootingStory data={data.shooting} /></div>
     </section>
