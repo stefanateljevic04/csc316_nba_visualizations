@@ -99,8 +99,10 @@
         </button>
       {/each}
     </div>
+    <div class="odds-chart-axes">
+      <span class="odds-y-label" aria-hidden="true">Rank / Team</span>
     <div class="odds-ranking-header" aria-hidden="true">
-      <span>Rank / Team</span><span>Implied title probability</span><span>Odds</span>
+      <span></span><span>Implied title probability</span><span>Odds</span>
     </div>
     <!-- svelte-ignore a11y_no_noninteractive_tabindex (The scrollable ranking needs keyboard access.) -->
     <div class="odds-ranking" id="odds-ranking" bind:this={rankingElement} role="region" tabindex="0" aria-busy={transitioning}
@@ -123,6 +125,7 @@
           </li>
         {/each}
       </ol>
+    </div>
     </div>
     <details class="odds-method">
       <summary>Snapshot definitions and probability calculation</summary>
