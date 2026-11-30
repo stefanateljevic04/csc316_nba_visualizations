@@ -1854,8 +1854,6 @@ h1,h2,h3,p {
   .assist-arrow-sample { flex-direction:column; gap:0; }
   .assist-arrow-sample svg { width:60px; }
 }
-.comparison-show-all { display:inline-flex; align-items:center; gap:.35rem; min-height:44px; font-size:.55rem; font-weight:650; cursor:pointer; }
-.comparison-show-all input { width:20px; height:20px; margin:0; accent-color:var(--ink); }
 .comparison-team { min-width:0; }
 .comparison-team > header { position:relative; box-sizing:border-box; border-top:3px solid var(--orange); padding:.35rem 0 1.15rem; min-height:3.2rem; display:flex; flex-wrap:wrap; align-items:baseline; gap:0 .6rem; }
 .comparison-team:last-child > header { border-color:var(--sas); }
@@ -1893,7 +1891,7 @@ h1,h2,h3,p {
   .network-comparison .player-label { font-size:18px; }
   .comparison-networks { grid-template-columns:1fr; gap:1rem; }
   .comparison-team > header { min-height:3.2rem; gap:0 .4rem; }
-  .comparison-footer p,.comparison-show-all { font-size:.65rem; }
+  .comparison-footer p { font-size:.65rem; }
   .comparison-team > header h3 { font-size:1.05rem; }
   .comparison-team > header p { font-size:.75rem; }
   .comparison-beat { min-height:6rem; }

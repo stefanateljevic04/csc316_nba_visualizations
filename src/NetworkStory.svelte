@@ -20,10 +20,8 @@
   let modeBar = $state(null);
   let headerOffset = $state(0);
   let lastStoryScene = $state(scene < EXPLORE ? scene : 0);
-  let showAll = $state(false);
   let selectedTeam = $derived(teams.find(team => team.id === selection.teamId));
   let selectedPlayer = $derived(selectedTeam ? data.teams[selectedTeam.id].nodes.find(player => player.id === selection.playerId) : null);
-  let totalConnections = $derived(teams.reduce((sum, team) => sum + data.teams[team.id].links.length, 0));
   let assistMax = $derived(max(teams.flatMap(team => data.teams[team.id].links), link => link.ast));
   let strokeWidth = $derived(scaleLinear().domain([0, assistMax]).range([0, 6]));
   let colors = $derived({
@@ -42,14 +40,12 @@
   });
   function choose(index) {
     selection = { ...empty };
-    showAll = false;
     scene = index;
     lastStoryScene = index;
   }
   function enterExplore() {
     if (!exploring) {
       lastStoryScene = scene;
-      showAll = false;
     }
     scene = EXPLORE;
   }
@@ -148,7 +144,7 @@
         <header><h3 id="comparison-{team.id}">{team.name}</h3><p>{selection.teamId === team.id ? `${surname(selectedPlayer)}’s ${selection.direction === 'made' ? 'assists made' : 'assists received'}` : metric(team.id)}</p>
           <div class="comparison-share" class:is-visible={scene === 2 && selection.teamId !== team.id} aria-hidden="true"><span style:width="{connectionShare(data.teams[team.id])*100}%" style:background={team.color}></span></div>
         </header>
-        <TeamNetwork {team} network={data.teams[team.id]} minimum={1} {strokeWidth} strokeColor={colors[team.id]} comparison {scene} {showAll}
+        <TeamNetwork {team} network={data.teams[team.id]} minimum={1} {strokeWidth} strokeColor={colors[team.id]} comparison {scene}
           pinnedId={selection.teamId === team.id ? selection.playerId : null} partnerId={selection.partnerId} direction={selection.direction}
           onselect={(id, interaction) => selectPlayer(team.id, id, interaction)} />
       </section>
@@ -169,9 +165,6 @@
         </div>
       {/each}
     </div>
-    {#if exploring && selectedPlayer}
-      <label class="comparison-show-all"><input type="checkbox" bind:checked={showAll} />Show all {totalConnections} connections</label>
-    {/if}
   </div>
   {#if selectedPlayer}
     <AssistPartners bind:this={playerDetails} team={selectedTeam} network={data.teams[selectedTeam.id]} playerId={selection.playerId}
@@ -180,7 +173,7 @@
   {/if}
   <details class="comparison-method"><summary>How connections are counted</summary>
     <p>Finals Games 1–5 · Tracked assists: Knicks {data.teams.NYK.summary.total_ast}, Spurs {data.teams.SAS.summary.total_ast}. A connection is one passer-to-scorer pair with at least one tracked assist.</p>
-    <p>The first finding shows every connection as a faint web and outlines the players with at least five assists. Repeated partnerships and Assist concentration draw only the connections they describe. In Explore players, “Show all connections” adds the rest as faded context around the selected player. In Assist concentration, the bars show each team’s five highest-assist connections as a share of all its tracked assists, on a 0–100% scale. Ties are ordered alphabetically by passer, then scorer; selecting a different tied connection would not change the percentage.</p>
+    <p>The first finding shows every connection as a faint web and outlines the players with at least five assists. Repeated partnerships and Assist concentration draw only the connections they describe. In Assist concentration, the bars show each team’s five highest-assist connections as a share of all its tracked assists, on a 0–100% scale. Ties are ordered alphabetically by passer, then scorer; selecting a different tied connection would not change the percentage.</p>
     <p>Selecting a portrait from any story view switches to Explore players and opens the player’s assist details. Hovering in a story view preserves its highlighted connections. The map draws one direction at a time; select a teammate’s group of basketballs to isolate that directed connection. Each basketball represents one assist; basketballs are grouped by teammate. Switch between assists made and received, then select a group to isolate that connection. Team totals and percentages stay fixed while a player is selected. Portrait positions are a layout, not actual locations on the court.</p>
   </details>
 </div>
