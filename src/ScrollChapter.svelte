@@ -5,6 +5,8 @@
   let graphic;
   let canStick = $state(true);
   let graphicTop = $state(132);
+  // How far (0–1) the reader has scrolled through each step, for the tracker above the chart.
+  let fills = $state([]);
   onMount(() => {
     let frame;
     const placeGraphic = () => {
@@ -44,6 +46,11 @@
         if (delta < distance) { closest = index; distance = delta; }
       });
       active = closest;
+      fills = nodes.map((node, index) => {
+        const top = node.getBoundingClientRect().top;
+        const end = nodes[index + 1]?.getBoundingClientRect().top ?? node.getBoundingClientRect().bottom;
+        return Math.min(1, Math.max(0, (target - top) / Math.max(1, end - top)));
+      });
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
     update();
@@ -85,11 +92,15 @@
       {/each}
     </div>
     <div class="sticky-graphic" class:can-stick={canStick} bind:this={graphic} style:--graphic-top="{graphicTop}px">
-      {@render children()}
-      <div class="scene-progress" aria-label="Story scene {active + 1} of {steps.length}">
-        {#each steps as step, i}<span class:current={active === i}></span>{/each}
-        <span class="scene-label">Scroll to continue ↓</span>
+      <div class="step-tracker" aria-hidden="true" style:--tracker-steps={steps.length}>
+        {#each steps as step, i}
+          <div class="step-tracker-segment" class:is-current={active === i} class:is-done={(fills[i] ?? 0) >= 1}>
+            <span class="step-tracker-label">{step.label ?? `Step ${i + 1}`}</span>
+            <span class="step-tracker-track"><span class="step-tracker-fill" style:transform="scaleX({fills[i] ?? 0})"></span></span>
+          </div>
+        {/each}
       </div>
+      {@render children()}
     </div>
   </div>
 </section>

@@ -170,9 +170,5 @@
       partnerId={selection.partnerId} direction={selection.direction}
       onpairselect={focusPair} ondirectionchange={changeDirection} onclose={closeDetail} />
   {/if}
-  <details class="comparison-method"><summary>How connections are counted</summary>
-    <p>Finals Games 1–5 · Tracked assists: Knicks {data.teams.NYK.summary.total_ast}, Spurs {data.teams.SAS.summary.total_ast}. A connection is one passer-to-scorer pair with at least one tracked assist.</p>
-    <p>The first finding shows every connection as a faint web and outlines the players with at least five assists. Repeated partnerships and Assist concentration draw only the connections they describe. In Assist concentration, the maps highlight each team’s five highest-assist connections, with their combined share of tracked assists reported above. Ties are ordered alphabetically by passer, then scorer; selecting a different tied connection would not change the percentage.</p>
-    <p>Selecting a portrait from any story view switches to Explore players and opens the player’s assist details. Hovering in a story view preserves its highlighted connections. The map draws one direction at a time; select a teammate’s group of basketballs to isolate that directed connection. Each basketball represents one assist; basketballs are grouped by teammate. Switch between assists made and received, then select a group to isolate that connection. Team totals and percentages stay fixed while a player is selected. Portrait positions are a layout, not actual locations on the court.</p>
-  </details>
+  <p class="chart-note"><span aria-hidden="true">*</span>A connection is one passer–scorer pair who linked up for at least one assist in Finals Games 1–5. Player positions are a layout, not spots on the court. <a class="chart-note-link" href="#appendix-connections">How connections are counted ↓</a></p>
 </div>

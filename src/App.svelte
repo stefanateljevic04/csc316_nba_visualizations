@@ -37,10 +37,10 @@
     {title:'Spurs assists were more concentrated.', text:'Share of assists from each team’s five strongest connections: ', emphasis:`${Math.round(connectionShare(net.SAS)*100)}% Spurs, ${Math.round(connectionShare(net.NYK)*100)}% Knicks.`, takeaway:'That broader spread may have helped New York sustain its offense.'},
   ] : []);
   let quarterSteps = $derived(data ? [
-    {title:'San Antonio owned the opening quarter.', text:'The Spurs won the first quarter in ', emphasis:'all five games.', stat:`Knicks first quarter margin: −${quarterTotals[0].SAS-quarterTotals[0].NYK}`, statSentence:true},
-    {title:'New York’s recovery started before the fourth.', text:`The Knicks gained ${quarterTotals[1].NYK-quarterTotals[1].SAS} points in Q2 and ${quarterTotals[2].NYK-quarterTotals[2].SAS} in Q3 across the series. `, emphasis:'The comeback was already underway.', stat:`Knicks second and third quarter margin: +${quarterTotals[1].NYK-quarterTotals[1].SAS+quarterTotals[2].NYK-quarterTotals[2].SAS}`, statSentence:true},
-    {title:'The fourth quarter finished the last two comebacks.', text:`Now look at the individual games. In Game 4, down ${game4.deficit_entering_q4} entering the fourth, New York outscored San Antonio ${game4.q4_nyk}–${game4.q4_sas} to win `, emphasis:game4.final.replace('-', '–')+'.', stat:`Knicks fourth quarter margin in Game 4: +${game4.q4_nyk-game4.q4_sas}`, statSentence:true},
-    {title:'Then they did it again in Game 5.', text:`Down ${game5.deficit_entering_q4} entering the fourth, the Knicks won the quarter ${game5.q4_nyk}–${game5.q4_sas} and clinched the title with a `, emphasis:game5.final.replace('-', '–')+' win.', stat:`Knicks fourth quarter margin in Game 5: +${game5.q4_nyk-game5.q4_sas}`, statSentence:true},
+    {label:'Q1', title:'San Antonio owned the opening quarter.', text:'The Spurs won the first quarter in ', emphasis:'all five games.', stat:`Knicks first quarter margin: −${quarterTotals[0].SAS-quarterTotals[0].NYK}`, statSentence:true},
+    {label:'Q2–Q3', title:'New York’s recovery started before the fourth.', text:`The Knicks gained ${quarterTotals[1].NYK-quarterTotals[1].SAS} points in Q2 and ${quarterTotals[2].NYK-quarterTotals[2].SAS} in Q3 across the series. `, emphasis:'The comeback was already underway.', stat:`Knicks second and third quarter margin: +${quarterTotals[1].NYK-quarterTotals[1].SAS+quarterTotals[2].NYK-quarterTotals[2].SAS}`, statSentence:true},
+    {label:'Game 4', title:'The fourth quarter finished the last two comebacks.', text:`Now look at the individual games. In Game 4, down ${game4.deficit_entering_q4} entering the fourth, New York outscored San Antonio ${game4.q4_nyk}–${game4.q4_sas} to win `, emphasis:game4.final.replace('-', '–')+'.', stat:`Knicks fourth quarter margin in Game 4: +${game4.q4_nyk-game4.q4_sas}`, statSentence:true},
+    {label:'Game 5', title:'Then they did it again in Game 5.', text:`Down ${game5.deficit_entering_q4} entering the fourth, the Knicks won the quarter ${game5.q4_nyk}–${game5.q4_sas} and clinched the title with a `, emphasis:game5.final.replace('-', '–')+' win.', stat:`Knicks fourth quarter margin in Game 5: +${game5.q4_nyk-game5.q4_sas}`, statSentence:true},
   ] : []);
 
 
@@ -59,10 +59,16 @@
       chapter = current;
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+    const openAppendix = event => {
+      const link = event.target.closest?.('a[href^="#appendix-"]');
+      const target = link && document.getElementById(link.getAttribute('href').slice(1));
+      if (target?.tagName === 'DETAILS') target.open = true;
+    };
+    document.addEventListener('click', openAppendix);
     window.addEventListener('scroll', schedule, {passive:true});
     window.addEventListener('resize', schedule);
     update();
-    return () => { request.abort(); window.removeEventListener('scroll', schedule); window.removeEventListener('resize', schedule); cancelAnimationFrame(frame); };
+    return () => { request.abort(); document.removeEventListener('click', openAppendix); window.removeEventListener('scroll', schedule); window.removeEventListener('resize', schedule); cancelAnimationFrame(frame); };
   });
 </script>
 
@@ -84,12 +90,16 @@
 
       <p class="opening-transition">First, look at what people expected.</p>
     </div>
-    <div class="hero-graphic" aria-label="New York versus San Antonio Finals series result">
+    <div class="hero-column">
+    <a class="hero-graphic" href="#playmaking" aria-label="New York beat San Antonio {data ? nykWins : '—'}–{data ? sasWins : '—'} in the Finals. Scroll to find out how: jump to Knicks’ Chemistry">
       <svg class="hero-court" viewBox="0 0 600 660" aria-hidden="true"><defs><pattern id="court-grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="currentColor" stroke-width=".5" /></pattern></defs><rect width="600" height="660" fill="url(#court-grid)" /><g fill="none" stroke="currentColor" stroke-width="1.5"><rect x="35" y="35" width="530" height="590" rx="2" /><path d="M35 330H565 M200 35V180H400V35 M200 625V480H400V625" /><circle cx="300" cy="330" r="72" /><circle cx="300" cy="180" r="55" /><circle cx="300" cy="480" r="55" /><path d="M68 35V120A232 232 0 0 0 532 120V35 M68 625V540A232 232 0 0 1 532 540V625" /></g></svg>
       <div class="hero-graphic-top"><span>THE FINALS</span><span>2026</span></div>
       <div class="series-result"><span class="series-team">NEW YORK KNICKS</span><div class="series-numbers">{data ? nykWins : '—'}<span>–</span>{data ? sasWins : '—'}</div><span class="series-team rival">SAN ANTONIO SPURS</span></div>
-      <div class="hero-graphic-bottom"><span>KNICKS 4 WINS.<br />SPURS 1.</span><span class="graphic-arrow">↘</span></div>
+      <div class="hero-graphic-bottom"><span>KNICKS 4 WINS.<br />SPURS 1.</span></div>
       <span class="hero-sticker">NEW YORK.<br />NBA<br />CHAMPIONS.</span>
+      <span class="hero-hover" aria-hidden="true"><span>Scroll to find out <span class="hero-hover-arrow">↓</span></span></span>
+    </a>
+    <p class="hero-cta" aria-hidden="true">Scroll to find out! <span>↓</span></p>
     </div>
   </section>
 
@@ -169,12 +179,34 @@
           </ul>
         </div>
       </div>
-      <details class="source-notes">
-        <summary>Dataset notes</summary>
-        {#each [data.network, data.quarters, data.shooting] as dataset}<p>{dataset.meta.notes}</p>{/each}
-        <p><strong>Championship odds:</strong> {oddsReference.method}</p>
-        {#each oddsReference.checkpoints as snapshot}<p><strong>{snapshot.label} · {snapshot.date_label}:</strong> {snapshot.source_note}</p>{/each}
-      </details>
+      <div class="closer-look" aria-labelledby="closer-look-title">
+        <h2 id="closer-look-title">A Closer Look</h2>
+        <details id="appendix-odds" class="source-notes">
+          <summary>How the championship odds became probabilities</summary>
+          <p>Each checkpoint uses one matched BetMGM table or column for every team shown.
+            For positive American odds, implied probability = 100 ÷ (odds + 100).
+            For negative odds, it is |odds| ÷ (|odds| + 100).
+            Percentages include bookmaker margin, so the field can sum to more than 100%.
+            They are market prices, rounded to one decimal place.</p>
+          <p>The field narrows from 30 teams to 16 to 2. These snapshots describe expectations at each stage;
+            they do not measure why a team won. Equal prices share a rank.</p>
+        </details>
+        <details id="appendix-connections" class="source-notes">
+          <summary>How passing connections are counted</summary>
+          <p>Finals Games 1–5 · Tracked assists: Knicks {net.NYK.summary.total_ast}, Spurs {net.SAS.summary.total_ast}. A connection is one passer-to-scorer pair with at least one tracked assist.</p>
+          <p>The first finding shows every connection as a faint web and outlines the players with at least five assists. Repeated partnerships and Assist concentration draw only the connections they describe. In Assist concentration, the maps highlight each team’s five highest-assist connections, with their combined share of tracked assists reported above. Ties are ordered alphabetically by passer, then scorer; selecting a different tied connection would not change the percentage.</p>
+        </details>
+        <details id="appendix-explore" class="source-notes">
+          <summary>How the Explore players view works</summary>
+          <p>Selecting a portrait from any story view switches to Explore players and opens the player’s assist details. Hovering in a story view preserves its highlighted connections. The map draws one direction at a time; select a teammate’s group of basketballs to isolate that directed connection. Each basketball represents one assist; basketballs are grouped by teammate. Switch between assists made and received, then select a group to isolate that connection. Team totals and percentages stay fixed while a player is selected. Portrait positions are a layout, not actual locations on the court.</p>
+        </details>
+        <details class="source-notes">
+          <summary>Dataset notes</summary>
+          {#each [data.network, data.quarters, data.shooting] as dataset}<p>{dataset.meta.notes}</p>{/each}
+          <p><strong>Championship odds:</strong> {oddsReference.method}</p>
+          {#each oddsReference.checkpoints as snapshot}<p><strong>{snapshot.label} · {snapshot.date_label}:</strong> {snapshot.source_note}</p>{/each}
+        </details>
+      </div>
     </section>
   {/if}
 </main>
