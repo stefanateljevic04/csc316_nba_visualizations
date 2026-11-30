@@ -131,7 +131,7 @@
       <div class="comparison-story-copy">
         {#each steps.slice(0, scenes.length) as finding, i}
           <h3 class:is-active={scene === i}>{finding.title}</h3>
-          <p class:is-active={scene === i}>{finding.text}{#if finding.emphasis}<strong>{finding.emphasis}</strong>{finding.tail ?? ''}{/if}</p>
+          <p class:is-active={scene === i}>{finding.text}{#if finding.emphasis}<strong>{finding.emphasis}</strong>{finding.tail ?? ''}{/if}{#if finding.takeaway}<span class="comparison-takeaway">{finding.takeaway}</span>{/if}</p>
         {/each}
       </div>
       <div class="comparison-story-actions" role="group" aria-label="Finding navigation">

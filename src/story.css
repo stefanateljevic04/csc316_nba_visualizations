@@ -1827,6 +1827,7 @@ h1,h2,h3,p {
 .comparison-story-copy { display:grid; }
 .comparison-story-copy > h3 { grid-area:1 / 1; }
 .comparison-story-copy > p { grid-area:2 / 1; }
+.comparison-takeaway { display:block; margin-top:.35rem; }
 .comparison-story-copy > :not(.is-active) { visibility:hidden; }
 .comparison-networks { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.6rem; }
 .comparison-footer { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.2rem 1rem; border-top:1px solid var(--border); margin-top:.4rem; padding-top:.35rem; }

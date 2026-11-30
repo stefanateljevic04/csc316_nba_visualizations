@@ -32,9 +32,9 @@
   let game4 = $derived(data?.quarters.annotations.find(d => d.game === 4));
   let game5 = $derived(data?.quarters.annotations.find(d => d.game === 5));
   let networkSteps = $derived(data ? [
-    {title:'More Knicks shared the playmaking.', text:'Players with at least five assists: ', emphasis:`${net.NYK.summary.players_5plus_ast} Knicks, ${net.SAS.summary.players_5plus_ast} Spurs.`},
-    {title:'San Antonio repeated its strongest connections.', text:'Fox and Castle each assisted Wembanyama ', emphasis:'10 times.', tail:' No Knicks pair produced more than six assists.'},
-    {title:'Spurs assists were more concentrated.', text:'Share of assists from each team’s five strongest connections: ', emphasis:`${Math.round(connectionShare(net.SAS)*100)}% Spurs, ${Math.round(connectionShare(net.NYK)*100)}% Knicks.`},
+    {title:'More Knicks shared the playmaking.', text:'Players with at least five assists: ', emphasis:`${net.NYK.summary.players_5plus_ast} Knicks, ${net.SAS.summary.players_5plus_ast} Spurs.`, takeaway:'More playmakers gave New York more ways to set up a basket.'},
+    {title:'San Antonio repeated its strongest connections.', text:'Fox and Castle each assisted Wembanyama ', emphasis:'10 times.', tail:' No Knicks pair produced more than six assists.', takeaway:'The Knicks had more partnerships they could turn to for a basket.'},
+    {title:'Spurs assists were more concentrated.', text:'Share of assists from each team’s five strongest connections: ', emphasis:`${Math.round(connectionShare(net.SAS)*100)}% Spurs, ${Math.round(connectionShare(net.NYK)*100)}% Knicks.`, takeaway:'That broader spread may have helped New York sustain its offense.'},
   ] : []);
   let quarterSteps = $derived(data ? [
     {title:'San Antonio owned the opening quarter.', text:'The Spurs won the first quarter in ', emphasis:'all five games.', stat:`Knicks first quarter margin: −${quarterTotals[0].SAS-quarterTotals[0].NYK}`, statSentence:true},
