@@ -93,9 +93,4 @@
   <ShotChart shots={filteredShots} shotData={shots} details={shotDetails} available={shots != null} stageLabel={filterLabel(selectedStage)} focusOpponent={selectedStage === 'Regular Season' ? 'NYK' : null}
     title={activePanel.id === 'team' ? 'Where the Spurs took their two-point shots' : `Where ${activePanel.name} took his two-point shots`} />
   </div>
-  <details class="data-details shooting-data-table">
-    <summary>View shooting percentages & sample sizes</summary>
-    <p class="shooting-sample-note">Finals figures cover five games.</p>
-    <div class="table-scroll"><table><caption>Two-point makes / attempts (percentage)</caption><thead><tr><th scope="col">Team / player</th>{#each data.stages as stage}<th scope="col">{stageLabel(stage)}</th>{/each}</tr></thead><tbody>{#each panels as panel}<tr><th scope="row">{panel.name}</th>{#each panel.rows as row}<td>{row.fgm2} / {row.fga2} ({pct(row.pct2)})</td>{/each}</tr>{/each}</tbody></table></div>
-  </details>
 </div>

@@ -1964,7 +1964,6 @@ h1,h2,h3,p {
 .shooting-small-value.is-finals { fill:#fff; font-weight:700; }
 .shooting-small-stage.is-finals { fill:var(--sas); font-weight:750; }
 .shooting-small-dot.is-finals { fill:var(--sas); stroke-width:2.5; }
-.shooting-data-table { margin-top:.8rem; }
 /* Linked dashboard: the stage filter and the three slope panels form a column on the left that
    filters the shot chart on the right. */
 .shooting-stage-filter { display:flex; justify-content:center; }
