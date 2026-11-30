@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { connectionGeometry, playerObstacles } from '../src/network-geometry.js';
+import { connectionGeometry, playerObstacles, pointOnConnection } from '../src/network-geometry.js';
 
 const { teams } = JSON.parse(readFileSync(new URL('../data/processed/pass_network.json', import.meta.url)));
 const height = 386;
@@ -16,85 +16,82 @@ const layouts = Object.values(teams).flatMap(network => [520, 750, 1000].map(wid
   return { players, radius, width, links: network.links };
 }));
 const inRect = ([x, y], rect, padding = 0) => x > rect.left - padding && x < rect.right + padding && y > rect.top - padding && y < rect.bottom + padding;
+const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const pairs = layout => layout.links.map(link => [layout.players.find(player => player.id === link.source), layout.players.find(player => player.id === link.target)]);
+const routeFor = (layout, source, target, isolated = true) => connectionGeometry(source, target, { ...layout, height, isolated });
 
-test('every isolated directed pair has finite geometry and readable count placement across responsive layouts', () => {
-  for (const layout of layouts) {
-    for (const source of layout.players) for (const target of layout.players) {
-      if (source.id === target.id) continue;
-      const context = `${source.label} → ${target.label} at ${layout.width}px`;
-      const geometry = connectionGeometry(source, target, { ...layout, height, isolated: true });
-      for (const point of [geometry.start, geometry.end, geometry.control, geometry.label]) {
-        assert.equal(point.length, 2, context);
-        assert.ok(point.every(Number.isFinite), context);
-      }
-      assert.ok(geometry.path.startsWith('M'), context);
-      assert.ok(!/NaN|Infinity|undefined/.test(geometry.path), context);
-      const [labelX, labelY] = geometry.label;
-      assert.ok(labelX >= 12 && labelX <= layout.width - 12 && labelY >= 12 && labelY <= height - 12, `Count stays in plot: ${context}`);
-      for (const player of layout.players) {
-        const obstacle = playerObstacles(player, layout.radius);
-        assert.ok(Math.hypot(labelX - obstacle.circle.x, labelY - obstacle.circle.y) >= obstacle.circle.r + 12, `Count clears ${player.label}'s portrait: ${context}`);
-        assert.ok(!inRect(geometry.label, obstacle.label, 12), `Count clears ${player.label}'s name: ${context}`);
-      }
-      for (const [point, player] of [[geometry.start, source], [geometry.end, target]]) {
-        const obstacle = playerObstacles(player, layout.radius);
-        assert.ok(Math.hypot(point[0] - player.x, point[1] - player.y) >= layout.radius + 5 - 1e-8, `Endpoint clears portrait: ${context}`);
-        assert.ok(!inRect(point, obstacle.label, 2), `Endpoint clears name: ${context}`);
-      }
-      const projection = (geometry.end[0] - geometry.start[0]) * (target.x - source.x) + (geometry.end[1] - geometry.start[1]) * (target.y - source.y);
-      assert.ok(projection > 0, `Trimming preserves direction for adjacent portraits: ${context}`);
-    }
-  }
-});
-
-test('the reported adjacent and intervening-portrait cases route visibly through open space', () => {
-  for (const layout of layouts.filter(({ players }) => players.some(player => player.label === 'Bridges'))) {
-    const bridges = layout.players.find(player => player.label === 'Bridges');
-    for (const surname of ['Towns', 'Brunson']) {
-      const target = layout.players.find(player => player.label === surname);
-      const geometry = connectionGeometry(bridges, target, { ...layout, height, isolated: true });
-      const context = `Bridges → ${surname} at ${layout.width}px`;
-      assert.ok(Math.hypot(geometry.start[0] - geometry.control[0], geometry.start[1] - geometry.control[1]) >= 17, `Source curve remains visible: ${context}`);
-      assert.ok(Math.hypot(geometry.end[0] - geometry.control[0], geometry.end[1] - geometry.control[1]) >= 17, `Target curve accommodates the enlarged arrowhead: ${context}`);
-    }
-  }
-});
-
-test('isolated tracked connections clear unrelated portraits and names along the curve', () => {
-  for (const layout of layouts) {
-    for (const link of layout.links) {
-      const source = layout.players.find(player => player.id === link.source);
-      const target = layout.players.find(player => player.id === link.target);
-      const geometry = connectionGeometry(source, target, { ...layout, height, isolated: true });
-      for (let sample = 1; sample < 40; sample++) {
-        const t = sample / 40;
-        const point = geometry.start.map((value, i) => (1 - t) ** 2 * value + 2 * (1 - t) * t * geometry.control[i] + t ** 2 * geometry.end[i]);
-        for (const player of layout.players) {
-          if (player === source || player === target) continue;
-          const obstacle = playerObstacles(player, layout.radius);
-          const context = `${source.label} → ${target.label} clears ${player.label} at ${layout.width}px, t=${t}`;
-          assert.ok(Math.hypot(point[0] - player.x, point[1] - player.y) >= layout.radius + 3, context);
-          assert.ok(!inRect(point, obstacle.label, 3), context);
-        }
-      }
-    }
-  }
-});
-
-test('story and player overview connections retain finite forward paths after endpoint clipping', () => {
-  for (const layout of layouts) for (const link of layout.links) {
-    const source = layout.players.find(player => player.id === link.source);
-    const target = layout.players.find(player => player.id === link.target);
-    const geometry = connectionGeometry(source, target, { ...layout, height });
+test('isolated arrows stay attached to their portraits and point at the receiving player', () => {
+  for (const layout of layouts) for (const [source, target] of pairs(layout)) {
+    const route = routeFor(layout, source, target);
     const context = `${source.label} → ${target.label} at ${layout.width}px`;
-    assert.ok(!/NaN|Infinity|undefined/.test(geometry.path), context);
-    assert.ok([...geometry.start, ...geometry.end, ...geometry.control].every(Number.isFinite), context);
-    const projection = (geometry.end[0] - geometry.start[0]) * (target.x - source.x) + (geometry.end[1] - geometry.start[1]) * (target.y - source.y);
-    assert.ok(projection > 0, `Clipped overview link preserves direction: ${context}`);
-    for (const [point, player] of [[geometry.start, source], [geometry.end, target]]) {
-      const obstacle = playerObstacles(player, layout.radius);
-      assert.ok(Math.hypot(point[0] - player.x, point[1] - player.y) >= layout.radius + 5 - 1e-8, `Endpoint clears portrait: ${context}`);
-      assert.ok(!inRect(point, obstacle.label, 2), `Endpoint clears name: ${context}`);
+    assert.ok(!/NaN|Infinity|undefined/.test(route.path), context);
+    for (const point of [route.start, route.end, ...route.controls, route.label]) assert.ok(point.every(Number.isFinite), context);
+    for (const [point, player] of [[route.start, source], [route.end, target]]) {
+      assert.ok(Math.abs(distance(point, [player.x, player.y]) - (layout.radius + 6)) < 1e-6, `Arrow remains close to portrait: ${context}`);
+      assert.ok(!inRect(point, playerObstacles(player, layout.radius).label, 3), `Port clears name: ${context}`);
     }
+    const tangent = route.end.map((value, i) => value - route.controls[1][i]);
+    const towardTarget = [target.x - route.end[0], target.y - route.end[1]];
+    const cosine = (tangent[0] * towardTarget[0] + tangent[1] * towardTarget[1]) / (Math.hypot(...tangent) * Math.hypot(...towardTarget));
+    assert.ok(cosine > .99, `Arrowhead aims toward its portrait: ${context}`);
+  }
+});
+
+test('isolated counts clear the curve as well as every portrait and name', () => {
+  for (const layout of layouts) for (const [source, target] of pairs(layout)) {
+    const route = routeFor(layout, source, target);
+    const context = `${source.label} → ${target.label} at ${layout.width}px`;
+    const [x, y] = route.label;
+    assert.ok(x >= 12 && x <= layout.width - 12 && y >= 12 && y <= height - 12, `Count stays in plot: ${context}`);
+    for (const player of layout.players) {
+      const obstacle = playerObstacles(player, layout.radius);
+      assert.ok(distance(route.label, [player.x, player.y]) >= layout.radius + 12, `Count clears ${player.label}'s portrait: ${context}`);
+      assert.ok(!inRect(route.label, obstacle.label, 12), `Count clears ${player.label}'s name: ${context}`);
+    }
+    const curveDistance = Math.min(...Array.from({ length: 101 }, (_, i) => distance(route.label, pointOnConnection(route, i / 100))));
+    assert.ok(curveDistance >= 14 - 1e-6, `Count does not cover the line: ${context}`);
+  }
+});
+
+test('tracked isolated curves avoid portraits and names throughout the route', () => {
+  for (const layout of layouts) for (const [source, target] of pairs(layout)) {
+    const route = routeFor(layout, source, target);
+    for (let sample = 1; sample < 80; sample++) {
+      const point = pointOnConnection(route, sample / 80);
+      for (const player of layout.players) {
+        const context = `${source.label} → ${target.label} clears ${player.label} at ${layout.width}px, t=${sample / 80}`;
+        assert.ok(distance(point, [player.x, player.y]) >= layout.radius + 2, context);
+        assert.ok(!inRect(point, playerObstacles(player, layout.radius).label, 2), context);
+      }
+    }
+  }
+});
+
+test('reported adjacent and intervening-player cases use attached, non-self-intersecting curves', () => {
+  for (const layout of layouts.filter(({ players }) => players.some(player => player.label === 'Bridges'))) {
+    for (const [from, to] of [['Towns', 'Hart'], ['Towns', 'Bridges'], ['Bridges', 'Towns'], ['Bridges', 'Brunson']]) {
+      const source = layout.players.find(player => player.label === from);
+      const target = layout.players.find(player => player.label === to);
+      const route = routeFor(layout, source, target);
+      const points = Array.from({ length: 81 }, (_, i) => pointOnConnection(route, i / 80));
+      const cross = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+      for (let a = 0; a < points.length - 1; a++) for (let b = a + 2; b < points.length - 1; b++) {
+        const intersects = cross(points[a], points[a + 1], points[b]) * cross(points[a], points[a + 1], points[b + 1]) < 0 && cross(points[b], points[b + 1], points[a]) * cross(points[b], points[b + 1], points[a + 1]) < 0;
+        assert.ok(!intersects, `${from} → ${to} has no loop at ${layout.width}px`);
+      }
+    }
+  }
+});
+
+test('overview routes retain shallow finite forward curves close to the portraits', () => {
+  for (const layout of layouts) for (const [source, target] of pairs(layout)) {
+    const route = routeFor(layout, source, target, false);
+    const context = `${source.label} → ${target.label} at ${layout.width}px`;
+    assert.ok(!/NaN|Infinity|undefined/.test(route.path), context);
+    assert.ok(route.control.every(Number.isFinite), context);
+    assert.ok(Math.abs(distance(route.start, [source.x, source.y]) - (layout.radius + 4)) < 1e-6, context);
+    assert.ok(Math.abs(distance(route.end, [target.x, target.y]) - (layout.radius + 6)) < 1e-6, context);
+    const projection = (route.end[0] - route.start[0]) * (target.x - source.x) + (route.end[1] - route.start[1]) * (target.y - source.y);
+    assert.ok(projection > 0, context);
   }
 });

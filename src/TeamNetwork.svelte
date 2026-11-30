@@ -103,13 +103,13 @@
     <svg viewBox="0 0 {width} {height}" role="group" aria-label="{team.city} {team.name} directed assist network">
       <defs>
         {#each strengths as strength}
-        <marker id="{team.id}-arrow-{strength}" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12"
-          viewBox="0 0 12 12" refX="12" refY="6" orient="auto">
-          <path class="arrowhead" style:fill={strokeColor?.(strength) ?? team.color} d="M0 0 L12 6 L0 12 Z" />
+        <marker id="{team.id}-arrow-{strength}" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10"
+          viewBox="0 0 10 10" refX="10" refY="5" orient="auto">
+          <path class="arrowhead" style:fill={strokeColor?.(strength) ?? team.color} d="M0 0 L10 5 L0 10 Z" />
         </marker>
         {/each}
-        <marker id="{team.id}-arrow-isolated" markerUnits="userSpaceOnUse" markerWidth="15" markerHeight="14" viewBox="0 0 15 14" refX="15" refY="7" orient="auto">
-          <path style:fill={team.id === 'NYK' ? 'var(--orange-text)' : 'var(--sas)'} d="M0 0 L15 7 L0 14 Z" />
+        <marker id="{team.id}-arrow-isolated" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" viewBox="0 0 12 10" refX="12" refY="5" orient="auto">
+          <path style:fill={team.id === 'NYK' ? 'var(--orange-text)' : 'var(--sas)'} d="M0 0 L12 5 L0 10 Z" />
         </marker>
         {#each players as player (player.id)}
           <clipPath id="{team.id}-portrait-{player.id}">
@@ -141,8 +141,7 @@
             <title>{byId.get(link.source).name} → {byId.get(link.target).name}: {`${link.ast} ${link.ast === 1 ? 'assist' : 'assists'}`}</title>
           </path>
           {#if comparison && ((!active && storyLink(link)) || (pinnedId != null && partnerId != null && highlighted))}
-            {#if isolated}<rect class="comparison-count-badge" x={route.label[0] - 18} y={route.label[1] - 14} width="36" height="28" rx="8" />{/if}
-            <text class="comparison-edge-count" style:fill={color} x={route.label[0]} y={route.label[1]} text-anchor="middle" dominant-baseline="central">{link.ast}</text>
+            <text class="comparison-edge-count" class:isolated-count={isolated} style:fill={color} x={route.label[0]} y={route.label[1]} text-anchor="middle" dominant-baseline="central">{link.ast}</text>
           {/if}
         {/each}
       </g>

@@ -7,29 +7,12 @@ export function playerObstacles(player, radius, labelFontSize = 18) {
   };
 }
 
-function outsidePlayer(player, control, radius, padding) {
-  const dx = control[0] - player.x, dy = control[1] - player.y;
-  const length = Math.hypot(dx, dy) || 1;
-  const ux = dx / length, uy = dy / length;
-  const box = playerObstacles(player, radius).label;
-  let near = -Infinity, far = Infinity;
-  for (const [position, delta, low, high] of [
-    [player.x, ux, box.left - padding, box.right + padding],
-    [player.y, uy, box.top - padding, box.bottom + padding],
-  ]) {
-    if (Math.abs(delta) < 1e-8) {
-      if (position < low || position > high) { far = -Infinity; break; }
-    } else {
-      const a = (low - position) / delta, b = (high - position) / delta;
-      near = Math.max(near, Math.min(a, b));
-      far = Math.min(far, Math.max(a, b));
-    }
-  }
-  const distance = Math.max(radius + padding, far >= Math.max(0, near) ? far : 0);
-  return [player.x + ux * distance, player.y + uy * distance];
+export function pointOnConnection(route, t) {
+  const { start, end, control, controls } = route;
+  return start.map((value, i) => controls
+    ? (1 - t) ** 3 * value + 3 * (1 - t) ** 2 * t * controls[0][i] + 3 * (1 - t) * t ** 2 * controls[1][i] + t ** 3 * end[i]
+    : (1 - t) ** 2 * value + 2 * (1 - t) * t * control[i] + t ** 2 * end[i]);
 }
-
-const point = (start, control, end, t) => start.map((value, i) => (1 - t) ** 2 * value + 2 * (1 - t) * t * control[i] + t ** 2 * end[i]);
 function collision([x, y], obstacles, padding) {
   return obstacles.some(({ circle, label }) =>
     Math.hypot(x - circle.x, y - circle.y) < circle.r + padding ||
@@ -43,26 +26,57 @@ export function connectionGeometry(source, target, { width, height = 386, radius
   const bend = Math.min(length * .19, 47);
   const normal = [-dy / length, dx / length];
   const obstacles = players.map(player => playerObstacles(player, radius));
-  const controls = isolated
-    ? [0, 30, -30, 60, -60].map(offset => [width / 2 + normal[0] * offset, height / 2 + normal[1] * offset])
-    : [[midpoint[0] + normal[0] * bend, midpoint[1] + normal[1] * bend],
-      ...[30, -30, 0].map(offset => [width / 2 + normal[0] * offset, height / 2 + normal[1] * offset])];
-  let best;
-  for (const [index, control] of controls.entries()) {
-    const start = outsidePlayer(source, control, radius, 5);
-    const end = outsidePlayer(target, control, radius, 10);
-    const labelCandidates = [.5, .4, .6, .3, .7].map(t => point(start, control, end, t));
-    const label = labelCandidates.find(candidate => !collision(candidate, obstacles, 22)) ?? labelCandidates[0];
-    let score = collision(label, obstacles, 22) ? 1000 : 0;
-    // Keep enough visible curve for the arrowhead after clipping nearby names.
-    if (Math.hypot(start[0] - control[0], start[1] - control[1]) < 17 || Math.hypot(end[0] - control[0], end[1] - control[1]) < 17) score += 10000;
-    if ((end[0] - start[0]) * dx + (end[1] - start[1]) * dy <= 0) score += 100000;
-    if (isolated) {
-      for (let t = .02; t < 1; t += .02) if (collision(point(start, control, end, t), obstacles, 3)) score += 100;
-    }
-    score += Math.hypot(control[0] - midpoint[0], control[1] - midpoint[1]) * .01;
-    if (!isolated) score += index * 10;
-    if (!best || score < best.score) best = { start, end, control, label, score, path: `M ${start} Q ${control} ${end}` };
+  if (!isolated) {
+    // Keep the original, shallow web in overview and narrative views.
+    const control = [midpoint[0] + normal[0] * bend, midpoint[1] + normal[1] * bend];
+    const inset = (player, padding) => {
+      const x = control[0] - player.x, y = control[1] - player.y, distance = Math.hypot(x, y);
+      return [player.x + x / distance * (radius + padding), player.y + y / distance * (radius + padding)];
+    };
+    const start = inset(source, 4), end = inset(target, 6);
+    const route = { start, end, control, path: `M ${start} Q ${control} ${end}` };
+    route.label = [.5, .4, .6, .3, .7].map(t => pointOnConnection(route, t)).find(p => !collision(p, obstacles, 20)) ?? pointOnConnection(route, .5);
+    return route;
   }
-  return best;
+
+  // Ports stay next to the face; cubic tangents point into the recipient.
+  const ports = player => Array.from({ length: 12 }, (_, i) => {
+    const angle = i * Math.PI / 6;
+    const unit = [Math.cos(angle), Math.sin(angle)];
+    return { unit, point: [player.x + unit[0] * (radius + 6), player.y + unit[1] * (radius + 6)] };
+  }).filter(port => !collision(port.point, obstacles, 3));
+  const candidates = [];
+  for (const a of ports(source)) for (const b of ports(target)) for (const factor of [.22, .4, .65]) {
+    const handle = Math.min(100, Math.max(24, length * factor));
+    const controls = [a.point.map((v, i) => v + a.unit[i] * handle), b.point.map((v, i) => v + b.unit[i] * handle)];
+    const route = { start: a.point, end: b.point, controls };
+    const samples = Array.from({ length: 41 }, (_, i) => pointOnConnection(route, i / 40));
+    let score = 0;
+    for (let i = 1; i < samples.length; i++) {
+      score += Math.hypot(samples[i][0] - samples[i - 1][0], samples[i][1] - samples[i - 1][1]);
+      if (collision(samples[i], obstacles, 3)) score += 100000;
+      if (samples[i][0] < 5 || samples[i][0] > width - 5 || samples[i][1] < 5 || samples[i][1] > height - 5) score += 100000;
+    }
+    // Penalize tight reversals instead of accepting a hook near an arrow tip.
+    for (let i = 2; i < samples.length; i++) {
+      const u = [samples[i - 1][0] - samples[i - 2][0], samples[i - 1][1] - samples[i - 2][1]];
+      const v = [samples[i][0] - samples[i - 1][0], samples[i][1] - samples[i - 1][1]];
+      const angle = Math.acos(Math.max(-1, Math.min(1, (u[0] * v[0] + u[1] * v[1]) / (Math.hypot(...u) * Math.hypot(...v) || 1))));
+      score += angle * angle * 30;
+    }
+    candidates.push({ ...route, samples, score, path: `M ${a.point} C ${controls[0]} ${controls[1]} ${b.point}` });
+  }
+  candidates.sort((a, b) => a.score - b.score);
+  for (const route of candidates) {
+    for (const t of [.5, .4, .6, .3, .7]) for (const offset of [20, -20, 26, -26, 32, -32]) {
+      const p = pointOnConnection(route, t), next = pointOnConnection(route, t + .01);
+      const tx = next[0] - p[0], ty = next[1] - p[1], magnitude = Math.hypot(tx, ty) || 1;
+      const label = [p[0] - ty / magnitude * offset, p[1] + tx / magnitude * offset];
+      if (collision(label, obstacles, 22) || label[0] < 22 || label[0] > width - 22 || label[1] < 14 || label[1] > height - 14) continue;
+      if (route.samples.some(sample => Math.hypot(sample[0] - label[0], sample[1] - label[1]) < 16)) continue;
+      return { ...route, label };
+    }
+  }
+  const route = candidates[0];
+  return { ...route, label: pointOnConnection(route, .5) };
 }
