@@ -36,7 +36,7 @@
 </script>
 
 <figure class="shooting-shots" aria-labelledby="shooting-shots-title">
-  <h3 id="shooting-shots-title">{title}</h3>
+  <h3 id="shooting-shots-title" aria-describedby={focusOpponent ? 'shooting-matchup-note' : undefined}>{title}{focusOpponent ? '*' : ''}</h3>
   {#if available}
     <p class="shooting-shots-status" aria-live="polite">{stageLabel}{focusOpponent ? ' vs Knicks' : ''}: {layers.focus.length.toLocaleString()} two-point attempts, <strong class="shot-made-text">{made.toLocaleString()} made</strong> and <strong class="shot-missed-text">{(layers.focus.length - made).toLocaleString()} missed</strong>.</p>
     <div class="shooting-shots-legend" aria-hidden="true">
@@ -82,7 +82,10 @@
       </div>
     {/if}
     </div>
-    <p class="shooting-sample-note">Each mark is one two-point attempt, placed at its NBA.com shot-chart location. {focusOpponent ? 'Only coloured shots against the Knicks can be explored; grey marks show other opponents.' : 'Hover over a mark for its shot type, game, and game time.'} Shot-clock times are not published per shot, so they are not shown.</p>
+    <p class="shooting-sample-note">Each mark is one two-point attempt, placed at its NBA.com shot-chart location. Hover over a {focusOpponent ? 'coloured ' : ''}mark for its shot type, game, and game time. Shot-clock times are not published per shot, so they are not shown.</p>
+    {#if focusOpponent}
+      <p id="shooting-matchup-note" class="shooting-sample-note shooting-matchup-note">* Spurs vs Knicks games emphasized. All other games greyed out.</p>
+    {/if}
   {:else}
     <p class="shooting-sample-note">Shot locations are not built yet. Run <code>python -m pipeline.extract</code>, then <code>python -m pipeline.transform</code>.</p>
   {/if}

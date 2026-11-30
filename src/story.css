@@ -2019,6 +2019,7 @@ h1,h2,h3,p {
 .shot-made-text { color:color-mix(in srgb,var(--shot-made) 80%,#000); background:color-mix(in srgb,var(--shot-made) 12%,transparent); }
 .shot-missed-text { color:color-mix(in srgb,var(--shot-missed) 80%,#000); background:color-mix(in srgb,var(--shot-missed) 12%,transparent); }
 .shooting-shots .shooting-sample-note { text-align:center; }
+.shooting-shots .shooting-matchup-note { text-align:left; }
 @media(max-width:1050px) {
   .shooting-dashboard { grid-template-columns:1fr; }
   .shooting-sidebar { contain:none; }
