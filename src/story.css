@@ -1809,7 +1809,7 @@ h1,h2,h3,p {
 .comparison-controls button[aria-pressed=true] { background:var(--ink); color:var(--paper); border-color:var(--ink); }
 .comparison-view { display:inline-flex; align-items:center; gap:.4rem; }
 .comparison-modebar { position:sticky; top:var(--assist-header-offset,0px); z-index:10; display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:10px 20px; padding:12px 6px; margin-bottom:14px; border-top:3px solid var(--orange); background:var(--surface); box-shadow:0 5px 0 var(--surface); }
-.comparison-chart-title { margin:0; font-family:'DM Sans',Arial,sans-serif; font-size:20px; font-weight:650; text-align:center; }
+.comparison-chart-title { margin:0; font-family:'DM Sans',Arial,sans-serif; font-size:26px; font-weight:650; text-align:center; }
 .comparison-modebar > button { justify-self:end; }
 @media(max-width:759px) {
   .comparison-modebar { grid-template-columns:minmax(0,1fr) auto; }
