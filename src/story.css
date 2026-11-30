@@ -1876,12 +1876,6 @@ h1,h2,h3,p {
 .network-comparison .comparison-edge-count { fill:var(--team); font-size:20px; font-weight:800; paint-order:stroke; stroke:#fffefa; stroke-width:6px; pointer-events:none; }
 .network-comparison .comparison-edge-count.isolated-count { font-size:18px; stroke:var(--surface); stroke-width:5px; }
 .network-comparison .comparison-edge-count.on-arrow-count { font-size:18px; stroke:var(--surface); stroke-width:4px; }
-.comparison-share { position:absolute; left:0; right:0; bottom:.75rem; height:.15rem; background:#e6e9e9; visibility:hidden; }
-.comparison-share.is-visible { visibility:visible; }
-.comparison-share > span { display:block; height:100%; }
-.comparison-share::before,.comparison-share::after { position:absolute; top:.2rem; font-size:.5rem; color:var(--muted); }
-.comparison-share::before { content:'0%'; left:0; }
-.comparison-share::after { content:'100%'; right:0; }
 .comparison-method { margin-bottom:.7rem; font-size:.6rem; line-height:1.6; color:var(--muted); }
 .comparison-method summary { cursor:pointer; }
 .comparison-method p { max-width:95ch; margin-top:.4rem; }
