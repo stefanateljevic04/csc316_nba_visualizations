@@ -17,6 +17,18 @@ export function shotsFor(data, stage, playerId = null) {
   return selected;
 }
 
+// Keep other opponents as context without including them in the court's hit testing.
+// Shot ids retain the original array position, including after stage/player filtering.
+export function shotLayers(shots, details, opponent = null) {
+  if (opponent == null) return { focus: shots, context: [] };
+  const focus = [], context = [];
+  for (const shot of shots) {
+    const game = details?.games?.[details.shots?.game?.[shot.id]];
+    (game?.opponent === opponent ? focus : context).push(shot);
+  }
+  return { focus, context };
+}
+
 // Tooltip text for one shot, from spurs_shot_details.json (same order as spurs_shots.json).
 const sentenceCase = text => text.charAt(0) + text.slice(1).toLowerCase();
 const periodLabel = period => period <= 4 ? `Q${period}` : period === 5 ? 'OT' : `${period - 4}OT`;

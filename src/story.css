@@ -1992,7 +1992,7 @@ h1,h2,h3,p {
 .shooting-shots { margin:0; }
 .shooting-shots h3 { font-size:1.15rem; line-height:1.3; letter-spacing:-.03em; text-align:center; }
 .shooting-shots-status { margin-top:.4rem; font-size:.85rem; color:var(--muted); text-align:center; }
-.shooting-shots-legend { display:flex; justify-content:center; gap:1.25rem; margin-top:.5rem; font-size:.85rem; color:var(--ink); }
+.shooting-shots-legend { display:flex; flex-wrap:wrap; justify-content:center; gap:.4rem 1.25rem; margin-top:.5rem; font-size:.85rem; color:var(--ink); }
 .shooting-shots-legend span { display:inline-flex; align-items:center; gap:.35rem; }
 .shooting-shots-legend svg { width:.8rem; height:.8rem; overflow:visible; }
 .shooting-court { display:block; width:100%; height:auto; margin-top:.5rem; overflow:visible; }
@@ -2008,6 +2008,11 @@ h1,h2,h3,p {
 .shot-tooltip dd { margin:0; }
 .shot-made { fill:var(--shot-made); }
 .shot-missed { fill:none; stroke:var(--shot-missed); stroke-width:1.75; stroke-linecap:round; }
+.shot-context { opacity:.18; pointer-events:none; }
+.shot-context .shot-made { fill:var(--text-axis); }
+.shot-context .shot-missed { stroke:var(--text-axis); }
+.shot-context-key { color:var(--muted); }
+.shot-context-key svg { fill:var(--text-axis); opacity:.5; }
 /* Made / missed words and counts are highlighted in their mark colour: a 20% darker shade of it on a
    light tint, so the text passes 4.5:1 contrast. */
 .shot-made-text,.shot-missed-text { padding:.05em .35em; border-radius:.25rem; font-weight:700; }

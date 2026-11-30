@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { shotsFor, shotDetail } from '../src/shot-chart-data.js';
+import { shotsFor, shotDetail, shotLayers } from '../src/shot-chart-data.js';
 
 // Two players; stage 0 = regular season, 1 = playoffs before the Finals, 2 = Finals.
 const fixture = {
@@ -42,4 +42,39 @@ test('tooltip details read shot type, game, and game time', () => {
   assert.deepEqual(shotDetail(details, 0), { shotType: 'Pullup jump shot', game: 'Jun 3, 2026, vs NYK', gameTime: 'Q4, 2:31 left' });
   assert.deepEqual(shotDetail(details, 1), { shotType: 'Driving layup shot', game: 'Apr 19, 2026, at POR', gameTime: 'OT, 0:07 left' });
   assert.equal(shotDetail(null, 0), null);
+});
+
+test('opponent emphasis preserves context and uses original ids after player filtering', () => {
+  const selected = shotsFor(fixture, 'Finals', 20);
+  const details = { games: [{ opponent: 'POR' }, { opponent: 'NYK' }], shots: { game: [1, 0, 0, 1, 0] } };
+  const layers = shotLayers(selected, details, 'NYK');
+  assert.deepEqual(layers.focus.map(d => d.id), [3]);
+  assert.deepEqual(layers.context.map(d => d.id), [2]);
+  assert.deepEqual(shotLayers(selected, null, 'NYK'), { focus: [], context: selected });
+  assert.deepEqual(shotLayers(selected, details, 'BOS'), { focus: [], context: selected });
+  // Finals has no emphasis restriction, even if opponent metadata is unavailable.
+  assert.deepEqual(shotLayers(selected, null), { focus: selected, context: [] });
+});
+
+const detailsPath = new URL('../data/processed/spurs_shot_details.json', import.meta.url);
+test('Knicks matchup emphasis covers both regular-season meetings and all five Finals games', { skip: (!existsSync(shotsPath) || !existsSync(detailsPath)) && 'run the pipeline to build shot data' }, () => {
+  const data = JSON.parse(readFileSync(shotsPath));
+  const details = JSON.parse(readFileSync(detailsPath));
+  const expected = [
+    [null, [94, 4169], [237, 926]],
+    [1628368, [17, 635], [42, 158]],
+    [1641705, [20, 710], [71, 178]],
+  ];
+  for (const [player, regular, playoffs] of expected) {
+    for (const [stage, counts] of [['Regular Season', regular], ['Playoffs', playoffs]]) {
+      const selected = shotsFor(data, stage, player);
+      const { focus, context } = shotLayers(selected, details, 'NYK');
+      assert.deepEqual([focus.length, context.length], counts, `${stage}, player ${player}`);
+      assert.equal(focus.length + context.length, selected.length);
+      assert.ok(focus.every(shot => shotDetail(details, shot.id).game.endsWith('NYK')));
+      assert.ok(context.every(shot => !shotDetail(details, shot.id).game.endsWith('NYK')));
+    }
+    const finals = shotsFor(data, 'Finals', player);
+    assert.deepEqual(shotLayers(finals, details), { focus: finals, context: [] });
+  }
 });
