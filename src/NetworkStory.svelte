@@ -168,7 +168,6 @@
           {/each}
         </div>
       {/each}
-      <p><strong>{exploring ? 'Select a player for details.' : 'Select any player to enter Explore players.'}</strong></p>
     </div>
     {#if exploring && selectedPlayer}
       <label class="comparison-show-all"><input type="checkbox" bind:checked={showAll} />Show all {totalConnections} connections</label>
