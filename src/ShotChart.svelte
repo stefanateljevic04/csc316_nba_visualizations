@@ -31,7 +31,6 @@
   let selectedShot = $derived(layers.focus.find(shot => shot.id === selectedId) ?? null);
   let selectedDetail = $derived(selectedShot ? shotDetail(details, selectedId) : null);
   let comparison = $derived(selectedShot ? selectedShotComparison(shotData, details, selectedId) : null);
-  let zoneShotIds = $derived(new Set(comparison?.shotIds ?? []));
   let delaunay = $derived(Delaunay.from(layers.focus, d => d.x, d => d.y));
   let detail = $derived(hovered ? shotDetail(details, hovered.shot.id) : null);
   let tooltipLeft = $derived(hovered ? Math.min(Math.max(hovered.left, tooltipWidth / 2 + 4), hovered.width - tooltipWidth / 2 - 4) : 0);
@@ -122,12 +121,11 @@
         <span class="shot-context-key"><svg viewBox="-6 -6 12 12"><circle r="3" /></svg>Other opponents · {layers.context.length.toLocaleString()} attempts</span>
       {/if}
     </div>
-    <p class="shot-interaction-hint" id="shot-interaction-hint">{selectedShot && comparison ? 'Highlighted: this player’s shots from the same zone in the current view.' : 'Select a coloured shot to explore its details and compare shooting from the same zone.'}<span class="sr-only"> Use arrow keys to move between shots, Enter to select, and Escape to clear.</span></p>
+    <p class="shot-interaction-hint" id="shot-interaction-hint">{selectedShot ? `Highlighted: ${selectedShot.player}’s shots across all areas in this view.` : 'Select a coloured shot to explore its details and compare shooting from the same zone.'}<span class="sr-only"> Use arrow keys to move between shots, Enter to select, and Escape to clear.</span></p>
     <p class="court-navigation-hint" id="court-navigation-hint">Scroll to zoom · Drag to pan · 1–4× zoom<span class="sr-only"> Plus and minus keys also zoom the court.</span></p>
     <div class="shooting-court-wrap" bind:this={courtWrap}>
     <div class="court-zoom-controls" role="group" aria-label="Court zoom">
       <button type="button" aria-label="Zoom out court" title={atMinZoom ? 'Minimum zoom (1×)' : 'Zoom out'} disabled={atMinZoom} onclick={() => changeZoom(1 / 1.25)}>−</button>
-      <span class="court-zoom-level" aria-label="Court zoom {courtTransform.k.toFixed(1)} times">{courtTransform.k.toFixed(1)}×</span>
       <button type="button" aria-label="Zoom in court" title={atMaxZoom ? 'Maximum zoom (4×)' : 'Zoom in'} disabled={atMaxZoom} onclick={() => changeZoom(1.25)}>+</button>
     </div>
     <svg class="shooting-court" class:is-zoomed={!atMinZoom} class:is-panning={isPanning} bind:this={courtSvg} onpointermove={event => { if (!isPanning) hovered = hitAt(event); }} onclick={selectAt} onkeydown={navigateShots} onpointerleave={() => hovered = null} tabindex="0" aria-describedby="shot-interaction-hint court-navigation-hint" aria-activedescendant={keyboardIndex >= 0 ? `court-shot-${layers.focus[keyboardIndex]?.id}` : undefined} viewBox="-252 -55 504 320" role="listbox" aria-label="Interactive shot court. {title}. {stageLabel}{focusOpponent ? ' vs Knicks' : ''}: {layers.focus.length} two-point attempts on a half court, {made} made and {layers.focus.length - made} missed.{focusOpponent ? ` ${layers.context.length} attempts against other opponents are greyed out and not interactive.` : ''}">
@@ -149,8 +147,8 @@
       </g>
       <g class="shot-focus" style:opacity={opacity} class:has-shot-selection={selectedShot != null}>
         {#each layers.focus as shot (shot.id)}
-          {#if shot.made}<circle id="court-shot-{shot.id}" role="option" aria-selected={selectedId === shot.id} aria-label="{shot.player}, made two-point shot" class="shot-made" class:shot-outside-zone={selectedShot && !zoneShotIds.has(shot.id)} cx={shot.x} cy={shot.y} r={size / courtTransform.k} />
-          {:else}<path id="court-shot-{shot.id}" role="option" aria-selected={selectedId === shot.id} aria-label="{shot.player}, missed two-point shot" class="shot-missed" class:shot-outside-zone={selectedShot && !zoneShotIds.has(shot.id)} style:stroke-width={1.75 / courtTransform.k} d={miss(shot.x, shot.y, size * .85 / courtTransform.k)} />{/if}
+          {#if shot.made}<circle id="court-shot-{shot.id}" role="option" aria-selected={selectedId === shot.id} aria-label="{shot.player}, made two-point shot" class="shot-made" class:shot-other-player={selectedShot && shot.player !== selectedShot.player} cx={shot.x} cy={shot.y} r={size / courtTransform.k} />
+          {:else}<path id="court-shot-{shot.id}" role="option" aria-selected={selectedId === shot.id} aria-label="{shot.player}, missed two-point shot" class="shot-missed" class:shot-other-player={selectedShot && shot.player !== selectedShot.player} style:stroke-width={1.75 / courtTransform.k} d={miss(shot.x, shot.y, size * .85 / courtTransform.k)} />{/if}
         {/each}
       </g>
       {#if selectedShot}

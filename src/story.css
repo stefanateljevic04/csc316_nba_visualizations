@@ -2005,7 +2005,6 @@ h1,h2,h3,p {
 .court-zoom-controls button { display:grid; place-items:center; width:40px; height:40px; padding:0; font-size:1.25rem; line-height:1; font-weight:650; color:var(--ink); border:1px solid var(--text-axis); border-radius:.2rem; background:var(--surface); }
 .court-zoom-controls button:hover:enabled { background:color-mix(in srgb,var(--ink) 8%,var(--surface)); }
 .court-zoom-controls button:disabled { color:var(--text-axis); border-color:var(--border); background:color-mix(in srgb,var(--text-axis) 9%,var(--surface)); opacity:.4; cursor:not-allowed; }
-.court-zoom-level { min-width:2.3rem; text-align:center; color:var(--ink); font-size:.7rem; font-variant-numeric:tabular-nums; }
 .shot-hover-ring { fill:none; stroke:var(--ink); stroke-width:2.5; pointer-events:none; }
 .shot-tooltip { position:absolute; z-index:2; width:max-content; max-width:15rem; padding:.45rem .65rem; background:var(--surface); border:1px solid var(--border); border-radius:.3rem; box-shadow:0 .25rem .9rem rgb(0 0 0 / .14); font-size:.62rem; line-height:1.45; color:var(--ink); pointer-events:none; transform:translate(-50%, calc(-100% - .75rem)); }
 .shot-tooltip.below { transform:translate(-50%, .75rem); }
@@ -2024,8 +2023,8 @@ h1,h2,h3,p {
 .shooting-court { cursor:crosshair; touch-action:pan-y; }
 .shooting-court.is-zoomed { cursor:grab; touch-action:none; }
 .shooting-court.is-panning { cursor:grabbing; }
-.shooting-court:focus-visible { outline:2px solid var(--ink); outline-offset:4px; }
-.shot-focus.has-shot-selection .shot-outside-zone { opacity:.12; }
+.shooting-court:focus { outline:none; }
+.shot-focus.has-shot-selection .shot-other-player { opacity:.12; }
 .shot-spotlight { pointer-events:none; }
 .shot-selected-ring { fill:none; stroke:var(--ink); stroke-width:2.5; }
 .shot-inspector { min-height:21rem; box-sizing:border-box; margin-top:.75rem; padding:1rem; border:1px solid var(--border); border-radius:.4rem; background:var(--surface); }
