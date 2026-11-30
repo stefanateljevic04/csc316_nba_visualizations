@@ -141,7 +141,7 @@
   <div id="passing-comparison" class="comparison-networks">
     {#each teams as team}
       <section id="comparison-section-{team.id}" class="comparison-team" aria-labelledby="comparison-{team.id}">
-        <header><h3 id="comparison-{team.id}">{team.name}</h3><p>{selection.teamId === team.id ? `${surname(selectedPlayer)}’s ${selection.direction === 'made' ? 'assists made' : 'assists received'}` : metric(team.id)}</p>
+        <header><h3 id="comparison-{team.id}">{team.name}:</h3><p>{selection.teamId === team.id ? `${surname(selectedPlayer)}’s ${selection.direction === 'made' ? 'assists made' : 'assists received'}` : metric(team.id)}</p>
         </header>
         <TeamNetwork {team} network={data.teams[team.id]} minimum={1} {strokeWidth} strokeColor={colors[team.id]} comparison {scene}
           pinnedId={selection.teamId === team.id ? selection.playerId : null} partnerId={selection.partnerId} direction={selection.direction}
