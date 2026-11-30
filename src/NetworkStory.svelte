@@ -96,7 +96,21 @@
     {/each}
   </div>
   <div class="comparison-footer">
-    <p>Arrows run from passer to scorer · thicker lines mean more assists · <strong>{exploring ? 'select a player for details' : 'select any player to enter Explore players'}</strong></p>
+    <div class="assist-arrow-legend" role="group" aria-label="Assist arrow legend">
+      <div class="assist-arrow-direction"><span>Passer</span><svg viewBox="0 0 72 20" aria-hidden="true"><path d="M2 10H62" fill="none" stroke="currentColor" stroke-width="2" /><path d="M62 6L70 10L62 14Z" fill="currentColor" /></svg><span>Scorer</span><span class="assist-arrow-note">Thicker arrows = more assists</span></div>
+      {#each teams as team}
+        <div class="assist-arrow-scale">
+          <strong>{team.name}</strong>
+          {#each [1, 5, assistMax] as count}
+            <div class="assist-arrow-sample">
+              <svg viewBox="0 0 72 20" aria-hidden="true"><path d="M2 10H62" fill="none" stroke={colors[team.id](count)} stroke-width={strokeWidth(count)} /><path d="M62 6L70 10L62 14Z" fill={colors[team.id](count)} /></svg>
+              <span>{count} {count === 1 ? 'assist' : 'assists'}</span>
+            </div>
+          {/each}
+        </div>
+      {/each}
+      <p><strong>{exploring ? 'Select a player for details.' : 'Select any player to enter Explore players.'}</strong></p>
+    </div>
     {#if scene === 1 || scene === 2 || selectedPlayer}
       <label class="comparison-show-all"><input type="checkbox" bind:checked={showAll} />Show all {totalConnections} connections</label>
     {/if}
