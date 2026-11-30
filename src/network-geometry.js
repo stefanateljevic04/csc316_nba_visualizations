@@ -60,15 +60,25 @@ function collision([x, y], obstacles, padding) {
     (x > label.left - padding && x < label.right + padding && y > label.top - padding && y < label.bottom + padding));
 }
 
-export function connectionGeometry(source, target, { width, height = 386, radius = 24, isolated = false, players = [] }) {
+function headClearsPlayers(route, obstacles, strokeWidth, length) {
+  const arrow = splitArrow(route, { length, width: 10, strokeWidth });
+  for (const [a, b] of [[arrow.left, arrow.tip], [arrow.tip, arrow.right], [arrow.right, arrow.left]]) {
+    for (let i = 0; i <= 8; i++) if (collision(lerp(a, b, i / 8), obstacles, 1)) return false;
+  }
+  return true;
+}
+
+export function connectionGeometry(source, target, { width, height = 386, radius = 24, isolated = false, avoidLabels = isolated, strokeWidth = 1, players = [] }) {
   const dx = target.x - source.x, dy = target.y - source.y;
   const length = Math.hypot(dx, dy) || 1;
   const midpoint = [(source.x + target.x) / 2, (source.y + target.y) / 2];
   const bend = Math.min(length * .19, 47);
   const normal = [-dy / length, dx / length];
   const obstacles = players.map(player => playerObstacles(player, radius));
+  const clearance = Math.max(3, strokeWidth / 2 + 1);
+  const headLength = isolated ? 12 : 10;
   if (!isolated) {
-    // Keep the original, shallow web in overview and narrative views.
+    // Preserve shallow curves unless a visible arrow would cross a player name.
     const control = [midpoint[0] + normal[0] * bend, midpoint[1] + normal[1] * bend];
     const inset = (player, padding) => {
       const x = control[0] - player.x, y = control[1] - player.y, distance = Math.hypot(x, y);
@@ -77,7 +87,8 @@ export function connectionGeometry(source, target, { width, height = 386, radius
     const start = inset(source, 4), end = inset(target, 6);
     const route = { start, end, control, path: `M ${start} Q ${control} ${end}` };
     route.label = [.5, .4, .6, .3, .7].map(t => pointOnConnection(route, t)).find(p => !collision(p, obstacles, 20)) ?? pointOnConnection(route, .5);
-    return route;
+    const clear = !avoidLabels || (Array.from({ length: 81 }, (_, i) => pointOnConnection(route, i / 80)).every(p => !collision(p, obstacles, clearance - 1e-8)) && headClearsPlayers(route, obstacles, strokeWidth, headLength));
+    if (clear) return route;
   }
 
   // Ports stay next to the face; cubic tangents point into the recipient.
@@ -85,7 +96,7 @@ export function connectionGeometry(source, target, { width, height = 386, radius
     const angle = i * Math.PI / 6;
     const unit = [Math.cos(angle), Math.sin(angle)];
     return { unit, point: [player.x + unit[0] * (radius + 6), player.y + unit[1] * (radius + 6)] };
-  }).filter(port => !collision(port.point, obstacles, 3));
+  }).filter(port => !collision(port.point, obstacles, clearance));
   const candidates = [];
   for (const a of ports(source)) for (const b of ports(target)) for (const factor of [.22, .4, .65]) {
     const handle = Math.min(100, Math.max(24, length * factor));
@@ -95,7 +106,7 @@ export function connectionGeometry(source, target, { width, height = 386, radius
     let score = 0;
     for (let i = 1; i < samples.length; i++) {
       score += Math.hypot(samples[i][0] - samples[i - 1][0], samples[i][1] - samples[i - 1][1]);
-      if (collision(samples[i], obstacles, 3)) score += 100000;
+      if (collision(samples[i], obstacles, clearance)) score += 100000;
       if (samples[i][0] < 5 || samples[i][0] > width - 5 || samples[i][1] < 5 || samples[i][1] > height - 5) score += 100000;
     }
     // Penalize tight reversals instead of accepting a hook near an arrow tip.
@@ -108,7 +119,10 @@ export function connectionGeometry(source, target, { width, height = 386, radius
     candidates.push({ ...route, samples, score, path: `M ${a.point} C ${controls[0]} ${controls[1]} ${b.point}` });
   }
   candidates.sort((a, b) => a.score - b.score);
+  let fallback;
   for (const route of candidates) {
+    if (!headClearsPlayers(route, obstacles, strokeWidth, headLength)) continue;
+    fallback ??= route;
     for (const t of [.5, .4, .6, .3, .7]) for (const offset of [20, -20, 26, -26, 32, -32]) {
       const p = pointOnConnection(route, t), next = pointOnConnection(route, t + .01);
       const tx = next[0] - p[0], ty = next[1] - p[1], magnitude = Math.hypot(tx, ty) || 1;
@@ -118,6 +132,6 @@ export function connectionGeometry(source, target, { width, height = 386, radius
       return { ...route, label };
     }
   }
-  const route = candidates[0];
+  const route = fallback ?? candidates[0];
   return { ...route, label: pointOnConnection(route, .5) };
 }

@@ -59,8 +59,15 @@
     : active ? links.filter(link => focusedKeys.has(key(link)))
     : scene === 0 || exploring ? links : storyLinks);
 
-  function geometry(link, isolated) {
-    return connectionGeometry(byId.get(link.source), byId.get(link.target), { width, height, radius: portraitRadius, isolated, players });
+  let geometryCache = $derived({ players, routes: new Map() });
+  function geometry(link, isolated, highlighted, weight) {
+    const cacheKey = `${key(link)}-${isolated}-${highlighted}-${weight}`;
+    if (!geometryCache.routes.has(cacheKey)) {
+      geometryCache.routes.set(cacheKey, connectionGeometry(byId.get(link.source), byId.get(link.target), {
+        width, height, radius: portraitRadius, isolated, avoidLabels: highlighted || !comparison, strokeWidth: weight, players,
+      }));
+    }
+    return geometryCache.routes.get(cacheKey);
   }
 
   function toggle(id, keyboard = false) {
@@ -122,9 +129,9 @@
         {#each sort(visibleLinks, link => active && focusedKeys.has(`${link.source}-${link.target}`) ? 100 + link.ast : link.ast) as link (`${link.source}-${link.target}`)}
           {@const highlighted = active ? focusedKeys.has(`${link.source}-${link.target}`) : comparison && storyLink(link)}
           {@const isolated = comparison && pinnedId != null && partnerId != null && highlighted}
-          {@const route = geometry(link, isolated)}
-          {@const color = isolated ? team.id === 'NYK' ? 'var(--orange-text)' : 'var(--sas)' : strokeColor?.(link.ast) ?? team.color}
           {@const weight = strokeWidth(link.ast) + (isolated ? 1.5 : 0)}
+          {@const route = geometry(link, isolated, highlighted, weight)}
+          {@const color = isolated ? team.id === 'NYK' ? 'var(--orange-text)' : 'var(--sas)' : strokeColor?.(link.ast) ?? team.color}
           {@const arrow = !comparison || highlighted ? splitArrow(route, { length: isolated ? 12 : 10, width: 10, strokeWidth: weight }) : null}
           <g class="connection-edge" class:highlighted class:dimmed={(active || comparison) && !highlighted}>
           <path class="connection" style:opacity={1}
