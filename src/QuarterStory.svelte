@@ -77,7 +77,7 @@
   }
 </script>
 <div class="chart-panel quarter-story" data-scene={scene}>
-  <div class="panel-heading"><div><h3>Total points scored across <mark class="quarter-game-scope">{chartScope}</mark></h3></div><p class="quarter-game-control" aria-hidden="true">{game === 'all' ? 'All 5 games' : `Game ${game}`}</p></div>
+  <div class="panel-heading"><div><h3>Total points scored across <mark class="quarter-game-scope">{chartScope}</mark></h3></div></div>
   <div class="chart-tools"><div class="legend"><span><i class="nyk"></i>Knicks</span><span><i class="sas"></i>Spurs</span></div></div>
   <svg class="story-svg" viewBox="0 0 610 500" role="img" aria-label="Quarter on the horizontal axis; points scored {game === 'all' ? 'in each quarter, summed across five Finals games' : `in each quarter of Game ${game}`} on the vertical axis. Highlighted {periodLabel}: Knicks {nyk}, Spurs {sas}.">
     {#each highlightedQuarters as quarter (quarter)}

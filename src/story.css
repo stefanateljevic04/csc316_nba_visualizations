@@ -1917,7 +1917,7 @@ h1,h2,h3,p {
 .quarter-axis-title { fill:var(--ink); font-size:18px; font-weight:650; }
 
 /* Read-only game label: same look as the old selector, but not selectable. */
-.quarter-story .quarter-game-control { flex:0 0 auto; max-width:50%; margin:0; background:var(--blue); color:white; border:0.0625rem solid var(--blue); border-radius:0.1875rem; font-weight:700; font-size:.75rem; line-height:1.3; padding:.45rem .6rem; white-space:nowrap; cursor:default; user-select:none; -webkit-user-select:none; }
+.quarter-story .panel-heading { justify-content:center; text-align:center; }
 
 .quarter-performance { padding-block:.5rem; min-height:4rem; display:flex; align-items:center; }
 .quarter-story .panel-heading h3,.quarter-story .quarter-summary-heading { font-size:1.2rem; font-weight:650; line-height:1.2; letter-spacing:-.04em; }
