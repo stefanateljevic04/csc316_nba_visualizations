@@ -91,7 +91,7 @@
       <p class="opening-transition">First, look at what people expected.</p>
     </div>
     <div class="hero-column">
-    <a class="hero-graphic" href="#playmaking" aria-label="New York beat San Antonio {data ? nykWins : '—'}–{data ? sasWins : '—'} in the Finals. Scroll to find out how: jump to Knicks’ Chemistry">
+    <a class="hero-graphic" href="#odds-title" aria-label="New York beat San Antonio {data ? nykWins : '—'}–{data ? sasWins : '—'} in the Finals. Scroll to find out how: start with the championship odds">
       <svg class="hero-court" viewBox="0 0 600 660" aria-hidden="true"><defs><pattern id="court-grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="currentColor" stroke-width=".5" /></pattern></defs><rect width="600" height="660" fill="url(#court-grid)" /><g fill="none" stroke="currentColor" stroke-width="1.5"><rect x="35" y="35" width="530" height="590" rx="2" /><path d="M35 330H565 M200 35V180H400V35 M200 625V480H400V625" /><circle cx="300" cy="330" r="72" /><circle cx="300" cy="180" r="55" /><circle cx="300" cy="480" r="55" /><path d="M68 35V120A232 232 0 0 0 532 120V35 M68 625V540A232 232 0 0 1 532 540V625" /></g></svg>
       <div class="hero-graphic-top"><span>THE FINALS</span><span>2026</span></div>
       <div class="series-result"><span class="series-team">NEW YORK KNICKS</span><div class="series-numbers">{data ? nykWins : '—'}<span>–</span>{data ? sasWins : '—'}</div><span class="series-team rival">SAN ANTONIO SPURS</span></div>
@@ -99,7 +99,7 @@
       <span class="hero-sticker">NEW YORK.<br />NBA<br />CHAMPIONS.</span>
       <span class="hero-hover" aria-hidden="true"><span>Scroll to find out <span class="hero-hover-arrow">↓</span></span></span>
     </a>
-    <p class="hero-cta" aria-hidden="true">Scroll to find out! <span>↓</span></p>
+    <a class="hero-cta" href="#odds-title">Scroll to find out! <span aria-hidden="true">↓</span></a>
     </div>
   </section>
 

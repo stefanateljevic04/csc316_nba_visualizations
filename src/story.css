@@ -359,6 +359,7 @@ a.hero-graphic:hover .hero-hover > span,a.hero-graphic:focus-visible .hero-hover
 }
 
 .hero-cta {
+  text-decoration:none;
   font-family:'Barlow Condensed',Impact,sans-serif;
   font-size:clamp(1.5rem,2.6vw,1.875rem);
   font-weight:700;
