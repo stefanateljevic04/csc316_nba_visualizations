@@ -2030,7 +2030,6 @@ h1,h2,h3,p {
 .shot-inspector { min-height:21rem; box-sizing:border-box; margin-top:.75rem; padding:1rem; border:1px solid var(--border); border-radius:.4rem; background:var(--surface); }
 .shot-inspector:not(.has-selection) { display:grid; place-items:center; }
 .shot-inspector-heading { display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:.7rem; }
-.shot-inspector-kicker { color:var(--muted); font-size:.65rem; margin:0 0 .25rem; }
 .shot-inspector h4 { font-family:'Barlow Condensed',Impact,sans-serif; font-size:1.4rem; line-height:1.15; margin:0; }
 .shot-inspector h4 span { display:inline-block; vertical-align:middle; font-family:inherit; font-size:.85rem; margin-left:.3rem; }
 .shot-inspector-actions { display:flex; flex-wrap:wrap; gap:.4rem; }

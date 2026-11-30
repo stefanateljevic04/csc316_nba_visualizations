@@ -10,7 +10,6 @@
   {#if shot}
     <div class="shot-inspector-heading">
       <div>
-        <p class="shot-inspector-kicker">Selected shot · Illustrative shot path</p>
         <h4>{shot.player} <span class={shot.made ? 'shot-made-text' : 'shot-missed-text'}>{shot.made ? 'Made' : 'Missed'}</span></h4>
       </div>
       <div class="shot-inspector-actions">
@@ -35,7 +34,6 @@
             </li>
           {/each}
         </ol>
-        <p class="shot-zone-footnote">All playoffs includes the Finals. Percentages use the same 0–100% scale; small samples can vary widely.</p>
       </div>
     {:else}
       <p class="shot-zone-footnote">Court-zone comparisons are unavailable for this shot.</p>
