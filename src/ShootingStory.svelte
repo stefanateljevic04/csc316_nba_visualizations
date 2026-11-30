@@ -90,7 +90,7 @@
     <p class="shooting-shared-stage-label">Season stage</p>
   </div>
   </div>
-  <ShotChart shots={filteredShots} details={shotDetails} available={shots != null} stageLabel={filterLabel(selectedStage)} focusOpponent={selectedStage === 'Finals' ? null : 'NYK'}
+  <ShotChart shots={filteredShots} details={shotDetails} available={shots != null} stageLabel={filterLabel(selectedStage)} focusOpponent={selectedStage === 'Regular Season' ? 'NYK' : null}
     title={activePanel.id === 'team' ? 'Where the Spurs took their two-point shots' : `Where ${activePanel.name} took his two-point shots`} />
   </div>
   <details class="data-details shooting-data-table">
