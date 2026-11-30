@@ -15,6 +15,7 @@
   const empty = { teamId: null, playerId: null, partnerId: null, direction: 'made' };
   // One player at a time across both maps, so a single detail panel can explain them.
   let selection = $state({ ...empty });
+  let playerDetails = $state(null);
   let showAll = $state(false);
   let selectedTeam = $derived(teams.find(team => team.id === selection.teamId));
   let selectedPlayer = $derived(selectedTeam ? data.teams[selectedTeam.id].nodes.find(player => player.id === selection.playerId) : null);
@@ -32,9 +33,13 @@
     selection = { ...empty };
     scene = index;
   }
-  function selectPlayer(teamId, playerId) {
+  async function selectPlayer(teamId, playerId) {
     if (playerId != null) scene = EXPLORE;
     selection = playerId == null ? { ...empty } : { ...empty, teamId, playerId };
+    await tick();
+    if (playerId != null && selection.teamId === teamId && selection.playerId === playerId) {
+      playerDetails?.revealIfNeeded();
+    }
   }
   // A row in the detail panel maps one direction; selecting it again shows all partners.
   function focusPair(direction, partnerId) {
@@ -97,7 +102,7 @@
     {/if}
   </div>
   {#if selectedPlayer}
-    <AssistPartners team={selectedTeam} network={data.teams[selectedTeam.id]} playerId={selection.playerId}
+    <AssistPartners bind:this={playerDetails} team={selectedTeam} network={data.teams[selectedTeam.id]} playerId={selection.playerId}
       partnerId={selection.partnerId} direction={selection.direction}
       onpairselect={focusPair} ondirectionchange={changeDirection} onclose={closeDetail} />
   {/if}

@@ -6,6 +6,19 @@
     team, network, playerId, partnerId = null, direction = 'made',
     onpairselect = () => {}, ondirectionchange = () => {}, onclose = () => {},
   } = $props();
+  let panel;
+
+  export function revealIfNeeded() {
+    if (!panel) return;
+    const bounds = panel.getBoundingClientRect();
+    const top = Math.max(0, document.querySelector('.site-header')?.getBoundingClientRect().bottom ?? 0) + 12;
+    const bottom = window.innerHeight - 16;
+    if (bounds.top >= top - 1 && bounds.bottom <= bottom + 1) return;
+    // Move only as far as needed. For unusually short screens, show the panel's start.
+    const offset = bounds.height > bottom - top || bounds.top < top
+      ? bounds.top - top : bounds.bottom - bottom;
+    window.scrollBy({ top: offset, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+  }
 
   let byId = $derived(new Map(network.nodes.map(player => [player.id, player])));
   let selected = $derived(byId.get(playerId));
@@ -26,7 +39,7 @@
   const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 </script>
 
-<section class="player-detail" class:knicks={team.id === 'NYK'} aria-label="{selected.name} assist details" aria-live="polite">
+<section class="player-detail" bind:this={panel} class:knicks={team.id === 'NYK'} aria-label="{selected.name} assist details" aria-live="polite">
   <div class="player-detail-top">
     <div class="player-detail-title">
       <h3>{selected.name}</h3>
