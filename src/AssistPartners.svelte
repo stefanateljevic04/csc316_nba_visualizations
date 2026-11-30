@@ -91,12 +91,12 @@
   .player-detail-title p { margin:0; font-size:.6rem; line-height:1.4; color:var(--muted); }
   button { font:inherit; color:var(--ink); cursor:pointer; }
   .player-detail-close { min-height:44px; padding:0 .6rem; border:1px solid var(--border); border-radius:.2rem; background:var(--surface); font-size:.55rem; font-weight:650; }
-  .unit-controls { display:flex; align-items:center; flex-wrap:wrap; gap:8px 16px; margin-top:10px; }
+  .unit-controls { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:8px 16px; margin-top:10px; }
   .player-detail-toggle { padding:6px 12px; border:1px solid var(--border); border-radius:4px; background:transparent; font-size:15px; font-weight:650; }
   .player-detail-toggle[aria-pressed=true] { background:var(--ink); color:var(--paper); }
   .unit-key { font-size:14px; color:var(--muted); }
   .unit-scroll { overflow-x:auto; padding:0 4px 8px; }
-  .unit-line { display:flex; align-items:flex-end; gap:12px; padding:90px 90px 4px 0; min-height:24px; width:max-content; min-width:calc(100% - 90px); }
+  .unit-line { display:flex; align-items:flex-end; gap:12px; padding:90px 70px 4px; min-height:24px; width:max-content; margin-inline:auto; }
   .unit-segment { position:relative; display:flex; gap:2px; flex-shrink:0; padding:0; border:0; background:transparent; }
   .unit-label { position:absolute; bottom:30px; left:4px; white-space:nowrap; transform:rotate(-40deg); transform-origin:left bottom; font-size:14px; color:var(--ink); }
   .assist-unit { display:block; width:20px; height:20px; box-sizing:border-box; background:var(--detail-fill); border:1px solid var(--detail-ink); }
@@ -104,7 +104,7 @@
   .unit-segment.is-selected { outline:3px solid var(--blue); outline-offset:3px; }
   .unit-segment.is-selected .unit-label { font-weight:750; }
   .player-detail-empty,.player-detail-hint { margin:0; font-size:.5rem; line-height:1.4; color:var(--muted); }
-  .player-detail-hint { margin-top:.35rem; }
+  .player-detail-hint { margin-top:.35rem; text-align:center; }
   button:focus-visible { outline:3px solid var(--blue); outline-offset:2px; }
   @media(max-width:759px) {
     .player-detail { padding:.5rem; }
