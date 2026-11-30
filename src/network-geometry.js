@@ -1,9 +1,10 @@
 export function playerObstacles(player, radius, labelFontSize = 18) {
   const label = player.label ?? player.name.split(' ').at(-1);
   const halfWidth = Math.max(radius, label.length * labelFontSize * .3 + 3);
+  const labelBaseline = Math.max(18, player.y - radius - 10);
   return {
     circle: { x: player.x, y: player.y, r: radius },
-    label: { left: player.x - halfWidth, right: player.x + halfWidth, top: player.y + radius + 1, bottom: player.y + radius + 19 },
+    label: { left: player.x - halfWidth, right: player.x + halfWidth, top: player.labelAbove ? labelBaseline - 16 : player.y + radius + 1, bottom: player.labelAbove ? labelBaseline + 4 : player.y + radius + 19 },
   };
 }
 
@@ -68,7 +69,7 @@ function headClearsPlayers(route, obstacles, strokeWidth, length) {
   return true;
 }
 
-export function connectionGeometry(source, target, { width, height = 386, radius = 24, isolated = false, avoidLabels = isolated, strokeWidth = 1, players = [] }) {
+export function connectionGeometry(source, target, { width, height = 386, radius = 24, isolated = false, fan = false, avoidLabels = isolated, strokeWidth = 1, players = [] }) {
   const dx = target.x - source.x, dy = target.y - source.y;
   const length = Math.hypot(dx, dy) || 1;
   const midpoint = [(source.x + target.x) / 2, (source.y + target.y) / 2];
@@ -77,7 +78,7 @@ export function connectionGeometry(source, target, { width, height = 386, radius
   const obstacles = players.map(player => playerObstacles(player, radius));
   const clearance = Math.max(3, strokeWidth / 2 + 1);
   const headLength = isolated ? 12 : 10;
-  if (!isolated) {
+  if (!isolated && !fan) {
     // Preserve shallow curves unless a visible arrow would cross a player name.
     const control = [midpoint[0] + normal[0] * bend, midpoint[1] + normal[1] * bend];
     const inset = (player, padding) => {
@@ -97,8 +98,10 @@ export function connectionGeometry(source, target, { width, height = 386, radius
     const unit = [Math.cos(angle), Math.sin(angle)];
     return { unit, point: [player.x + unit[0] * (radius + 6), player.y + unit[1] * (radius + 6)] };
   }).filter(port => !collision(port.point, obstacles, clearance));
+  // A single passer's fan leaves toward teammates, never above the source face.
+  const sourcePorts = ports(source).filter(({ unit }) => !fan || (unit[1] >= -1e-8 && unit[0] * dx + unit[1] * dy > 0 && unit[0] * dx >= -1e-8));
   const candidates = [];
-  for (const a of ports(source)) for (const b of ports(target)) for (const factor of [.22, .4, .65]) {
+  for (const a of sourcePorts) for (const b of ports(target)) for (const factor of [.22, .4, .65]) {
     const handle = Math.min(100, Math.max(24, length * factor));
     const controls = [a.point.map((v, i) => v + a.unit[i] * handle), b.point.map((v, i) => v + b.unit[i] * handle)];
     const route = { start: a.point, end: b.point, controls };
@@ -108,6 +111,7 @@ export function connectionGeometry(source, target, { width, height = 386, radius
       score += Math.hypot(samples[i][0] - samples[i - 1][0], samples[i][1] - samples[i - 1][1]);
       if (collision(samples[i], obstacles, clearance)) score += 100000;
       if (samples[i][0] < 5 || samples[i][0] > width - 5 || samples[i][1] < 5 || samples[i][1] > height - 5) score += 100000;
+      if (fan && (samples[i][1] < source.y - 1e-8 || samples[i][1] < samples[i - 1][1] - .25)) score += 100000;
     }
     // Penalize tight reversals instead of accepting a hook near an arrow tip.
     for (let i = 2; i < samples.length; i++) {

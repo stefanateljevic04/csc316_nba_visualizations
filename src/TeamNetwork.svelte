@@ -27,6 +27,7 @@
       y: height / 2 + y * 139,
       label: player.name.split(' ').at(-1),
       initials: player.name.split(' ').map((part) => part[0]).join(''),
+      labelAbove: comparison && scene === 3 && pinnedId === 1628973 && direction === 'made' && player.id === pinnedId,
     };
   }));
   let byId = $derived(new Map(players.map((player) => [player.id, player])));
@@ -61,10 +62,11 @@
 
   let geometryCache = $derived({ players, routes: new Map() });
   function geometry(link, isolated, highlighted, weight) {
-    const cacheKey = `${key(link)}-${isolated}-${highlighted}-${weight}`;
+    const fan = comparison && scene === 3 && pinnedId === 1628973 && direction === 'made' && partnerId == null && link.source === pinnedId;
+    const cacheKey = `${key(link)}-${isolated}-${highlighted}-${weight}-${fan}`;
     if (!geometryCache.routes.has(cacheKey)) {
       geometryCache.routes.set(cacheKey, connectionGeometry(byId.get(link.source), byId.get(link.target), {
-        width, height, radius: portraitRadius, isolated, avoidLabels: highlighted || !comparison, strokeWidth: weight, players,
+        width, height, radius: portraitRadius, isolated, fan, avoidLabels: highlighted || !comparison, strokeWidth: weight, players,
       }));
     }
     return geometryCache.routes.get(cacheKey);
@@ -180,7 +182,7 @@
             x={-36.5 * portraitScale} y={-23 * portraitScale} width={73 * portraitScale} height={53 * portraitScale} clip-path="url(#{team.id}-portrait-{player.id})"
             onload={() => { portraits = new Set([...portraits, player.id]); }} />
           <circle class="portrait-ring" r={portraitRadius} />
-          <text class="player-label" text-anchor="middle" y={portraitRadius + 14}>{player.label}</text>
+          <text class="player-label" text-anchor="middle" y={player.labelAbove ? Math.max(18, player.y - portraitRadius - 10) - player.y : portraitRadius + 14}>{player.label}</text>
         </g>
       {/each}
     </svg>

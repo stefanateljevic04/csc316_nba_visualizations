@@ -72,7 +72,8 @@
   }
   async function selectPlayer(teamId, playerId, { keyboard = false } = {}) {
     if (playerId != null) enterExplore();
-    selection = playerId == null ? { ...empty } : { ...empty, teamId, playerId };
+    const direction = selection.direction;
+    selection = playerId == null ? { ...empty, direction } : { ...empty, direction, teamId, playerId };
     await tick();
     if (playerId != null && selection.teamId === teamId && selection.playerId === playerId) {
       if (keyboard) playerDetails?.focusTitle();
@@ -89,7 +90,7 @@
   }
   async function closeDetail() {
     const { teamId, playerId } = selection;
-    selection = { ...empty };
+    selection = { ...empty, direction: selection.direction };
     await tick();
     document.querySelector(`#comparison-section-${teamId} [data-player-id="${playerId}"]`)?.focus();
   }
