@@ -118,7 +118,7 @@
       <span><svg viewBox="-6 -6 12 12"><circle class="shot-made" r="4.5" /></svg><strong class="shot-made-text">Made</strong></span>
       <span><svg viewBox="-6 -6 12 12"><path class="shot-missed" d={miss(0, 0, 4)} /></svg><strong class="shot-missed-text">Missed</strong></span>
       {#if focusOpponent}
-        <span class="shot-context-key"><svg viewBox="-6 -6 12 12"><circle r="3" /></svg>Other opponents · {layers.context.length.toLocaleString()} attempts</span>
+        <span class="shot-context-key"><svg viewBox="-6 -6 12 12"><circle r="3" /></svg>Other opponents</span>
       {/if}
     </div>
     <p class="shot-interaction-hint" id="shot-interaction-hint">{selectedShot ? `Highlighted: ${selectedShot.player}’s shots across all areas in this view.` : 'Select a coloured shot to explore its details and compare shooting from the same zone.'}<span class="sr-only"> Use arrow keys to move between shots, Enter to select, and Escape to clear.</span></p>
