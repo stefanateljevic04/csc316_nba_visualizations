@@ -1970,14 +1970,13 @@ h1,h2,h3,p {
 .shooting-stage-filter { display:flex; justify-content:center; }
 .shooting-stage-filter .segmented { width:100%; border-color:var(--text-axis); }
 .shooting-stage-filter .segmented button { flex:1 1 0; font-size:.85rem; line-height:1.2; padding:.55rem .35rem; }
-/* The shot chart sets the row height; contain:size stops the left column (filter + panels) from adding
-   to it, so the column stretches to exactly that height and each panel's chart scales to fit its share. */
+/* Each comparison reserves its own row; the court no longer controls the charts' height. */
 .shooting-dashboard { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,2.15fr); gap:2rem; align-items:center; }
 .shooting-sidebar { display:flex; flex-direction:column; gap:.6rem; min-width:0; }
-.shooting-dashboard .shooting-panels { display:flex; flex-direction:column; gap:.4rem; flex:1 1 0; min-height:0; }
-.shooting-dashboard .shooting-card { display:flex; flex-direction:column; flex:1 1 0; min-height:0; padding:.3rem .5rem; }
+.shooting-dashboard .shooting-panels { display:grid; grid-template-columns:minmax(0,1fr); gap:.75rem; flex:none; }
+.shooting-dashboard .shooting-card { display:block; grid-row:auto; grid-column:1; min-height:0; padding:.3rem .5rem; box-sizing:border-box; }
 .shooting-dashboard .shooting-card h3 { min-height:0; flex:none; font-size:.8rem; }
-.shooting-dashboard .shooting-small-chart { flex:none; min-height:0; width:100%; height:auto; }
+.shooting-dashboard .shooting-small-chart { flex:none; min-height:0; width:100%; height:auto; max-height:260px; }
 /* Larger text (in chart units) keeps the small panels readable at their fitted size. */
 .shooting-dashboard .shooting-small-tick,.shooting-dashboard .shooting-small-stage { font-size:19px; }
 .shooting-dashboard .shooting-small-value { font-size:30px; }
@@ -2021,7 +2020,7 @@ h1,h2,h3,p {
   .shooting-dashboard .shooting-panels { flex:none; }
   .shooting-stage-filter .segmented { max-width:25rem; margin-inline:auto; }
   .shooting-dashboard .shooting-card { flex:none; width:100%; max-width:25rem; margin-inline:auto; }
-  .shooting-dashboard .shooting-small-chart { flex:none; height:auto; }
+  .shooting-dashboard .shooting-small-chart { flex:none; height:auto; max-height:none; }
   .shooting-dashboard .shooting-card h3 { font-size:1.1rem; }
   .shooting-dashboard .shooting-local-stage-label { display:flex; justify-content:center; font-size:1.05rem; font-weight:650; margin-block:.25rem; }
   .shooting-shots { margin-top:1.5rem; }
