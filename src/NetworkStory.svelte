@@ -165,7 +165,7 @@
       {/each}
     </div>
   </div>
-  <p class="chart-note"><span aria-hidden="true">*</span>A connection is one passer–scorer pair who linked up for at least one assist in Finals Games 1–5. Player positions are a layout, not spots on the court. <a class="chart-note-link" href="#appendix-connections">How connections are counted ↓</a></p>
+  <p class="chart-note"><span aria-hidden="true">*</span>A connection is one passer–scorer pair who linked up for at least one assist in Finals Games 1–5. <a class="chart-note-link" href="#appendix-connections">How connections are counted ↓</a></p>
   {#if selectedPlayer}
     <AssistPartners bind:this={playerDetails} team={selectedTeam} network={data.teams[selectedTeam.id]} playerId={selection.playerId}
       partnerId={selection.partnerId} direction={selection.direction}
