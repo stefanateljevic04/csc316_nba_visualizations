@@ -2,6 +2,7 @@
   import { ascending, descending, pointRadial, sort } from 'd3';
   import { topConnections } from './network-metrics.js';
   import { assistLinks } from './assist-explorer.js';
+  import { connectionGeometry } from './network-geometry.js';
 
   let { team, network, minimum, strokeWidth, strokeColor = null, focusId = null, comparison = false, scene = 0, showAll = false, interactive = true, pinnedId = $bindable(null), partnerId = null, direction = 'both', onselect = null } = $props();
   const height = 386;
@@ -59,33 +60,8 @@
     : active ? links.filter(link => focusedKeys.has(key(link)))
     : scene === 0 || exploring ? links : storyLinks);
 
-  function arrowPath(link) {
-    const source = byId.get(link.source);
-    const target = byId.get(link.target);
-    const dx = target.x - source.x;
-    const dy = target.y - source.y;
-    const length = Math.hypot(dx, dy);
-    // Bend to one side so that reciprocal connections remain distinguishable.
-    const bend = Math.min(length * 0.19, 47);
-    const cx = (source.x + target.x) / 2 - dy / length * bend;
-    const cy = (source.y + target.y) / 2 + dx / length * bend;
-    const start = inset(source, cx, cy, portraitRadius + 2);
-    const end = inset(target, cx, cy, portraitRadius + 4);
-    return `M ${start} Q ${cx} ${cy} ${end}`;
-  }
-
-  function inset(player, x, y, distance) {
-    const dx = x - player.x;
-    const dy = y - player.y;
-    const length = Math.hypot(dx, dy);
-    return [player.x + dx / length * distance, player.y + dy / length * distance];
-  }
-
-  function labelPoint(link) {
-    const a = byId.get(link.source), b = byId.get(link.target);
-    const dx = b.x-a.x, dy = b.y-a.y, length = Math.hypot(dx,dy);
-    const bend = Math.min(length*.19,47);
-    return [(a.x+b.x)/2-dy/length*bend/2, (a.y+b.y)/2+dx/length*bend/2];
+  function geometry(link, isolated) {
+    return connectionGeometry(byId.get(link.source), byId.get(link.target), { width, height, radius: portraitRadius, isolated, players });
   }
 
   function toggle(id, keyboard = false) {
@@ -127,11 +103,14 @@
     <svg viewBox="0 0 {width} {height}" role="group" aria-label="{team.city} {team.name} directed assist network">
       <defs>
         {#each strengths as strength}
-        <marker id="{team.id}-arrow-{strength}" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8"
-          viewBox="0 0 8 8" refX="8" refY="4" orient="auto">
-          <path class="arrowhead" style:fill={strokeColor?.(strength) ?? team.color} d="M0 0 L8 4 L0 8 Z" />
+        <marker id="{team.id}-arrow-{strength}" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12"
+          viewBox="0 0 12 12" refX="12" refY="6" orient="auto">
+          <path class="arrowhead" style:fill={strokeColor?.(strength) ?? team.color} d="M0 0 L12 6 L0 12 Z" />
         </marker>
         {/each}
+        <marker id="{team.id}-arrow-isolated" markerUnits="userSpaceOnUse" markerWidth="15" markerHeight="14" viewBox="0 0 15 14" refX="15" refY="7" orient="auto">
+          <path style:fill={team.id === 'NYK' ? 'var(--orange-text)' : 'var(--sas)'} d="M0 0 L15 7 L0 14 Z" />
+        </marker>
         {#each players as player (player.id)}
           <clipPath id="{team.id}-portrait-{player.id}">
             <circle r={portraitRadius} />
@@ -152,15 +131,18 @@
       <g aria-hidden="true">
         {#each sort(visibleLinks, link => active && focusedKeys.has(`${link.source}-${link.target}`) ? 100 + link.ast : link.ast) as link (`${link.source}-${link.target}`)}
           {@const highlighted = active ? focusedKeys.has(`${link.source}-${link.target}`) : comparison && storyLink(link)}
+          {@const isolated = comparison && pinnedId != null && partnerId != null && highlighted}
+          {@const route = geometry(link, isolated)}
+          {@const color = isolated ? team.id === 'NYK' ? 'var(--orange-text)' : 'var(--sas)' : strokeColor?.(link.ast) ?? team.color}
           <path class="connection" class:highlighted class:dimmed={(active || comparison) && !highlighted}
-            class:pair-focus={comparison && pinnedId != null && partnerId != null && highlighted}
+            class:pair-focus={isolated}
             data-source={link.source} data-target={link.target} data-assists={link.ast}
-            d={arrowPath(link)} style:stroke={strokeColor?.(link.ast) ?? team.color} stroke-width={strokeWidth(link.ast)} marker-end={!comparison || highlighted ? `url(#${team.id}-arrow-${link.ast})` : null}>
+            d={route.path} style:stroke={color} stroke-width={strokeWidth(link.ast) + (isolated ? 1.5 : 0)} marker-end={!comparison || highlighted ? `url(#${team.id}-arrow-${isolated ? 'isolated' : link.ast})` : null}>
             <title>{byId.get(link.source).name} → {byId.get(link.target).name}: {`${link.ast} ${link.ast === 1 ? 'assist' : 'assists'}`}</title>
           </path>
           {#if comparison && ((!active && storyLink(link)) || (pinnedId != null && partnerId != null && highlighted))}
-            {@const label = labelPoint(link)}
-            <text class="comparison-edge-count" style:fill={strokeColor?.(link.ast) ?? team.color} x={label[0]} y={label[1]} text-anchor="middle" dominant-baseline="central">{link.ast}</text>
+            {#if isolated}<rect class="comparison-count-badge" x={route.label[0] - 18} y={route.label[1] - 14} width="36" height="28" rx="8" />{/if}
+            <text class="comparison-edge-count" style:fill={color} x={route.label[0]} y={route.label[1]} text-anchor="middle" dominant-baseline="central">{link.ast}</text>
           {/if}
         {/each}
       </g>

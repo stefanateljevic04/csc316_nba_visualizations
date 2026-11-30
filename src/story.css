@@ -1869,6 +1869,7 @@ h1,h2,h3,p {
   .network-comparison .connection,.network-comparison .player { transition:none; }
 }
 .network-comparison .comparison-edge-count { fill:var(--team); font-size:20px; font-weight:800; paint-order:stroke; stroke:#fffefa; stroke-width:6px; pointer-events:none; }
+.network-comparison .comparison-count-badge { fill:var(--surface); stroke:var(--border); stroke-width:1; }
 .comparison-share { position:absolute; left:0; right:0; bottom:.75rem; height:.15rem; background:#e6e9e9; visibility:hidden; }
 .comparison-share.is-visible { visibility:visible; }
 .comparison-share > span { display:block; height:100%; }
