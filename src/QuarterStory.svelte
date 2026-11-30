@@ -38,7 +38,7 @@
   let sas = $derived(sum(series[1].values.filter(point => highlightedQuarters.includes(point.quarter)), point => point.pts));
   const quarterNames = ['First quarter', 'Second quarter', 'Third quarter', 'Fourth quarter'];
   let performanceLabel = $derived(scene === 0 ? quarterNames[0] : scene === 1 ? 'Second and third quarter' : quarterNames[3]);
-  let chartScope = $derived(game === 'all' ? 'all five games' : `Game ${game}`);
+  let chartScope = $derived(game === 'all' ? 'all five finals games' : `Finals Game ${game}`);
 
   function labelY(team, point) {
     const opponent = drawnSeries.find(other => other.id !== team.id).values[point.quarter - 1];
