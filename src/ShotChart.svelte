@@ -173,7 +173,6 @@
     {/if}
     </div>
     <ShotInspector shot={selectedShot} detail={selectedDetail} {comparison} onclear={clearSelection} />
-    <p class="shooting-sample-note">Each mark is one two-point attempt, placed at its NBA.com shot-chart location. Hover over a {focusOpponent ? 'coloured ' : ''}mark for its shot type, game, and game time. Shot-clock times are not published per shot, so they are not shown.</p>
     {#if focusOpponent}
       <p id="shooting-matchup-note" class="shooting-sample-note shooting-matchup-note">* Spurs vs Knicks games emphasized. All other games greyed out.</p>
     {/if}
