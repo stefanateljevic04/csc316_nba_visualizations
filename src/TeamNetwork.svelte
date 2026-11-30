@@ -30,8 +30,8 @@
   }));
   let byId = $derived(new Map(players.map((player) => [player.id, player])));
   let links = $derived(network.links.filter((link) => link.ast >= minimum));
-  // The story views narrate fixed insights; player selection only runs where it is enabled.
-  let activeId = $derived(interactive ? pinnedId ?? hoveredId ?? focusedId ?? focusId : focusId);
+  // Story highlights stay fixed until a portrait opens Explore players.
+  let activeId = $derived(interactive ? pinnedId ?? ((!comparison || scene === 3) ? hoveredId ?? focusedId : null) ?? focusId : focusId);
   let exploring = $derived(comparison && scene === 3);
   let active = $derived(byId.get(activeId));
   let incoming = $derived(active ? links.filter((link) => link.target === active.id) : []);

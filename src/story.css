@@ -1808,6 +1808,7 @@ h1,h2,h3,p {
 .comparison-controls button { border:1px solid #aeb8bd; border-radius:.25rem; background:transparent; color:var(--ink); padding:.5rem .7rem; font-size:.85rem; font-weight:650; }
 .comparison-controls button[aria-pressed=true] { background:var(--ink); color:var(--paper); border-color:var(--ink); }
 .comparison-view { display:inline-flex; align-items:center; gap:.4rem; }
+.comparison-explore { margin-left:auto; }
 .comparison-view-number { display:inline-flex; align-items:center; justify-content:center; border:1px solid currentColor; border-radius:50%; width:1.25rem; height:1.25rem; font-size:.75rem; flex:0 0 auto; }
 .comparison-beat { min-height:4.6rem; padding-block:.75rem; }
 .comparison-beat h3 { font-family:'Barlow Condensed',Impact,sans-serif; font-size:2.1rem; line-height:1.05; margin-bottom:.45rem; }

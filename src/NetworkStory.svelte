@@ -10,7 +10,7 @@
     { id: 'SAS', city: 'San Antonio', name: 'Spurs', color: 'var(--sas)', light: 'var(--sas-light)' },
   ];
   // The first three views narrate; the last one hands the maps to the reader.
-  const scenes = ['Shared creation', 'Repeated connections', 'Assist concentration', 'Explore players'];
+  const scenes = ['Shared creation', 'Repeated connections', 'Assist concentration'];
   const EXPLORE = 3;
   const empty = { teamId: null, playerId: null, partnerId: null, direction: 'made' };
   // One player at a time across both maps, so a single detail panel can explain them.
@@ -33,6 +33,7 @@
     scene = index;
   }
   function selectPlayer(teamId, playerId) {
+    if (playerId != null) scene = EXPLORE;
     selection = playerId == null ? { ...empty } : { ...empty, teamId, playerId };
   }
   // A row in the detail panel maps one direction; selecting it again shows all partners.
@@ -63,11 +64,12 @@
     {#each scenes as label, i}
       <button class="comparison-view" aria-pressed={scene === i} aria-controls="passing-comparison" onclick={() => choose(i)}><span class="comparison-view-number">{i + 1}</span>{label}</button>
     {/each}
+    <button class="comparison-view comparison-explore" aria-pressed={exploring} aria-controls="passing-comparison" onclick={() => choose(EXPLORE)}>Explore players</button>
   </div>
   <div class="comparison-beat" aria-live="polite">
     {#if selectedPlayer}
       <h3>Exploring {selectedPlayer.name}</h3>
-      <p>The {selectedTeam.name} map now shows only {surname(selectedPlayer)}’s connections. The {teams.find(team => team !== selectedTeam).name} map stays on the current insight.</p>
+      <p>The {selectedTeam.name} map now shows only {surname(selectedPlayer)}’s connections. The {teams.find(team => team !== selectedTeam).name} map remains available for comparison.</p>
     {:else if exploring}
       <h3>See the chemistry player by player.</h3>
       <p>Select any player to see how many teammates they set up and who set up their baskets. <strong>Hover a portrait for a quick look.</strong></p>
@@ -82,14 +84,14 @@
         <header><h3 id="comparison-{team.id}">{team.name}</h3><p>{selection.teamId === team.id ? `${surname(selectedPlayer)}’s ${selection.direction === 'made' ? 'assists made' : 'assists received'}` : metric(team.id)}</p>
           <div class="comparison-share" class:is-visible={scene === 2 && selection.teamId !== team.id} aria-hidden="true"><span style:width="{connectionShare(data.teams[team.id])*100}%" style:background={team.color}></span></div>
         </header>
-        <TeamNetwork {team} network={data.teams[team.id]} minimum={1} {strokeWidth} strokeColor={colors[team.id]} comparison {scene} {showAll} interactive={exploring}
+        <TeamNetwork {team} network={data.teams[team.id]} minimum={1} {strokeWidth} strokeColor={colors[team.id]} comparison {scene} {showAll}
           pinnedId={selection.teamId === team.id ? selection.playerId : null} partnerId={selection.partnerId} direction={selection.direction}
           onselect={id => selectPlayer(team.id, id)} />
       </section>
     {/each}
   </div>
   <div class="comparison-footer">
-    <p>Arrows run from passer to scorer · thicker lines mean more assists · <strong>{exploring ? 'select a player for details' : 'open Explore players to look up any player'}</strong></p>
+    <p>Arrows run from passer to scorer · thicker lines mean more assists · <strong>{exploring ? 'select a player for details' : 'select any player to enter Explore players'}</strong></p>
     {#if scene === 1 || scene === 2 || selectedPlayer}
       <label class="comparison-show-all"><input type="checkbox" bind:checked={showAll} />Show all {totalConnections} connections</label>
     {/if}
@@ -102,6 +104,6 @@
   <details class="comparison-method"><summary>How connections are counted</summary>
     <p>Finals Games 1–5 · Tracked assists: Knicks {data.teams.NYK.summary.total_ast}, Spurs {data.teams.SAS.summary.total_ast}. A connection is one passer-to-scorer pair with at least one tracked assist.</p>
     <p>Shared creation shows every connection as a faint web and outlines the players with at least five assists. Repeated connections and Assist concentration draw only the connections they describe; “Show all connections” adds the rest as faded context. In Assist concentration, the bars show each team’s five highest-assist connections as a share of all its tracked assists, on a 0–100% scale. Ties are ordered alphabetically by passer, then scorer; selecting a different tied connection would not change the percentage.</p>
-    <p>Player selection is available in Explore players; the three story views keep their highlighted connections fixed. Selecting a player opens a panel listing the teammates they assisted and the passers who set up their baskets. The map draws one direction at a time; select a teammate’s group of squares to isolate that directed connection. Each square represents one assist; squares are grouped by teammate. Switch between assists made and received, then select a group to isolate that connection. Team totals and percentages stay fixed while a player is selected. Portrait positions are a layout, not actual locations on the court.</p>
+    <p>Selecting a portrait from any story view switches to Explore players and opens the player’s assist details. Hovering in a story view preserves its highlighted connections. The map draws one direction at a time; select a teammate’s group of squares to isolate that directed connection. Each square represents one assist; squares are grouped by teammate. Switch between assists made and received, then select a group to isolate that connection. Team totals and percentages stay fixed while a player is selected. Portrait positions are a layout, not actual locations on the court.</p>
   </details>
 </div>
