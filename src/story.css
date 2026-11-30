@@ -1990,7 +1990,7 @@ h1,h2,h3,p {
 .shooting-card.is-selected { outline:2px solid var(--sas); outline-offset:.2rem; border-radius:.25rem; }
 .shooting-card-select { padding:0; border:0; background:none; color:inherit; font:inherit; letter-spacing:inherit; text-align:inherit; }
 .shooting-shots { margin:0; }
-.shooting-shots h3 { font-size:1.15rem; line-height:1.3; letter-spacing:-.03em; text-align:center; }
+.shooting-shots h3 { font-size:1.3rem; line-height:1.3; letter-spacing:-.03em; text-align:center; }
 .shooting-shots-status { margin-top:.4rem; font-size:.85rem; color:var(--muted); text-align:center; }
 .shooting-shots-legend { display:flex; flex-wrap:wrap; justify-content:center; gap:.4rem 1.25rem; margin-top:.5rem; font-size:.85rem; color:var(--ink); }
 .shooting-shots-legend span { display:inline-flex; align-items:center; gap:.35rem; }
