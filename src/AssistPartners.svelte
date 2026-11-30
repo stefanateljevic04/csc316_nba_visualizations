@@ -8,10 +8,15 @@
   } = $props();
   let panel;
 
+  export function focusTitle() {
+    panel?.querySelector('h3')?.focus({ preventScroll: true });
+  }
+
   export function revealIfNeeded() {
     if (!panel) return;
     const bounds = panel.getBoundingClientRect();
-    const top = Math.max(0, document.querySelector('.site-header')?.getBoundingClientRect().bottom ?? 0) + 12;
+    const top = Math.max(0, document.querySelector('.site-header')?.getBoundingClientRect().bottom ?? 0,
+      panel.closest('.network-comparison')?.querySelector('.comparison-modebar')?.getBoundingClientRect().bottom ?? 0) + 12;
     const bottom = window.innerHeight - 16;
     if (bounds.top >= top - 1 && bounds.bottom <= bottom + 1) return;
     // Move only as far as needed. For unusually short screens, show the panel's start.
@@ -40,7 +45,7 @@
 <section class="player-detail" bind:this={panel} class:knicks={team.id === 'NYK'} aria-label="{selected.name} assist details" aria-live="polite">
   <div class="player-detail-top">
     <div class="player-detail-title">
-      <h3>{selected.name}</h3>
+      <h3 tabindex="-1">{selected.name}</h3>
     </div>
     <button class="player-detail-close" type="button" onclick={onclose} aria-label="Close {selected.name} details"><span class="close-label">Close </span><span aria-hidden="true">✕</span></button>
   </div>

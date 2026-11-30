@@ -1,5 +1,5 @@
 <script>
-  import { tick } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import { max, scaleLinear, scaleSequential, interpolateOranges, interpolateGreys } from 'd3';
   import TeamNetwork from './TeamNetwork.svelte';
   import AssistPartners from './AssistPartners.svelte';
@@ -10,12 +10,16 @@
     { id: 'SAS', city: 'San Antonio', name: 'Spurs', color: 'var(--sas)', light: 'var(--sas-light)' },
   ];
   // The first three views narrate; the last one hands the maps to the reader.
-  const scenes = ['Shared creation', 'Repeated connections', 'Assist concentration'];
+  const scenes = ['More contributors', 'Repeated partnerships', 'Assist concentration'];
   const EXPLORE = 3;
   const empty = { teamId: null, playerId: null, partnerId: null, direction: 'made' };
   // One player at a time across both maps, so a single detail panel can explain them.
   let selection = $state({ ...empty });
   let playerDetails = $state(null);
+  let sectionRoot = $state(null);
+  let modeBar = $state(null);
+  let headerOffset = $state(0);
+  let lastStoryScene = $state(scene < EXPLORE ? scene : 0);
   let showAll = $state(false);
   let selectedTeam = $derived(teams.find(team => team.id === selection.teamId));
   let selectedPlayer = $derived(selectedTeam ? data.teams[selectedTeam.id].nodes.find(player => player.id === selection.playerId) : null);
@@ -29,15 +33,50 @@
   let exploring = $derived(scene === EXPLORE);
   let beat = $derived(steps[scene]);
   const surname = player => player.name.split(' ').at(-1);
+  onMount(() => {
+    const header = document.querySelector('.site-header');
+    const update = () => { headerOffset = Math.ceil(header?.getBoundingClientRect().height ?? 0) + 6; };
+    update();
+    const observer = new ResizeObserver(update);
+    if (header) observer.observe(header);
+    return () => observer.disconnect();
+  });
   function choose(index) {
     selection = { ...empty };
+    showAll = false;
     scene = index;
+    lastStoryScene = index;
   }
-  async function selectPlayer(teamId, playerId) {
-    if (playerId != null) scene = EXPLORE;
+  function enterExplore() {
+    if (!exploring) {
+      lastStoryScene = scene;
+      showAll = false;
+    }
+    scene = EXPLORE;
+  }
+  async function openExplorer() {
+    enterExplore();
+    await tick();
+    modeBar?.querySelector('.comparison-return')?.focus({ preventScroll: true });
+  }
+  async function returnToStory() {
+    choose(lastStoryScene);
+    await tick();
+    const controls = sectionRoot?.querySelector('.comparison-controls');
+    if (!controls) return;
+    const top = (modeBar?.getBoundingClientRect().bottom ?? headerOffset) + 12;
+    const bounds = controls.getBoundingClientRect();
+    if (bounds.top < top || bounds.bottom > window.innerHeight - 16) {
+      window.scrollBy({ top: bounds.top - top, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+    }
+    controls.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
+  }
+  async function selectPlayer(teamId, playerId, { keyboard = false } = {}) {
+    if (playerId != null) enterExplore();
     selection = playerId == null ? { ...empty } : { ...empty, teamId, playerId };
     await tick();
     if (playerId != null && selection.teamId === teamId && selection.playerId === playerId) {
+      if (keyboard) playerDetails?.focusTitle();
       playerDetails?.revealIfNeeded();
     }
   }
@@ -64,23 +103,37 @@
   }
 </script>
 
-<div class="network-comparison">
-  <div class="comparison-controls" role="group" aria-label="Playmaking comparison views">
-    {#each scenes as label, i}
-      <button class="comparison-view" aria-pressed={scene === i} aria-controls="passing-comparison" onclick={() => choose(i)}><span class="comparison-view-number">{i + 1}</span>{label}</button>
-    {/each}
-    <button class="comparison-view comparison-explore" aria-pressed={exploring} aria-controls="passing-comparison" onclick={() => choose(EXPLORE)}>Explore players</button>
+<div class="network-comparison" bind:this={sectionRoot} style:--assist-header-offset="{headerOffset}px">
+  <div class="comparison-modebar" class:is-exploring={exploring} bind:this={modeBar} role="group" aria-label="Playmaking mode">
+    <div class="comparison-mode-title" aria-live="polite" aria-atomic="true">
+      <strong>{exploring ? 'Explore players' : 'The story'}</strong>
+      <span>{exploring ? selectedPlayer ? `Exploring: ${selectedPlayer.name}` : 'Choose a player. Follow their connections.' : `Finding ${scene + 1} of ${scenes.length}`}</span>
+    </div>
+    {#if exploring}
+      <button class="comparison-return" onclick={returnToStory}>Back to the story</button>
+    {:else}
+      <button class="comparison-explore" onclick={openExplorer}>Explore players</button>
+    {/if}
   </div>
+  {#if !exploring}
+    <div class="comparison-controls" role="group" aria-label="Story findings">
+      {#each scenes as label, i}
+        <button class="comparison-view" aria-pressed={scene === i} aria-controls="passing-comparison" onclick={() => choose(i)}><span class="comparison-view-number">{i + 1}</span>{label}</button>
+      {/each}
+    </div>
+  {/if}
   <div class="comparison-beat" aria-live="polite">
-    {#if selectedPlayer}
-      <h3>Exploring {selectedPlayer.name}</h3>
-      <p>The {selectedTeam.name} map now shows only {surname(selectedPlayer)}’s connections. The {teams.find(team => team !== selectedTeam).name} map remains available for comparison.</p>
-    {:else if exploring}
-      <h3>See the chemistry player by player.</h3>
-      <p>Select any player to see how many teammates they set up and who set up their baskets. <strong>Hover a portrait for a quick look.</strong></p>
+    {#if exploring}
+      <h3>{selectedPlayer ? selection.direction === 'made' ? `Who did ${surname(selectedPlayer)} set up?` : `Who set up ${surname(selectedPlayer)}’s baskets?` : 'Follow a player’s connections.'}</h3>
+      <p>{selectedPlayer ? 'Switch between assists made and received below. Select a group of squares to trace that connection on the map.' : 'Select a portrait to compare assists made and received. Then select a group of squares to follow one connection.'}</p>
     {:else}
       <h3>{beat.title}</h3>
       <p>{beat.text}{#if beat.emphasis}<strong>{beat.emphasis}</strong>{beat.tail ?? ''}{/if}</p>
+      <div class="comparison-story-actions" role="group" aria-label="Finding navigation">
+        <button class="comparison-back" disabled={scene === 0} onclick={() => choose(scene - 1)}>Back</button>
+        <button class="comparison-next" onclick={() => scene === scenes.length - 1 ? openExplorer() : choose(scene + 1)}>{scene === scenes.length - 1 ? 'Explore the players' : 'Next finding'}</button>
+      </div>
+      <p class="comparison-story-hint">{scene === scenes.length - 1 ? 'Now follow the connections yourself. Select a portrait to see who that player assisted—and who assisted them.' : 'Click any portrait to leave the story and explore that player.'}</p>
     {/if}
   </div>
   <div id="passing-comparison" class="comparison-networks">
@@ -91,7 +144,7 @@
         </header>
         <TeamNetwork {team} network={data.teams[team.id]} minimum={1} {strokeWidth} strokeColor={colors[team.id]} comparison {scene} {showAll}
           pinnedId={selection.teamId === team.id ? selection.playerId : null} partnerId={selection.partnerId} direction={selection.direction}
-          onselect={id => selectPlayer(team.id, id)} />
+          onselect={(id, interaction) => selectPlayer(team.id, id, interaction)} />
       </section>
     {/each}
   </div>
@@ -111,7 +164,7 @@
       {/each}
       <p><strong>{exploring ? 'Select a player for details.' : 'Select any player to enter Explore players.'}</strong></p>
     </div>
-    {#if scene === 1 || scene === 2 || selectedPlayer}
+    {#if exploring && selectedPlayer}
       <label class="comparison-show-all"><input type="checkbox" bind:checked={showAll} />Show all {totalConnections} connections</label>
     {/if}
   </div>
@@ -122,7 +175,7 @@
   {/if}
   <details class="comparison-method"><summary>How connections are counted</summary>
     <p>Finals Games 1–5 · Tracked assists: Knicks {data.teams.NYK.summary.total_ast}, Spurs {data.teams.SAS.summary.total_ast}. A connection is one passer-to-scorer pair with at least one tracked assist.</p>
-    <p>Shared creation shows every connection as a faint web and outlines the players with at least five assists. Repeated connections and Assist concentration draw only the connections they describe; “Show all connections” adds the rest as faded context. In Assist concentration, the bars show each team’s five highest-assist connections as a share of all its tracked assists, on a 0–100% scale. Ties are ordered alphabetically by passer, then scorer; selecting a different tied connection would not change the percentage.</p>
+    <p>The first finding shows every connection as a faint web and outlines the players with at least five assists. Repeated partnerships and Assist concentration draw only the connections they describe. In Explore players, “Show all connections” adds the rest as faded context around the selected player. In Assist concentration, the bars show each team’s five highest-assist connections as a share of all its tracked assists, on a 0–100% scale. Ties are ordered alphabetically by passer, then scorer; selecting a different tied connection would not change the percentage.</p>
     <p>Selecting a portrait from any story view switches to Explore players and opens the player’s assist details. Hovering in a story view preserves its highlighted connections. The map draws one direction at a time; select a teammate’s group of squares to isolate that directed connection. Each square represents one assist; squares are grouped by teammate. Switch between assists made and received, then select a group to isolate that connection. Team totals and percentages stay fixed while a player is selected. Portrait positions are a layout, not actual locations on the court.</p>
   </details>
 </div>

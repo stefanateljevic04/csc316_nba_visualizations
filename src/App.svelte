@@ -32,9 +32,9 @@
   let game4 = $derived(data?.quarters.annotations.find(d => d.game === 4));
   let game5 = $derived(data?.quarters.annotations.find(d => d.game === 5));
   let networkSteps = $derived(data ? [
-    {title:'More connections, more chemistry.', text:`New York’s assists ran through ${net.NYK.summary.assist_pairs} different passer-to-scorer pairs, compared with ${net.SAS.summary.assist_pairs} for San Antonio, and ${net.NYK.summary.players_5plus_ast} Knicks recorded at least five assists to the Spurs’ ${net.SAS.summary.players_5plus_ast}. `, emphasis:'When everyone can find everyone, the offense never depends on one player.'},
-    {title:'The Spurs leaned on a few familiar passes.', text:'Fox and Castle each assisted Wembanyama 10 times. ', emphasis:'No Knicks pair produced more than six assists.', tail:' New York’s playmaking didn’t rely on any single partnership.'},
-    {title:'Shared playmaking is harder to stop.', text:`Five connections produced ${Math.round(connectionShare(net.SAS)*100)}% of San Antonio’s assists, but only ${Math.round(connectionShare(net.NYK)*100)}% of New York’s. `, emphasis:'With creation spread across the roster, there was no single passing lane to take away.'},
+    {title:'More Knicks shared the playmaking.', text:'Players with at least five assists: ', emphasis:`${net.NYK.summary.players_5plus_ast} Knicks, ${net.SAS.summary.players_5plus_ast} Spurs.`},
+    {title:'San Antonio repeated its strongest connections.', text:'Fox and Castle each assisted Wembanyama ', emphasis:'10 times.', tail:' No Knicks pair produced more than six assists.'},
+    {title:'Spurs assists were more concentrated.', text:'Share of assists from each team’s five strongest connections: ', emphasis:`${Math.round(connectionShare(net.SAS)*100)}% Spurs, ${Math.round(connectionShare(net.NYK)*100)}% Knicks.`},
   ] : []);
   let quarterSteps = $derived(data ? [
     {title:'San Antonio owned the opening quarter.', text:'The Spurs won the first quarter in ', emphasis:'all five games.', stat:`Knicks first quarter margin: −${quarterTotals[0].SAS-quarterTotals[0].NYK}`, statSentence:true},
@@ -121,7 +121,7 @@
       <h2><em>How did they do it?</em></h2>
     </div>
     <section id="playmaking" class="story-chapter" aria-labelledby="playmaking-title">
-      <header class="chapter-heading wrap"><p class="kicker"><span>01</span> Knicks’ Chemistry</p><h2 id="playmaking-title">Brunson had help.</h2><p class="chapter-deck">The Spurs had more assists. The Knicks had more connections, and that variety is what chemistry looks like on the court.</p></header>
+      <header class="chapter-heading wrap"><p class="kicker"><span>01</span> Knicks’ Chemistry</p><h2 id="playmaking-title">Brunson had help.</h2><p class="chapter-deck">The Spurs had more assists. The Knicks had <strong>{net.NYK.summary.assist_pairs} passer-to-scorer connections</strong> to San Antonio’s <strong>{net.SAS.summary.assist_pairs}</strong>.</p></header>
       <div class="wrap comparison-wrap"><NetworkStory data={data.network} steps={networkSteps} bind:scene={networkScene} /></div>
     </section>
     <div class="chapter-transition"><p>Shared playmaking gave New York more than one way to score.<br /><em>When did it pay off?</em></p></div>

@@ -1808,7 +1808,17 @@ h1,h2,h3,p {
 .comparison-controls button { border:1px solid #aeb8bd; border-radius:.25rem; background:transparent; color:var(--ink); padding:.5rem .7rem; font-size:.85rem; font-weight:650; }
 .comparison-controls button[aria-pressed=true] { background:var(--ink); color:var(--paper); border-color:var(--ink); }
 .comparison-view { display:inline-flex; align-items:center; gap:.4rem; }
-.comparison-explore { margin-left:auto; }
+.comparison-modebar { position:sticky; top:var(--assist-header-offset,0px); z-index:10; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 20px; padding:12px 6px; margin-bottom:14px; border-top:3px solid var(--orange); border-bottom:1px solid var(--border); background:var(--surface); box-shadow:0 5px 0 var(--surface); }
+.comparison-modebar.is-exploring { border-top-color:var(--blue); }
+.comparison-mode-title { display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 16px; min-width:0; }
+.comparison-mode-title > strong { font-size:18px; color:var(--ink); }
+.comparison-mode-title > span { font-size:15px; color:var(--muted); }
+.comparison-modebar button,.comparison-story-actions button { min-height:40px; padding:8px 14px; border:1px solid var(--border); border-radius:4px; background:transparent; color:var(--ink); font-size:16px; font-weight:650; }
+.comparison-modebar .comparison-return { border-color:var(--blue); color:var(--blue); }
+.comparison-story-actions { display:flex; align-items:center; gap:10px; margin-top:14px; }
+.comparison-story-actions .comparison-next { background:var(--blue); border-color:var(--blue); color:#fff; }
+.comparison-story-actions button:disabled { opacity:.4; cursor:default; }
+.comparison-beat .comparison-story-hint { max-width:75ch; margin-top:12px; font-size:14px; line-height:1.45; }
 .comparison-view-number { display:inline-flex; align-items:center; justify-content:center; border:1px solid currentColor; border-radius:50%; width:1.25rem; height:1.25rem; font-size:.75rem; flex:0 0 auto; }
 .comparison-beat { min-height:4.6rem; padding-block:.75rem; }
 .comparison-beat h3 { font-family:'Barlow Condensed',Impact,sans-serif; font-size:2.1rem; line-height:1.05; margin-bottom:.45rem; }

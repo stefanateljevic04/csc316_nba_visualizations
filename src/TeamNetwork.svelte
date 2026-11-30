@@ -88,10 +88,10 @@
     return [(a.x+b.x)/2-dy/length*bend/2, (a.y+b.y)/2+dx/length*bend/2];
   }
 
-  function toggle(id) {
+  function toggle(id, keyboard = false) {
     if (!interactive) return;
     hoveredId = null;
-    if (onselect) onselect(pinnedId === id ? null : id);
+    if (onselect) onselect(pinnedId === id ? null : id, { keyboard });
     else pinnedId = pinnedId === id ? null : id;
   }
 
@@ -182,7 +182,7 @@
             if (!interactive) return;
             if (event.key === 'Enter' || event.key === ' ') {
               event.preventDefault();
-              toggle(player.id);
+              toggle(player.id, true);
             } else if (event.key === 'Escape') {
               reset();
             }
