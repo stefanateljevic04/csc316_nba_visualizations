@@ -88,7 +88,7 @@
       <p class="opening-deck">In the 2026 NBA Finals, New York beat San Antonio <strong>{data ? nykWins : '—'}–{data ? sasWins : '—'}.</strong></p>
       <p class="opening-description">They entered the Finals as the underdogs. Five games later, they were champions.</p>
 
-      <p class="opening-transition">First, look at what people expected.</p>
+      <p class="opening-transition">First, look at what people expected:</p>
     </div>
     <div class="hero-column">
     <a class="hero-graphic" href="#odds-title" aria-label="New York beat San Antonio {data ? nykWins : '—'}–{data ? sasWins : '—'} in the Finals. Scroll to find out how: start with the championship odds">
