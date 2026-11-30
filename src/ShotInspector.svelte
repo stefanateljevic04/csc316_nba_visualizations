@@ -13,8 +13,8 @@
         <h4>{shot.player} <span class={shot.made ? 'shot-made-text' : 'shot-missed-text'}>{shot.made ? 'Made' : 'Missed'}</span></h4>
       </div>
       <div class="shot-inspector-actions">
-        <button type="button" onclick={onreplay}>Replay illustration</button>
-        <button type="button" onclick={onclear}>Clear selection</button>
+        <button type="button" class="shot-replay-button" onclick={onreplay}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2L14 8L4 14Z" fill="currentColor" /></svg>Replay shot animation</button>
+        <button type="button" onclick={onclear}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4L12 12M12 4L4 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>Clear selected shot</button>
       </div>
     </div>
     {#if detail}
