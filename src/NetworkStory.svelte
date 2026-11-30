@@ -31,7 +31,6 @@
     SAS: scaleSequential(t => interpolateGreys(.4 + .5 * t)).domain([1, assistMax]).clamp(true),
   });
   let exploring = $derived(scene === EXPLORE);
-  let beat = $derived(steps[scene]);
   const surname = player => player.name.split(' ').at(-1);
   onMount(() => {
     const header = document.querySelector('.site-header');
@@ -127,13 +126,16 @@
       <h3>{selectedPlayer ? selection.direction === 'made' ? `Who did ${surname(selectedPlayer)} set up?` : `Who set up ${surname(selectedPlayer)}’s baskets?` : 'Follow a player’s connections.'}</h3>
       <p>{selectedPlayer ? 'Switch between assists made and received below. Select a group of squares to trace that connection on the map.' : 'Select a portrait to compare assists made and received. Then select a group of squares to follow one connection.'}</p>
     {:else}
-      <h3>{beat.title}</h3>
-      <p>{beat.text}{#if beat.emphasis}<strong>{beat.emphasis}</strong>{beat.tail ?? ''}{/if}</p>
+      <div class="comparison-story-copy">
+        {#each steps.slice(0, scenes.length) as finding, i}
+          <h3 class:is-active={scene === i}>{finding.title}</h3>
+          <p class:is-active={scene === i}>{finding.text}{#if finding.emphasis}<strong>{finding.emphasis}</strong>{finding.tail ?? ''}{/if}</p>
+        {/each}
+      </div>
       <div class="comparison-story-actions" role="group" aria-label="Finding navigation">
         <button class="comparison-back" disabled={scene === 0} onclick={() => choose(scene - 1)}>Back</button>
         <button class="comparison-next" onclick={() => scene === scenes.length - 1 ? openExplorer() : choose(scene + 1)}>{scene === scenes.length - 1 ? 'Explore the players' : 'Next finding'}</button>
       </div>
-      <p class="comparison-story-hint">{scene === scenes.length - 1 ? 'Now follow the connections yourself. Select a portrait to see who that player assisted—and who assisted them.' : 'Click any portrait to leave the story and explore that player.'}</p>
     {/if}
   </div>
   <div id="passing-comparison" class="comparison-networks">
