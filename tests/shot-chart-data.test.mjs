@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { shotsFor, shotDetail, shotLayers } from '../src/shot-chart-data.js';
+import { shotsFor, shotDetail, shotLayers, selectedShotComparison } from '../src/shot-chart-data.js';
 
 // Two players; stage 0 = regular season, 1 = playoffs before the Finals, 2 = Finals.
 const fixture = {
@@ -76,5 +76,68 @@ test('Knicks matchup emphasis covers both regular-season meetings and all five F
     }
     const finals = shotsFor(data, 'Finals', player);
     assert.deepEqual(shotLayers(finals, details), { focus: finals, context: [] });
+  }
+});
+
+test('zone comparison isolates a shooter and zone and keeps cumulative playoff denominators', () => {
+  const data = {
+    players: fixture.players,
+    shots: { x: [0, 0, 0, 0, 0, 0], player: [0, 0, 0, 0, 0, 1], made: [1, 0, 1, 0, 1, 1], stage: [0, 0, 1, 2, 2, 2] },
+  };
+  const details = {
+    zones: ['Restricted Area', 'Mid-Range'],
+    shots: { zone: [0, 0, 0, 0, 1, 0], distance: [1, 2, 2, 1, 18, 3], event_id: [10, 20, 30, 40, 50, 60] },
+  };
+  assert.deepEqual(selectedShotComparison(data, details, 0), {
+    player: 'A', playerId: 10, zone: 'Restricted Area', distance: 1, eventId: 10, stage: 'Regular Season',
+    rows: [
+      { stage: 'Regular Season', made: 1, attempts: 2, pct: .5 },
+      { stage: 'Playoffs', made: 1, attempts: 2, pct: .5 },
+      { stage: 'Finals', made: 0, attempts: 1, pct: 0 },
+    ],
+    shotIds: [0, 1, 2, 3],
+  });
+  assert.deepEqual(selectedShotComparison(data, details, 4).rows[0], { stage: 'Regular Season', made: 0, attempts: 0, pct: null });
+  for (const id of [-1, 6, null, .5]) assert.equal(selectedShotComparison(data, details, id), null);
+  assert.equal(selectedShotComparison(null, details, 0), null);
+  assert.equal(selectedShotComparison(data, null, 0), null);
+  assert.equal(selectedShotComparison(data, { zones: [], shots: {} }, 0), null);
+});
+
+const rawRegularPath = new URL('../data/raw/shots_SAS_regular.json', import.meta.url);
+test('exported shot zones and all player-zone comparisons agree with raw NBA shot records', { skip: (!existsSync(shotsPath) || !existsSync(detailsPath) || !existsSync(rawRegularPath)) && 'run the pipeline to build shot data' }, () => {
+  const data = JSON.parse(readFileSync(shotsPath));
+  const details = JSON.parse(readFileSync(detailsPath));
+  const finalsIds = new Set(JSON.parse(readFileSync(new URL('../data/processed/finals_games.json', import.meta.url))).games.map(game => game.game_id));
+  const raw = ['regular', 'playoffs'].flatMap(stage => {
+    const source = JSON.parse(readFileSync(new URL(`../data/raw/shots_SAS_${stage}.json`, import.meta.url))).response.resultSets.find(set => set.name === 'Shot_Chart_Detail');
+    return source.rowSet.map(values => Object.fromEntries(source.headers.map((key, index) => [key, values[index]])))
+      .filter(shot => shot.SHOT_TYPE === '2PT Field Goal' && shot.TEAM_ID === 1610612759)
+      .map(shot => ({ ...shot, stage: stage === 'regular' ? 'Regular Season' : finalsIds.has(shot.GAME_ID) ? 'Finals' : 'Playoffs' }));
+  });
+  const byEvent = new Map(raw.map(shot => [`${shot.GAME_ID}/${shot.GAME_EVENT_ID}`, shot]));
+  const samples = new Map();
+  assert.equal(raw.length, data.shots.x.length);
+  for (let id = 0; id < data.shots.x.length; id++) {
+    const gameId = details.games[details.shots.game[id]].game_id;
+    const shot = byEvent.get(`${gameId}/${details.shots.event_id[id]}`);
+    assert.ok(shot, `raw event for ${id}`);
+    assert.equal(details.zones[details.shots.zone[id]], shot.SHOT_ZONE_BASIC);
+    assert.equal(details.shots.distance[id], shot.SHOT_DISTANCE);
+    assert.equal(data.shots.x[id], shot.LOC_X);
+    assert.equal(data.shots.y[id], shot.LOC_Y);
+    assert.equal(data.players[data.shots.player[id]].player_id, shot.PLAYER_ID);
+    assert.equal(data.shots.made[id], shot.SHOT_MADE_FLAG);
+    samples.set(`${shot.PLAYER_ID}/${shot.SHOT_ZONE_BASIC}`, id);
+  }
+  for (const id of samples.values()) {
+    const comparison = selectedShotComparison(data, details, id);
+    const matching = raw.filter(shot => shot.PLAYER_ID === comparison.playerId && shot.SHOT_ZONE_BASIC === comparison.zone);
+    for (const row of comparison.rows) {
+      const selected = matching.filter(shot => row.stage === 'Playoffs' ? shot.stage !== 'Regular Season' : shot.stage === row.stage);
+      const made = selected.filter(shot => shot.SHOT_MADE_FLAG === 1).length;
+      assert.deepEqual(row, { stage: row.stage, made, attempts: selected.length, pct: selected.length ? made / selected.length : null });
+    }
+    assert.equal(comparison.shotIds.length, matching.length);
   }
 });

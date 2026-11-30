@@ -428,9 +428,11 @@ def build_spurs_shots(games: pd.DataFrame) -> tuple[dict, dict]:
         },
     }
 
-    # Tooltip details. Repeated text (shot types, games) is stored once and referenced by index.
+    # Shot details. Repeated text (shot types, zones, games) is stored once and referenced by index.
     actions = shots["ACTION_TYPE"].value_counts().index.tolist()
     action_index = {a: i for i, a in enumerate(actions)}
+    zones = shots["SHOT_ZONE_BASIC"].value_counts().index.tolist()
+    zone_index = {zone: i for i, zone in enumerate(zones)}
     game_rows = shots.drop_duplicates("GAME_ID")[["GAME_ID", "GAME_DATE", "HTM", "VTM"]]
     game_list = []
     for g in game_rows.itertuples(index=False):
@@ -447,13 +449,20 @@ def build_spurs_shots(games: pd.DataFrame) -> tuple[dict, dict]:
         "meta": meta(
             "Tooltip details for spurs_shots.json; shots.* arrays are parallel to (same order as) that file's. "
             "shots.action indexes action_types (NBA.com ACTION_TYPE, e.g. 'Driving Layup Shot'); "
+            "shots.zone indexes zones (NBA.com SHOT_ZONE_BASIC); shots.distance is SHOT_DISTANCE in feet; "
+            "shots.event_id is GAME_EVENT_ID within its game. Zone comparisons use the same player and "
+            "NBA basic zone across all opponents; Playoffs includes the Finals. "
             "shots.game indexes games (date, opponent, and whether San Antonio was at home); "
             "shots.period is the quarter (5+ = overtime); shots.clock is the seconds left in that period."
         ),
         "action_types": actions,
+        "zones": zones,
         "games": game_list,
         "shots": {
             "action": [action_index[a] for a in shots["ACTION_TYPE"]],
+            "zone": [zone_index[zone] for zone in shots["SHOT_ZONE_BASIC"]],
+            "distance": [as_int(v) for v in shots["SHOT_DISTANCE"]],
+            "event_id": [as_int(v) for v in shots["GAME_EVENT_ID"]],
             "game": [game_index[g] for g in shots["GAME_ID"]],
             "period": [int(v) for v in shots["PERIOD"]],
             "clock": [int(m) * 60 + int(sec) for m, sec in zip(shots["MINUTES_REMAINING"], shots["SECONDS_REMAINING"])],

@@ -29,6 +29,36 @@ export function shotLayers(shots, details, opponent = null) {
   return { focus, context };
 }
 
+// Compare this shooter within the recorded NBA basic zone, using all opponents as the baseline.
+// Do not infer a zone from the dot coordinates or average per-game percentages.
+export function selectedShotComparison(data, details, shotId) {
+  if (!data || !details?.zones || !Number.isInteger(shotId) || shotId < 0 || shotId >= data.shots.x.length) return null;
+  const zoneIndex = details.shots.zone?.[shotId];
+  const zone = details.zones[zoneIndex];
+  const playerIndex = data.shots.player[shotId];
+  const player = data.players[playerIndex];
+  if (!zone || !player) return null;
+  const shotIds = [];
+  for (let id = 0; id < data.shots.x.length; id++) {
+    if (data.shots.player[id] === playerIndex && details.shots.zone[id] === zoneIndex) shotIds.push(id);
+  }
+  const rows = Object.entries(STAGE_CODES).map(([stage, codes]) => {
+    const ids = shotIds.filter(id => codes.includes(data.shots.stage[id]));
+    const made = ids.reduce((sum, id) => sum + Number(data.shots.made[id] === 1), 0);
+    return { stage, made, attempts: ids.length, pct: ids.length ? made / ids.length : null };
+  });
+  return {
+    player: player.player_name,
+    playerId: player.player_id,
+    zone,
+    distance: details.shots.distance?.[shotId] ?? null,
+    eventId: details.shots.event_id?.[shotId] ?? null,
+    stage: Object.keys(STAGE_CODES)[data.shots.stage[shotId]],
+    rows,
+    shotIds,
+  };
+}
+
 // Tooltip text for one shot, from spurs_shot_details.json (same order as spurs_shots.json).
 const sentenceCase = text => text.charAt(0) + text.slice(1).toLowerCase();
 const periodLabel = period => period <= 4 ? `Q${period}` : period === 5 ? 'OT' : `${period - 4}OT`;
