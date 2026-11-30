@@ -30,6 +30,9 @@
   })));
   let path = $derived(line().x(d => x(d.quarter)).y(d => d.plotY));
   let highlightedQuarters = $derived(scene === 0 ? [1] : scene === 1 ? [2,3] : [4]);
+  let revealedQuarters = $derived(scene === 0 ? [1] : scene === 1 ? [1,2,3] : [1,2,3,4]);
+  // Aggregate gaps accumulate; each individual game starts its own Q4 comparison.
+  let annotatedQuarters = $derived(game === 'all' ? revealedQuarters : [4]);
   let periodLabel = $derived(scene === 0 ? 'Q1' : scene === 1 ? 'Q2–Q3' : 'Q4');
   let nyk = $derived(sum(series[0].values.filter(point => highlightedQuarters.includes(point.quarter)), point => point.pts));
   let sas = $derived(sum(series[1].values.filter(point => highlightedQuarters.includes(point.quarter)), point => point.pts));
@@ -73,7 +76,7 @@
     return { x: x(quarter) + 30, y: (top + bottom) / 2, tight: bottom - top < 24 };
   }
 </script>
-<div class="chart-panel quarter-story">
+<div class="chart-panel quarter-story" data-scene={scene}>
   <div class="panel-heading"><div><h3>Total points scored across <mark class="quarter-game-scope">{chartScope}</mark></h3></div><p class="quarter-game-control" aria-hidden="true">{game === 'all' ? 'All 5 games' : `Game ${game}`}</p></div>
   <div class="chart-tools"><div class="legend"><span><i class="nyk"></i>Knicks</span><span><i class="sas"></i>Spurs</span></div></div>
   <svg class="story-svg" viewBox="0 0 610 500" role="img" aria-label="Quarter on the horizontal axis; points scored {game === 'all' ? 'in each quarter, summed across five Finals games' : `in each quarter of Game ${game}`} on the vertical axis. Highlighted {periodLabel}: Knicks {nyk}, Spurs {sas}.">
@@ -96,10 +99,12 @@
     <!-- Render labels above both lines, so crossing paths cannot cover the numbers. -->
     {#each drawnSeries as team}
       {#each team.values as d}
-        <text class="point-label" x={x(d.quarter)} y={labelY(team, d)} text-anchor="middle" style:fill={team.id === 'NYK' ? 'var(--orange-text)' : team.color}>{d.pts}</text>
+        {#if revealedQuarters.includes(d.quarter)}
+          <text class="point-label" data-quarter={d.quarter} x={x(d.quarter)} y={labelY(team, d)} text-anchor="middle" style:fill={team.id === 'NYK' ? 'var(--orange-text)' : team.color}>{d.pts}</text>
+        {/if}
       {/each}
     {/each}
-    {#each highlightedQuarters as quarter (quarter)}
+    {#each annotatedQuarters as quarter (quarter)}
       {@const nykPoint = drawnSeries[0].values[quarter - 1]}
       {@const sasPoint = drawnSeries[1].values[quarter - 1]}
       {@const gap = nykPoint.pts - sasPoint.pts}
