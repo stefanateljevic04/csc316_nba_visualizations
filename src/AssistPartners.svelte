@@ -54,7 +54,6 @@
       <button class="player-detail-toggle" type="button" aria-pressed={direction === group.direction}
         onclick={() => ondirectionchange(group.direction)}>{group.label} · {group.summary.total}</button>
     {/each}
-    <span class="unit-key">1 square = 1 assist</span>
   </div>
   {#each groups.filter(group => group.direction === direction) as group (group.direction)}
     <div class="unit-scroll" role="region" aria-label="{group.label}: {group.summary.total} assists, grouped by teammate">
@@ -73,7 +72,10 @@
       </div>
     </div>
   {/each}
-  <p class="player-detail-hint">Select a teammate’s squares to isolate that connection on the map.</p>
+  <div class="unit-legend" role="group" aria-label="Assist squares legend">
+    <p>1 square = 1 assist</p>
+    <p>Select a teammate’s squares to isolate that connection on the map.</p>
+  </div>
 </section>
 
 <style>
@@ -95,7 +97,6 @@
   .unit-controls { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:8px 16px; margin-top:10px; }
   .player-detail-toggle { padding:6px 12px; border:1px solid var(--border); border-radius:4px; background:transparent; font-size:15px; font-weight:650; }
   .player-detail-toggle[aria-pressed=true] { background:var(--ink); color:var(--paper); }
-  .unit-key { font-size:14px; color:var(--muted); }
   .unit-scroll { overflow-x:auto; padding:0 4px 8px; }
   .unit-line { display:flex; align-items:flex-end; gap:12px; padding:90px 70px 4px; min-height:24px; width:max-content; margin-inline:auto; }
   .unit-segment { position:relative; display:flex; gap:2px; flex-shrink:0; padding:0; border:0; background:transparent; }
@@ -104,8 +105,9 @@
   .unit-segment:hover .assist-unit { filter:brightness(.85); }
   .unit-segment.is-selected { outline:3px solid var(--blue); outline-offset:3px; }
   .unit-segment.is-selected .unit-label { font-weight:750; }
-  .player-detail-empty,.player-detail-hint { margin:0; font-size:.5rem; line-height:1.4; color:var(--muted); }
-  .player-detail-hint { margin-top:.35rem; text-align:center; }
+  .player-detail-empty { margin:0; font-size:.5rem; line-height:1.4; color:var(--muted); }
+  .unit-legend { display:grid; gap:4px; margin-top:.35rem; text-align:center; }
+  .unit-legend p { margin:0; font-size:14px; line-height:1.4; color:var(--muted); }
   button:focus-visible { outline:3px solid var(--blue); outline-offset:2px; }
   @media(max-width:759px) {
     .player-detail { padding:.5rem; }
@@ -113,6 +115,6 @@
     .player-detail-close { width:44px; padding:0; }
     .close-label { display:none; }
     .player-detail-toggle,.player-detail-close { font-size:.65rem; }
-    .player-detail-hint,.player-detail-empty { font-size:.6rem; }
+    .player-detail-empty { font-size:.6rem; }
   }
 </style>
