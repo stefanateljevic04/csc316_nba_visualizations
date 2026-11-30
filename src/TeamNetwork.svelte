@@ -2,7 +2,7 @@
   import { ascending, descending, pointRadial, sort } from 'd3';
   import { topConnections } from './network-metrics.js';
   import { assistLinks } from './assist-explorer.js';
-  import { connectionGeometry } from './network-geometry.js';
+  import { connectionGeometry, splitArrow } from './network-geometry.js';
 
   let { team, network, minimum, strokeWidth, strokeColor = null, focusId = null, comparison = false, scene = 0, showAll = false, interactive = true, pinnedId = $bindable(null), partnerId = null, direction = 'both', onselect = null } = $props();
   const height = 386;
@@ -44,7 +44,6 @@
     ...focusedLinks.map((link) => link.source), ...focusedLinks.map((link) => link.target),
   ]));
   let strongest = $derived(Math.max(...network.links.map(link => link.ast)));
-  let strengths = $derived([...new Set(network.links.map(link => link.ast))]);
   let topFive = $derived(new Set(topConnections(network).map(link => `${link.source}-${link.target}`)));
   let storyLinks = $derived(network.links.filter(link => scene === 1 ? link.ast === strongest : topFive.has(`${link.source}-${link.target}`)));
   let repeatedPlayers = $derived(new Set(storyLinks.flatMap(link => [link.source, link.target])));
@@ -102,15 +101,6 @@
     </p>{/if}
     <svg viewBox="0 0 {width} {height}" role="group" aria-label="{team.city} {team.name} directed assist network">
       <defs>
-        {#each strengths as strength}
-        <marker id="{team.id}-arrow-{strength}" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10"
-          viewBox="0 0 10 10" refX="10" refY="5" orient="auto">
-          <path class="arrowhead" style:fill={strokeColor?.(strength) ?? team.color} d="M0 0 L10 5 L0 10 Z" />
-        </marker>
-        {/each}
-        <marker id="{team.id}-arrow-isolated" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" viewBox="0 0 12 10" refX="12" refY="5" orient="auto">
-          <path style:fill={team.id === 'NYK' ? 'var(--orange-text)' : 'var(--sas)'} d="M0 0 L12 5 L0 10 Z" />
-        </marker>
         {#each players as player (player.id)}
           <clipPath id="{team.id}-portrait-{player.id}">
             <circle r={portraitRadius} />
@@ -134,12 +124,17 @@
           {@const isolated = comparison && pinnedId != null && partnerId != null && highlighted}
           {@const route = geometry(link, isolated)}
           {@const color = isolated ? team.id === 'NYK' ? 'var(--orange-text)' : 'var(--sas)' : strokeColor?.(link.ast) ?? team.color}
-          <path class="connection" class:highlighted class:dimmed={(active || comparison) && !highlighted}
+          {@const weight = strokeWidth(link.ast) + (isolated ? 1.5 : 0)}
+          {@const arrow = !comparison || highlighted ? splitArrow(route, { length: isolated ? 12 : 10, width: 10, strokeWidth: weight }) : null}
+          <g class="connection-edge" class:highlighted class:dimmed={(active || comparison) && !highlighted}>
+          <path class="connection" style:opacity={1}
             class:pair-focus={isolated}
             data-source={link.source} data-target={link.target} data-assists={link.ast}
-            d={route.path} style:stroke={color} stroke-width={strokeWidth(link.ast) + (isolated ? 1.5 : 0)} marker-end={!comparison || highlighted ? `url(#${team.id}-arrow-${isolated ? 'isolated' : link.ast})` : null}>
+            d={arrow?.shaft.path ?? route.path} style:stroke={color} stroke-width={weight} stroke-linecap="butt">
             <title>{byId.get(link.source).name} → {byId.get(link.target).name}: {`${link.ast} ${link.ast === 1 ? 'assist' : 'assists'}`}</title>
           </path>
+          {#if arrow}<path class="connection-arrow" d={arrow.headPath} style:fill={color} stroke="none" />{/if}
+          </g>
           {#if comparison && ((!active && storyLink(link)) || (pinnedId != null && partnerId != null && highlighted))}
             <text class="comparison-edge-count" class:isolated-count={isolated} style:fill={color} x={route.label[0]} y={route.label[1]} text-anchor="middle" dominant-baseline="central">{link.ast}</text>
           {/if}

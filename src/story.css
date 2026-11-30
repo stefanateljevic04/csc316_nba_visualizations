@@ -1859,14 +1859,14 @@ h1,h2,h3,p {
 .network-comparison .graph { background:transparent; padding:0; container-type:inline-size; }
 .network-comparison .graph svg { width:100%; height:min(48vh,480px,74.23cqw); max-height:480px; }
 .network-comparison .player-label { font-size:16px; }
-.network-comparison .connection { transition:opacity .25s; }
-.network-comparison .connection.dimmed { opacity:.22; }
+.network-comparison .connection-edge { transition:opacity .25s; }
+.network-comparison .connection-edge.dimmed { opacity:.22; }
 .network-comparison .player { transition:opacity .2s; }
 .network-comparison .player.dimmed { opacity:.45; }
 .network-comparison .player.static { cursor:default; }
 .network-comparison .story-emphasis .portrait-ring { stroke-width:3.5; }
 @media(prefers-reduced-motion:reduce) {
-  .network-comparison .connection,.network-comparison .player { transition:none; }
+  .network-comparison .connection-edge,.network-comparison .player { transition:none; }
 }
 .network-comparison .comparison-edge-count { fill:var(--team); font-size:20px; font-weight:800; paint-order:stroke; stroke:#fffefa; stroke-width:6px; pointer-events:none; }
 .network-comparison .comparison-edge-count.isolated-count { font-size:18px; stroke:var(--surface); stroke-width:5px; }

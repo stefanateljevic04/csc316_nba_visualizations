@@ -133,6 +133,9 @@ h2 { font-size: 1.55rem; letter-spacing: -.035em; }
 .arrowhead { fill: var(--team); }
 .connection.highlighted { opacity: .95; }
 .connection.dimmed { opacity: .055; }
+.connection-edge { opacity:.32; }
+.connection-edge.highlighted { opacity:.95; }
+.connection-edge.dimmed { opacity:.055; }
 .player { cursor: pointer; outline: none; }
 .player.dimmed { opacity: .44; }
 .portrait { fill: var(--team-light); }

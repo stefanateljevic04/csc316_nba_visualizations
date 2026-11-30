@@ -13,6 +13,47 @@ export function pointOnConnection(route, t) {
     ? (1 - t) ** 3 * value + 3 * (1 - t) ** 2 * t * controls[0][i] + 3 * (1 - t) * t ** 2 * controls[1][i] + t ** 3 * end[i]
     : (1 - t) ** 2 * value + 2 * (1 - t) * t * control[i] + t ** 2 * end[i]);
 }
+
+const lerp = (a, b, t) => a.map((value, i) => value + (b[i] - value) * t);
+
+// Cut the shaft at the head's base instead of drawing a full stroke to the tip.
+export function splitArrow(route, { length = 10, width = 10, strokeWidth = 1 } = {}) {
+  let available = 0, previous = route.start;
+  for (let i = 1; i <= 40; i++) {
+    const point = pointOnConnection(route, i / 40);
+    available += Math.hypot(point[0] - previous[0], point[1] - previous[1]);
+    previous = point;
+  }
+  const headLength = Math.min(length, available * .45);
+  const tip = route.end;
+  const distance = t => {
+    const point = pointOnConnection(route, t);
+    return Math.hypot(point[0] - tip[0], point[1] - tip[1]);
+  };
+  let low = .95, high = 1;
+  while (low > 0 && distance(low) < headLength) { high = low; low = Math.max(0, low - .05); }
+  for (let i = 0; i < 24; i++) {
+    const middle = (low + high) / 2;
+    if (distance(middle) < headLength) high = middle; else low = middle;
+  }
+  const t = (low + high) / 2;
+  let shaft;
+  if (route.controls) {
+    const a = lerp(route.start, route.controls[0], t), b = lerp(route.controls[0], route.controls[1], t), c = lerp(route.controls[1], tip, t);
+    const d = lerp(a, b, t), e = lerp(b, c, t), end = lerp(d, e, t);
+    shaft = { start: route.start, controls: [a, d], end, path: `M ${route.start} C ${a} ${d} ${end}` };
+  } else {
+    const a = lerp(route.start, route.control, t), b = lerp(route.control, tip, t), end = lerp(a, b, t);
+    shaft = { start: route.start, control: a, end, path: `M ${route.start} Q ${a} ${end}` };
+  }
+  const base = shaft.end;
+  const magnitude = Math.hypot(tip[0] - base[0], tip[1] - base[1]) || 1;
+  const axis = [(tip[0] - base[0]) / magnitude, (tip[1] - base[1]) / magnitude];
+  const halfWidth = Math.max(width, strokeWidth + 4) / 2;
+  const left = [base[0] - axis[0] * .3 - axis[1] * halfWidth, base[1] - axis[1] * .3 + axis[0] * halfWidth];
+  const right = [base[0] - axis[0] * .3 + axis[1] * halfWidth, base[1] - axis[1] * .3 - axis[0] * halfWidth];
+  return { shaft, base, tip, left, right, headPath: `M ${left} L ${tip} L ${right} Z` };
+}
 function collision([x, y], obstacles, padding) {
   return obstacles.some(({ circle, label }) =>
     Math.hypot(x - circle.x, y - circle.y) < circle.r + padding ||
