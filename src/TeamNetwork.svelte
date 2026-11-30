@@ -3,6 +3,7 @@
   import { topConnections } from './network-metrics.js';
   import { assistLinks } from './assist-explorer.js';
   import { connectionGeometry, splitArrow } from './network-geometry.js';
+  import { placeConnectionLabels } from './network-labels.js';
 
   let { team, network, minimum, strokeWidth, strokeColor = null, focusId = null, comparison = false, scene = 0, showAll = false, interactive = true, pinnedId = $bindable(null), partnerId = null, direction = 'both', onselect = null } = $props();
   const height = 386;
@@ -71,6 +72,15 @@
     }
     return geometryCache.routes.get(cacheKey);
   }
+  let storyCountLabels = $derived.by(() => {
+    if (!comparison || active || (scene !== 1 && scene !== 2)) return new Map();
+    const entries = visibleLinks.filter(storyLink).map(link => ({
+      key: key(link), value: link.ast, strokeWidth: strokeWidth(link.ast),
+      preferOnLine: link.source === 1628973 && link.target === 1628404,
+      route: geometry(link, false, true, strokeWidth(link.ast)),
+    }));
+    return placeConnectionLabels(entries, { players, radius: portraitRadius, width, height });
+  });
 
   function toggle(id, keyboard = false) {
     if (!interactive) return;
@@ -145,7 +155,8 @@
           {#if arrow}<path class="connection-arrow" d={arrow.headPath} style:fill={color} stroke="none" />{/if}
           </g>
           {#if comparison && ((!active && storyLink(link)) || (pinnedId != null && partnerId != null && highlighted))}
-            <text class="comparison-edge-count" class:isolated-count={isolated} style:fill={color} x={route.label[0]} y={route.label[1]} text-anchor="middle" dominant-baseline="central">{link.ast}</text>
+            {@const label = storyCountLabels.get(key(link)) ?? route.label}
+            <text class="comparison-edge-count" class:isolated-count={isolated} class:on-arrow-count={storyCountLabels.has(key(link)) && link.source === 1628973 && link.target === 1628404} data-source={link.source} data-target={link.target} style:fill={color} x={label[0]} y={label[1]} text-anchor="middle" dominant-baseline="central">{link.ast}</text>
           {/if}
         {/each}
       </g>
