@@ -93,4 +93,5 @@
   <ShotChart shots={filteredShots} shotData={shots} details={shotDetails} available={shots != null} stageLabel={filterLabel(selectedStage)} focusOpponent={selectedStage === 'Regular Season' ? 'NYK' : null}
     title={activePanel.id === 'team' ? 'Where the Spurs took their two-point shots' : `Where ${activePanel.name} took his two-point shots`} />
   </div>
+  <p class="chart-note"><a class="chart-note-link" href="#appendix-shooting">How the shooting charts and shot map work ↓</a></p>
 </div>

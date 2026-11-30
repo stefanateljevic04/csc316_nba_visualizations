@@ -200,6 +200,13 @@
           <summary>How the Explore players view works</summary>
           <p>Selecting a portrait from any story view switches to Explore players and opens the player’s assist details. Hovering in a story view preserves its highlighted connections. The map draws one direction at a time; select a teammate’s group of basketballs to isolate that directed connection. Each basketball represents one assist; basketballs are grouped by teammate. Switch between assists made and received, then select a group to isolate that connection. Team totals and percentages stay fixed while a player is selected. Portrait positions are a layout, not actual locations on the court.</p>
         </details>
+        <details id="appendix-shooting" class="source-notes">
+          <summary>How the shooting charts and shot map work</summary>
+          <p>Each mark is one Spurs two-point attempt at its NBA.com shot-chart location. Green circles are made shots; orange crosses are misses. Marks can overlap. Hover over a coloured mark for its shooter, shot type, game, and time remaining in the quarter. This is game time, not time remaining on the shot clock.</p>
+          <p>Select Regular season, All playoffs, or Finals only to change the map. All playoffs includes the Finals. Selecting Spurs overall, De’Aaron Fox, or Victor Wembanyama filters the map to that team or player. In Regular season, only attempts against the Knicks are coloured and interactive; other opponents remain grey context. All playoff and Finals attempts are interactive.</p>
+          <p>Select a shot to keep its details open and highlight that shooter’s attempts across every zone in the current map. Other players fade. The comparison below uses the selected shooter’s two-point attempts from the same NBA court zone against all opponents, including in the regular season. Percentages are made shots divided by attempts, with both counts shown. Small samples can vary widely. Clear selected shot restores the map.</p>
+          <p>The three line charts also use made shots divided by attempts, across all opponents in each stage. They share a 20–80% vertical scale and remain visible when the map is filtered. Scroll over the court or use + and − to zoom from 1× to 4×; drag to pan. A disabled zoom control marks the limit. With the court focused, arrow keys browse shots, Enter selects, and Escape clears the selection.</p>
+        </details>
         <details class="source-notes">
           <summary>Dataset notes</summary>
           {#each [data.network, data.quarters, data.shooting] as dataset}<p>{dataset.meta.notes}</p>{/each}
