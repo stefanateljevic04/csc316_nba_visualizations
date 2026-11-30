@@ -47,7 +47,7 @@
     <div class="player-detail-title">
       <h3 tabindex="-1">{selected.name}</h3>
     </div>
-    <button class="player-detail-close" type="button" onclick={onclose} aria-label="Close {selected.name} details"><span class="close-label">Close </span><span aria-hidden="true">✕</span></button>
+    <button class="player-detail-close" type="button" onclick={onclose} aria-label="Close {selected.name} details" title="Close player details"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18" /></svg></button>
   </div>
   <div class="unit-controls" role="group" aria-label="Assist direction">
     {#each groups as group}
@@ -98,7 +98,9 @@
   .player-detail-title { text-align:center; }
   h3 { margin:0; font-family:'Barlow Condensed',Impact,sans-serif; font-size:1.2rem; line-height:1.1; color:var(--ink); }
   button { font:inherit; color:var(--ink); cursor:pointer; }
-  .player-detail-close { position:absolute; right:0; top:0; min-height:44px; padding:0 .6rem; border:1px solid var(--border); border-radius:.2rem; background:var(--surface); font-size:.55rem; font-weight:650; }
+  .player-detail-close { position:absolute; right:0; top:0; display:grid; place-items:center; width:44px; height:44px; padding:0; border:0; border-radius:50%; background:transparent; }
+  .player-detail-close svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; }
+  .player-detail-close:hover { background:color-mix(in srgb,var(--ink) 8%,transparent); }
   .unit-controls { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:8px 16px; margin-top:10px; }
   .player-detail-toggle { padding:6px 12px; border:1px solid var(--border); border-radius:4px; background:transparent; font-size:15px; font-weight:650; }
   .player-detail-toggle[aria-pressed=true] { background:var(--ink); color:var(--paper); }
@@ -120,9 +122,7 @@
   @media(max-width:759px) {
     .player-detail { padding:.5rem; }
     .player-detail-top { padding-inline:50px; }
-    .player-detail-close { width:44px; padding:0; }
-    .close-label { display:none; }
-    .player-detail-toggle,.player-detail-close { font-size:.65rem; }
+    .player-detail-toggle { font-size:.65rem; }
     .player-detail-empty { font-size:.6rem; }
   }
 </style>
