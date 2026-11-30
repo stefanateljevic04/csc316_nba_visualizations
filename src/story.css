@@ -1995,10 +1995,17 @@ h1,h2,h3,p {
 .shooting-shots-legend { display:flex; flex-wrap:wrap; justify-content:center; gap:.4rem 1.25rem; margin-top:.5rem; font-size:.85rem; color:var(--ink); }
 .shooting-shots-legend span { display:inline-flex; align-items:center; gap:.35rem; }
 .shooting-shots-legend svg { width:.8rem; height:.8rem; overflow:visible; }
-.shooting-court { display:block; width:100%; height:auto; margin-top:.5rem; overflow:visible; }
+.shooting-court { display:block; width:100%; height:auto; margin-top:.5rem; overflow:hidden; }
+.shooting-court .shooting-axis-line { vector-effect:non-scaling-stroke; }
 .shooting-court-floor { fill:var(--court-floor); }
 /* Hover tooltip: one shot's result, player, shot type, game, and game time. */
 .shooting-court-wrap { position:relative; }
+.court-navigation-hint { margin:.2rem 0 .4rem; color:var(--muted); font-size:.7rem; text-align:center; }
+.court-zoom-controls { position:absolute; top:.55rem; right:.55rem; z-index:1; display:flex; align-items:center; gap:.25rem; padding:.25rem; background:var(--surface); border:1px solid var(--border); border-radius:.35rem; box-shadow:0 2px 7px rgb(0 0 0 / .1); }
+.court-zoom-controls button { display:grid; place-items:center; width:40px; height:40px; padding:0; font-size:1.25rem; line-height:1; font-weight:650; color:var(--ink); border:1px solid var(--text-axis); border-radius:.2rem; background:var(--surface); }
+.court-zoom-controls button:hover:enabled { background:color-mix(in srgb,var(--ink) 8%,var(--surface)); }
+.court-zoom-controls button:disabled { color:var(--text-axis); border-color:var(--border); background:color-mix(in srgb,var(--text-axis) 9%,var(--surface)); opacity:.4; cursor:not-allowed; }
+.court-zoom-level { min-width:2.3rem; text-align:center; color:var(--ink); font-size:.7rem; font-variant-numeric:tabular-nums; }
 .shot-hover-ring { fill:none; stroke:var(--ink); stroke-width:2.5; pointer-events:none; }
 .shot-tooltip { position:absolute; z-index:2; width:max-content; max-width:15rem; padding:.45rem .65rem; background:var(--surface); border:1px solid var(--border); border-radius:.3rem; box-shadow:0 .25rem .9rem rgb(0 0 0 / .14); font-size:.62rem; line-height:1.45; color:var(--ink); pointer-events:none; transform:translate(-50%, calc(-100% - .75rem)); }
 .shot-tooltip.below { transform:translate(-50%, .75rem); }
@@ -2015,6 +2022,8 @@ h1,h2,h3,p {
 .shot-context-key svg { fill:var(--text-axis); opacity:.5; }
 .shot-interaction-hint { min-height:2.8em; margin:.55rem 0 0; font-size:.75rem; line-height:1.4; text-align:center; color:var(--ink); }
 .shooting-court { cursor:crosshair; touch-action:pan-y; }
+.shooting-court.is-zoomed { cursor:grab; touch-action:none; }
+.shooting-court.is-panning { cursor:grabbing; }
 .shooting-court:focus-visible { outline:2px solid var(--ink); outline-offset:4px; }
 .shot-focus.has-shot-selection .shot-outside-zone { opacity:.12; }
 .shot-spotlight { pointer-events:none; }
