@@ -111,6 +111,7 @@
         <span>{exploring ? `Exploring: ${selectedPlayer.name}` : `Finding ${scene + 1} of ${scenes.length}`}</span>
       {/if}
     </div>
+    <h3 class="comparison-chart-title">Assists in the Finals</h3>
     {#if exploring}
       <button class="comparison-return" onclick={returnToStory}>Back to the story</button>
     {:else}
