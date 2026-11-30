@@ -24,8 +24,6 @@
   let selectedDetail = $derived(selectedShot ? shotDetail(details, selectedId) : null);
   let comparison = $derived(selectedShot ? selectedShotComparison(shotData, details, selectedId) : null);
   let zoneShotIds = $derived(new Set(comparison?.shotIds ?? []));
-  // This curve is an illustration from the recorded location to the basket, not tracking data.
-  let flightPath = $derived(selectedShot ? `M${selectedShot.x},${selectedShot.y} Q${selectedShot.x * .5 + (selectedShot.x >= 0 ? 18 : -18)},${selectedShot.y * .5 - 22} 0,0` : '');
   let delaunay = $derived(Delaunay.from(layers.focus, d => d.x, d => d.y));
   let detail = $derived(hovered ? shotDetail(details, hovered.shot.id) : null);
   let tooltipLeft = $derived(hovered ? Math.min(Math.max(hovered.left, tooltipWidth / 2 + 4), hovered.width - tooltipWidth / 2 - 4) : 0);
@@ -109,15 +107,7 @@
       </g>
       {#if selectedShot}
         <g class="shot-spotlight" aria-hidden="true">
-          <path class="shot-flight-path" d={flightPath} />
           <circle class="shot-selected-ring" cx={selectedShot.x} cy={selectedShot.y} r={size + 5} />
-          {#key replayVersion}
-            <g class="shot-flight-motion">
-              <circle class="shot-flight-ball" r="5" /><path class="shot-flight-seams" d="M-5 0H5M0 -5V5M-3.5 -3.5Q2 0 -3.5 3.5" />
-              <animateMotion path={flightPath} dur="1.25s" fill="freeze" />
-            </g>
-            <circle class="shot-result-pulse" class:is-made={selectedShot.made} cx="0" cy="0" r="9" />
-          {/key}
         </g>
       {/if}
       {#if hovered}<circle class="shot-hover-ring" cx={hovered.shot.x} cy={hovered.shot.y} r={size + 5} />{/if}
@@ -135,7 +125,7 @@
       </div>
     {/if}
     </div>
-    <ShotInspector shot={selectedShot} detail={selectedDetail} {comparison} onreplay={() => replayVersion += 1} onclear={clearSelection} />
+    <ShotInspector shot={selectedShot} detail={selectedDetail} {comparison} replayKey={replayVersion} onreplay={() => replayVersion += 1} onclear={clearSelection} />
     <p class="shooting-sample-note">Each mark is one two-point attempt, placed at its NBA.com shot-chart location. Hover over a {focusOpponent ? 'coloured ' : ''}mark for its shot type, game, and game time. Shot-clock times are not published per shot, so they are not shown.</p>
     {#if focusOpponent}
       <p id="shooting-matchup-note" class="shooting-sample-note shooting-matchup-note">* Spurs vs Knicks games emphasized. All other games greyed out.</p>

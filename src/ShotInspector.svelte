@@ -1,6 +1,7 @@
 <script>
   import { format } from 'd3';
-  let { shot, detail, comparison, onreplay, onclear } = $props();
+  import ShotTheatre from './ShotTheatre.svelte';
+  let { shot, detail, comparison, replayKey, onreplay, onclear } = $props();
   const pct = format('.1%');
   const stageLabel = stage => stage === 'Regular Season' ? 'Regular season' : stage === 'Playoffs' ? 'All playoffs' : 'Finals only';
   const zoneLabel = zone => zone === 'In The Paint (Non-RA)' ? 'Paint outside the restricted area' : zone;
@@ -20,6 +21,7 @@
     {#if detail}
       <p class="shot-inspector-event">{detail.shotType}{comparison?.distance != null ? ` · ${comparison.distance} ft` : ''}<br />{detail.game} · {detail.gameTime}</p>
     {/if}
+    <ShotTheatre {shot} {detail} {comparison} {replayKey} />
     {#if comparison}
       <div class="shot-zone-comparison">
         <h5>How did {shot.player} shoot from this zone?</h5>
