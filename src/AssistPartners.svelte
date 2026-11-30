@@ -78,7 +78,7 @@
     </div>
   {/each}
   <div class="unit-legend" role="group" aria-label="Assist basketball legend">
-    <p>1 basketball = 1 assist</p>
+    <p class="unit-key" aria-label="1 basketball equals 1 assist">1 <svg class="assist-unit" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="9.25" /><path class="assist-ball-seams" d="M.75 10H19.25M10 .75V19.25M3.5 3.5C13 6 13 14 3.5 16.5M16.5 3.5C7 6 7 14 16.5 16.5" /></svg> = 1 assist</p>
     <p>Select a teammate’s basketballs to isolate that connection on the map.</p>
   </div>
 </section>
@@ -115,6 +115,7 @@
   .player-detail-empty { margin:0; font-size:.5rem; line-height:1.4; color:var(--muted); }
   .unit-legend { display:grid; gap:4px; margin-top:.35rem; text-align:center; }
   .unit-legend p { margin:0; font-size:14px; line-height:1.4; color:var(--muted); }
+  .unit-key { display:flex; align-items:center; justify-content:center; gap:5px; }
   button:focus-visible { outline:3px solid var(--blue); outline-offset:2px; }
   @media(max-width:759px) {
     .player-detail { padding:.5rem; }
