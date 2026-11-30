@@ -106,7 +106,9 @@
   <div class="comparison-modebar" class:is-exploring={exploring} bind:this={modeBar} role="group" aria-label="Playmaking mode">
     <div class="comparison-mode-title" aria-live="polite" aria-atomic="true">
       <strong>{exploring ? 'Explore players' : 'The story'}</strong>
-      <span>{exploring ? selectedPlayer ? `Exploring: ${selectedPlayer.name}` : 'Choose a player. Follow their connections.' : `Finding ${scene + 1} of ${scenes.length}`}</span>
+      {#if !exploring || selectedPlayer}
+        <span>{exploring ? `Exploring: ${selectedPlayer.name}` : `Finding ${scene + 1} of ${scenes.length}`}</span>
+      {/if}
     </div>
     {#if exploring}
       <button class="comparison-return" onclick={returnToStory}>Back to the story</button>
