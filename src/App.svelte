@@ -217,4 +217,4 @@
     </section>
   {/if}
 </main>
-<footer class="site-footer wrap"><div><a class="wordmark" href="#top">AGAINST THE ODDS.</a><p>A CSC316 data story · Prototype 02</p></div><p>Yanki Cer · Enver Azad Chowdhury<br />Tahmid Wasif Zaman · Stefan Ateljevic</p><a href="#top">Back to top ↑</a></footer>
+<footer class="site-footer wrap"><div><a class="wordmark" href="#top">AGAINST THE ODDS.</a><p>A CSC316 data story · Final Project Submission</p></div><p>Yanki Cer · Enver Azad Chowdhury<br />Tahmid Wasif Zaman · Stefan Ateljevic</p><a href="#top">Back to top ↑</a></footer>
