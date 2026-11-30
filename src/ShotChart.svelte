@@ -121,14 +121,13 @@
         <span class="shot-context-key"><svg viewBox="-6 -6 12 12"><circle r="3" /></svg>Other opponents</span>
       {/if}
     </div>
-    <p class="shot-interaction-hint" id="shot-interaction-hint">{selectedShot ? `Highlighted: ${selectedShot.player}’s shots across all areas in this view.` : 'Select a coloured shot to explore its details and compare shooting from the same zone.'}<span class="sr-only"> Use arrow keys to move between shots, Enter to select, and Escape to clear.</span></p>
-    <p class="court-navigation-hint" id="court-navigation-hint">Scroll to zoom · Drag to pan · 1–4× zoom<span class="sr-only"> Plus and minus keys also zoom the court.</span></p>
+    <p class="sr-only" id="shot-interaction-hint">Select a shot to explore its details. Scroll to zoom and drag to pan. Use arrow keys to move between shots, Enter to select, Escape to clear, and plus or minus to zoom.</p>
     <div class="shooting-court-wrap" bind:this={courtWrap}>
     <div class="court-zoom-controls" role="group" aria-label="Court zoom">
       <button type="button" aria-label="Zoom out court" title={atMinZoom ? 'Minimum zoom (1×)' : 'Zoom out'} disabled={atMinZoom} onclick={() => changeZoom(1 / 1.25)}>−</button>
       <button type="button" aria-label="Zoom in court" title={atMaxZoom ? 'Maximum zoom (4×)' : 'Zoom in'} disabled={atMaxZoom} onclick={() => changeZoom(1.25)}>+</button>
     </div>
-    <svg class="shooting-court" class:is-zoomed={!atMinZoom} class:is-panning={isPanning} bind:this={courtSvg} onpointermove={event => { if (!isPanning) hovered = hitAt(event); }} onclick={selectAt} onkeydown={navigateShots} onpointerleave={() => hovered = null} tabindex="0" aria-describedby="shot-interaction-hint court-navigation-hint" aria-activedescendant={keyboardIndex >= 0 ? `court-shot-${layers.focus[keyboardIndex]?.id}` : undefined} viewBox="-252 -55 504 320" role="listbox" aria-label="Interactive shot court. {title}. {stageLabel}{focusOpponent ? ' vs Knicks' : ''}: {layers.focus.length} two-point attempts on a half court, {made} made and {layers.focus.length - made} missed.{focusOpponent ? ` ${layers.context.length} attempts against other opponents are greyed out and not interactive.` : ''}">
+    <svg class="shooting-court" class:is-zoomed={!atMinZoom} class:is-panning={isPanning} bind:this={courtSvg} onpointermove={event => { if (!isPanning) hovered = hitAt(event); }} onclick={selectAt} onkeydown={navigateShots} onpointerleave={() => hovered = null} tabindex="0" aria-describedby="shot-interaction-hint" aria-activedescendant={keyboardIndex >= 0 ? `court-shot-${layers.focus[keyboardIndex]?.id}` : undefined} viewBox="-252 -55 504 320" role="listbox" aria-label="Interactive shot court. {title}. {stageLabel}{focusOpponent ? ' vs Knicks' : ''}: {layers.focus.length} two-point attempts on a half court, {made} made and {layers.focus.length - made} missed.{focusOpponent ? ` ${layers.context.length} attempts against other opponents are greyed out and not interactive.` : ''}">
       <defs><clipPath id="shooting-court-clip"><rect x="-252" y="-55" width="504" height="320" /></clipPath></defs>
       <g clip-path="url(#shooting-court-clip)">
       <g class="court-zoom-plot" bind:this={courtPlot} transform={courtTransform.toString()}>
