@@ -124,7 +124,7 @@
   <div class="comparison-beat" aria-live="polite">
     {#if exploring}
       <h3>{selectedPlayer ? selection.direction === 'made' ? `Who did ${surname(selectedPlayer)} set up?` : `Who set up ${surname(selectedPlayer)}’s baskets?` : 'Follow a player’s connections.'}</h3>
-      <p>{selectedPlayer ? 'Switch between assists made and received below. Select a group of squares to trace that connection on the map.' : 'Select a portrait to compare assists made and received. Then select a group of squares to follow one connection.'}</p>
+      <p>{selectedPlayer ? 'Switch between assists made and received below. Select a group of squares to trace that connection on the map.' : "Select a portrait to explore that player's assists"}</p>
     {:else}
       <div class="comparison-story-copy">
         {#each steps.slice(0, scenes.length) as finding, i}
