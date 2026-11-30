@@ -30,7 +30,7 @@
   })));
   let path = $derived(line().x(d => x(d.quarter)).y(d => d.plotY));
   let highlightedQuarters = $derived(scene === 0 ? [1] : scene === 1 ? [2,3] : [4]);
-  let revealedQuarters = $derived(scene === 0 ? [1] : scene === 1 ? [1,2,3] : [1,2,3,4]);
+  let revealedQuarters = $derived(scene === 0 ? [1] : scene === 1 ? [1,2,3] : [4]);
   // Aggregate gaps accumulate; each individual game starts its own Q4 comparison.
   let annotatedQuarters = $derived(game === 'all' ? revealedQuarters : [4]);
   let periodLabel = $derived(scene === 0 ? 'Q1' : scene === 1 ? 'Q2–Q3' : 'Q4');
