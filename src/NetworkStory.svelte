@@ -128,7 +128,7 @@
   <div class="comparison-beat" aria-live="polite">
     {#if exploring}
       <h3>{selectedPlayer ? selection.direction === 'made' ? `Who did ${surname(selectedPlayer)} set up?` : `Who set up ${surname(selectedPlayer)}’s baskets?` : 'Follow a player’s connections.'}</h3>
-      <p>{selectedPlayer ? 'Switch between assists made and received below. Select a group of squares to trace that connection on the map.' : "Select a portrait to explore that player's assists"}</p>
+      <p>{selectedPlayer ? 'Switch between assists made and received below. Select a group of basketballs to trace that connection on the map.' : "Select a portrait to explore that player's assists"}</p>
     {:else}
       <div class="comparison-story-copy">
         {#each steps.slice(0, scenes.length) as finding, i}
@@ -182,6 +182,6 @@
   <details class="comparison-method"><summary>How connections are counted</summary>
     <p>Finals Games 1–5 · Tracked assists: Knicks {data.teams.NYK.summary.total_ast}, Spurs {data.teams.SAS.summary.total_ast}. A connection is one passer-to-scorer pair with at least one tracked assist.</p>
     <p>The first finding shows every connection as a faint web and outlines the players with at least five assists. Repeated partnerships and Assist concentration draw only the connections they describe. In Explore players, “Show all connections” adds the rest as faded context around the selected player. In Assist concentration, the bars show each team’s five highest-assist connections as a share of all its tracked assists, on a 0–100% scale. Ties are ordered alphabetically by passer, then scorer; selecting a different tied connection would not change the percentage.</p>
-    <p>Selecting a portrait from any story view switches to Explore players and opens the player’s assist details. Hovering in a story view preserves its highlighted connections. The map draws one direction at a time; select a teammate’s group of squares to isolate that directed connection. Each square represents one assist; squares are grouped by teammate. Switch between assists made and received, then select a group to isolate that connection. Team totals and percentages stay fixed while a player is selected. Portrait positions are a layout, not actual locations on the court.</p>
+    <p>Selecting a portrait from any story view switches to Explore players and opens the player’s assist details. Hovering in a story view preserves its highlighted connections. The map draws one direction at a time; select a teammate’s group of basketballs to isolate that directed connection. Each basketball represents one assist; basketballs are grouped by teammate. Switch between assists made and received, then select a group to isolate that connection. Team totals and percentages stay fixed while a player is selected. Portrait positions are a layout, not actual locations on the court.</p>
   </details>
 </div>
