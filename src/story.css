@@ -1972,12 +1972,12 @@ h1,h2,h3,p {
 .shooting-stage-filter .segmented button { flex:1 1 0; font-size:.85rem; line-height:1.2; padding:.55rem .35rem; }
 /* The shot chart sets the row height; contain:size stops the left column (filter + panels) from adding
    to it, so the column stretches to exactly that height and each panel's chart scales to fit its share. */
-.shooting-dashboard { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,3fr); gap:2rem; }
-.shooting-sidebar { display:flex; flex-direction:column; gap:.6rem; min-width:0; contain:size; }
+.shooting-dashboard { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,2.15fr); gap:2rem; align-items:center; }
+.shooting-sidebar { display:flex; flex-direction:column; gap:.6rem; min-width:0; }
 .shooting-dashboard .shooting-panels { display:flex; flex-direction:column; gap:.4rem; flex:1 1 0; min-height:0; }
 .shooting-dashboard .shooting-card { display:flex; flex-direction:column; flex:1 1 0; min-height:0; padding:.3rem .5rem; }
 .shooting-dashboard .shooting-card h3 { min-height:0; flex:none; font-size:.8rem; }
-.shooting-dashboard .shooting-small-chart { flex:1 1 0; min-height:0; width:100%; height:100%; }
+.shooting-dashboard .shooting-small-chart { flex:none; min-height:0; width:100%; height:auto; }
 /* Larger text (in chart units) keeps the small panels readable at their fitted size. */
 .shooting-dashboard .shooting-small-tick,.shooting-dashboard .shooting-small-stage { font-size:19px; }
 .shooting-dashboard .shooting-small-value { font-size:30px; }
