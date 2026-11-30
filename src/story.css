@@ -294,10 +294,91 @@ h1,h2,h3,p {
   align-items:end
 }
 
-.graphic-arrow {
-  font-size:2.625rem;
-  line-height:1;
-  font-weight:400
+/* The hero card links to chapter 01; hovering reveals a "scroll to find out" prompt. */
+.hero-column {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:1.25rem;
+  width:100%
+}
+
+a.hero-graphic {
+  display:block;
+  text-decoration:none;
+  cursor:pointer;
+  transition:transform 200ms ease,box-shadow 200ms ease
+}
+
+a.hero-graphic:hover,a.hero-graphic:focus-visible {
+  transform:translateY(-0.25rem);
+  box-shadow:0 0 0 0.25rem var(--orange),0 1.25rem 2.5rem rgb(0 0 0 / .25)
+}
+
+a.hero-graphic:focus-visible {
+  outline:none
+}
+
+.hero-hover {
+  position:absolute;
+  inset:0;
+  z-index:2;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:rgb(0 0 0 / .55);
+  opacity:0;
+  pointer-events:none;
+  transition:opacity 200ms ease
+}
+
+.hero-hover > span {
+  background:var(--orange);
+  color:var(--sticker-ink);
+  font-family:'Barlow Condensed',Impact,sans-serif;
+  font-size:clamp(1.5rem,3vw,2.25rem);
+  font-weight:800;
+  letter-spacing:.04em;
+  text-transform:uppercase;
+  padding:0.75rem 1.5rem;
+  transform:translateY(0.5rem);
+  transition:transform 200ms ease
+}
+
+a.hero-graphic:hover .hero-hover,a.hero-graphic:focus-visible .hero-hover {
+  opacity:1
+}
+
+a.hero-graphic:hover .hero-hover > span,a.hero-graphic:focus-visible .hero-hover > span {
+  transform:none
+}
+
+.hero-hover-arrow {
+  display:inline-block;
+  margin-left:0.25rem
+}
+
+.hero-cta {
+  font-family:'Barlow Condensed',Impact,sans-serif;
+  font-size:clamp(1.5rem,2.6vw,1.875rem);
+  font-weight:700;
+  letter-spacing:.02em;
+  color:var(--orange-text);
+  text-align:center
+}
+
+.hero-cta span,.hero-hover-arrow {
+  animation:hero-bounce 1.6s ease-in-out infinite
+}
+
+.hero-cta span {
+  display:inline-block;
+  margin-left:0.25rem
+}
+
+@keyframes hero-bounce {
+  0%,100% { transform:translateY(0) }
+  50% { transform:translateY(0.3rem) }
 }
 
 .series-result {
@@ -553,6 +634,52 @@ h1,h2,h3,p {
   letter-spacing:0
 }
 
+/* Step tracker pinned above a scrollytelling chart: one segment per step, filled as you scroll. */
+.step-tracker {
+  display:grid;
+  grid-template-columns:repeat(var(--tracker-steps),minmax(0,1fr));
+  gap:0.5rem;
+  margin-bottom:1rem;
+  user-select:none
+}
+
+.step-tracker-label {
+  display:block;
+  font-size:0.75rem;
+  font-weight:700;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:var(--text-faint);
+  margin-bottom:0.375rem;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  transition:color 200ms ease
+}
+
+.step-tracker-segment.is-done .step-tracker-label {
+  color:var(--muted)
+}
+
+.step-tracker-segment.is-current .step-tracker-label {
+  color:var(--ink)
+}
+
+.step-tracker-track {
+  display:block;
+  height:0.25rem;
+  background:var(--rule-progress);
+  border-radius:0.125rem;
+  overflow:hidden
+}
+
+.step-tracker-fill {
+  display:block;
+  height:100%;
+  background:var(--orange);
+  transform-origin:left center
+}
+
 .sticky-graphic {
   position:sticky;
   top:var(--graphic-top, 8.25rem);
@@ -755,31 +882,6 @@ h1,h2,h3,p {
   line-height:1.65;
   color:var(--text-note);
   margin-top:0.875rem
-}
-
-.scene-progress {
-  display:flex;
-  align-items:center;
-  gap:0.3125rem;
-  margin-top:0.875rem
-}
-
-.scene-progress>span:not(.scene-label) {
-  height:0.1875rem;
-  width:1.375rem;
-  background:var(--rule-progress);
-  transition:background .3s
-}
-
-.scene-progress>span.current {
-  background:var(--orange)
-}
-
-.scene-progress .scene-label {
-  margin-left:auto;
-  font-size:0.6875rem;
-  letter-spacing:.04em;
-  color:var(--text-faint)
 }
 
 .story-svg {
@@ -1178,6 +1280,20 @@ h1,h2,h3,p {
   cursor:pointer
 }
 
+/* "A Closer Look": methodology dropdowns that share the Dataset notes styling. */
+.closer-look {
+  margin-top:2.5rem
+}
+
+.closer-look .source-notes {
+  margin-top:1rem;
+  scroll-margin-top:6.25rem
+}
+
+.closer-look .source-notes:first-of-type {
+  margin-top:1.25rem
+}
+
 .source-notes p {
   margin-top:0.75rem
 }
@@ -1546,12 +1662,6 @@ h1,h2,h3,p {
     font-size:0.6875rem;
     max-width:9.0625rem
   }
-  .scene-progress {
-    margin-top:0.5rem
-  }
-  .scene-progress .scene-label {
-    font-size:0.625rem
-  }
   .data-details {
     margin-top:0.4375rem;
     font-size:0.6875rem;
@@ -1666,7 +1776,7 @@ h1,h2,h3,p {
 }
 
 @media print {
-  .site-header,.scene-progress,.chapter-transition,.further-section {
+  .site-header,.chapter-transition,.further-section {
     display:none
   }
   .wrap {
@@ -1763,9 +1873,9 @@ h1,h2,h3,p {
 .odds-knicks .odds-fill { background: var(--orange); }
 .odds-probability { position: absolute; top: 50%; transform: translateY(-50%); padding-left: .25rem; white-space: nowrap; font-size: .65rem;  }
 .odds-american { text-align: right; font-variant-numeric: tabular-nums; font-size: .65rem; }
-.odds-method { font-size: .7rem; line-height: 1.6; max-width: 85ch; margin-top: .7rem; }
-.odds-method summary { cursor: pointer; font-weight: 700; }
-.odds-method p { margin-top: .6rem; }
+.odds-footnote, .chart-note { font-size: .95rem; line-height: 1.5; font-style: italic; color: var(--muted); margin-top: .7rem; }
+.chart-note-link { font-style: normal; font-weight: 600; color: var(--orange-text); white-space: nowrap; text-decoration: underline; text-underline-offset: .15em; }
+.odds-footnote > span, .chart-note > span { color: var(--orange-text); font-style: normal; font-weight: 700; margin-right: .15rem; }
 @media (max-width: 1100px) {
   .odds-opening { grid-template-columns: 1fr; }
   .odds-copy { max-width: 40rem; }
@@ -1845,10 +1955,6 @@ h1,h2,h3,p {
 .comparison-share::before,.comparison-share::after { position:absolute; top:.2rem; font-size:.5rem; color:var(--muted); }
 .comparison-share::before { content:'0%'; left:0; }
 .comparison-share::after { content:'100%'; right:0; }
-.comparison-method { margin-bottom:.7rem; font-size:.6rem; line-height:1.6; color:var(--muted); }
-.comparison-method summary { cursor:pointer; }
-.comparison-method p { max-width:95ch; margin-top:.4rem; }
-.comparison-method { margin-top:.6rem; margin-bottom:0; }
 @media(max-width:759px) {
   .network-comparison { padding:.65rem; }
   .network-comparison .player-label { font-size:18px; }

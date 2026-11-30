@@ -198,7 +198,7 @@
 
 /* ---------- Orange is for emphasis only: secondary indicators go blue ---------- */
 :root[data-theme="knicks"] .is-active .step-copy { border-color:var(--blue) }
-:root[data-theme="knicks"] .scene-progress > span.current { background:var(--blue) }
+:root[data-theme="knicks"] .step-tracker-fill { background:var(--blue) }
 
 /* ---------- Carry the brand through the chapters ---------- */
 /* Chapter headings: header-style blue-over-orange rule, bigger subway bullet */

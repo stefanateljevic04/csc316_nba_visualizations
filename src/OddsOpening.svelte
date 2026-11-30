@@ -81,7 +81,7 @@
       {/each}
     </div>
     <div class="odds-ranking-header" aria-hidden="true">
-      <span>Rank / Team</span><span>Implied title probability</span><span>Odds</span>
+      <span>Rank / Team</span><span>Implied title probability*</span><span>Odds</span>
     </div>
     <!-- svelte-ignore a11y_no_noninteractive_tabindex (The scrollable ranking needs keyboard access.) -->
     <div class="odds-ranking" id="odds-ranking" bind:this={rankingElement} role="region" tabindex="0"
@@ -105,16 +105,7 @@
         {/each}
       </ol>
     </div>
-    <details class="odds-method">
-      <summary>Snapshot definitions and probability calculation</summary>
-      <p>Each checkpoint uses one matched BetMGM table or column for every team shown.
-        For positive American odds, implied probability = 100 ÷ (odds + 100).
-        For negative odds, it is |odds| ÷ (|odds| + 100).
-        Percentages include bookmaker margin, so the field can sum to more than 100%.
-        They are market prices, rounded to one decimal place.</p>
-      <p>The field narrows from 30 teams to 16 to 2. These snapshots describe expectations at each stage;
-        they do not measure why a team won. Equal prices share a rank.</p>
-    </details>
+    <p class="odds-footnote"><span aria-hidden="true">*</span>Probabilities can add up to more than 100% because the odds include the bookmaker’s margin. <a class="chart-note-link" href="#appendix-odds">How the odds were calculated ↓</a></p>
   </figure>
   </div>
   <div class="chapter-transition story-question">

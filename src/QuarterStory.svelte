@@ -114,5 +114,4 @@
   <div class="quarter-performance" aria-live="polite">
     <h3 class="quarter-summary-heading">{#if game !== 'all'}Game {game},{' '}{/if}{#each performanceLabel.split(' ') as word, i}{#if i > 0}{' '}{/if}{#if /^(first|second|third|fourth|quarter)$/i.test(word)}<span class="quarter-word">{word}</span>{:else}{word}{/if}{/each}{game === 'all' ? ' totals across all five games' : ''}: <span class="quarter-performance-scores">Spurs {sas} · <span class="quarter-nyk-score">Knicks {nyk}</span></span></h3>
   </div>
-  <details class="data-details"><summary>Read the chart as a table</summary><table><caption>{game === 'all' ? 'Series totals' : `Game ${game}`} · points by quarter</caption><thead><tr><th>Team</th>{#each [1,2,3,4] as q}<th>Q{q}</th>{/each}</tr></thead><tbody>{#each series as team}<tr><th>{team.name}</th>{#each team.values as d}<td>{d.pts}</td>{/each}</tr>{/each}</tbody></table></details>
 </div>
