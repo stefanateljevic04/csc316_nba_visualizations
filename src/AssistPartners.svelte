@@ -34,8 +34,6 @@
       }).sort((a, b) => b.value - a.value || a.name.localeCompare(b.name)),
     };
   }));
-  let made = $derived(groups[0].summary);
-  let received = $derived(groups[1].summary);
   const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 </script>
 
@@ -43,9 +41,8 @@
   <div class="player-detail-top">
     <div class="player-detail-title">
       <h3>{selected.name}</h3>
-      <p>{plural(made.total, 'assist')} made to {plural(made.partners, 'teammate')} · {received.total} received from {plural(received.partners, 'passer')}</p>
     </div>
-    <button class="player-detail-close" type="button" onclick={onclose} aria-label="Close {selected.name} details">Close <span aria-hidden="true">✕</span></button>
+    <button class="player-detail-close" type="button" onclick={onclose} aria-label="Close {selected.name} details"><span class="close-label">Close </span><span aria-hidden="true">✕</span></button>
   </div>
   <div class="unit-controls" role="group" aria-label="Assist direction">
     {#each groups as group}
@@ -85,12 +82,11 @@
     padding:.6rem .75rem .5rem;
   }
   .player-detail.knicks { --detail-ink:var(--orange-text); --detail-fill:var(--orange); }
-  .player-detail-top { display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:.3rem 1rem; }
-  .player-detail-title { display:flex; flex-wrap:wrap; align-items:baseline; gap:.1rem .7rem; }
+  .player-detail-top { position:relative; display:flex; align-items:center; justify-content:center; min-height:44px; padding-inline:90px; }
+  .player-detail-title { text-align:center; }
   h3 { margin:0; font-family:'Barlow Condensed',Impact,sans-serif; font-size:1.2rem; line-height:1.1; color:var(--ink); }
-  .player-detail-title p { margin:0; font-size:.6rem; line-height:1.4; color:var(--muted); }
   button { font:inherit; color:var(--ink); cursor:pointer; }
-  .player-detail-close { min-height:44px; padding:0 .6rem; border:1px solid var(--border); border-radius:.2rem; background:var(--surface); font-size:.55rem; font-weight:650; }
+  .player-detail-close { position:absolute; right:0; top:0; min-height:44px; padding:0 .6rem; border:1px solid var(--border); border-radius:.2rem; background:var(--surface); font-size:.55rem; font-weight:650; }
   .unit-controls { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:8px 16px; margin-top:10px; }
   .player-detail-toggle { padding:6px 12px; border:1px solid var(--border); border-radius:4px; background:transparent; font-size:15px; font-weight:650; }
   .player-detail-toggle[aria-pressed=true] { background:var(--ink); color:var(--paper); }
@@ -108,7 +104,10 @@
   button:focus-visible { outline:3px solid var(--blue); outline-offset:2px; }
   @media(max-width:759px) {
     .player-detail { padding:.5rem; }
-    .player-detail-title p,.player-detail-toggle,.player-detail-close { font-size:.65rem; }
+    .player-detail-top { padding-inline:50px; }
+    .player-detail-close { width:44px; padding:0; }
+    .close-label { display:none; }
+    .player-detail-toggle,.player-detail-close { font-size:.65rem; }
     .player-detail-hint,.player-detail-empty { font-size:.6rem; }
   }
 </style>
