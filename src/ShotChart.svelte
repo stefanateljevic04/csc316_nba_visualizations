@@ -18,7 +18,6 @@
   let tooltipHeight = $state(0);
   let hovered = $state(null);
   let selectedId = $state(null);
-  let replayVersion = $state(0);
   let keyboardIndex = $state(-1);
   let selectedShot = $derived(layers.focus.find(shot => shot.id === selectedId) ?? null);
   let selectedDetail = $derived(selectedShot ? shotDetail(details, selectedId) : null);
@@ -48,7 +47,6 @@
   function selectShot(shot) {
     selectedId = shot.id;
     keyboardIndex = layers.focus.findIndex(item => item.id === shot.id);
-    replayVersion += 1;
     hovered = null;
   }
   function clearSelection() { selectedId = null; hovered = null; }
@@ -83,7 +81,7 @@
         <span class="shot-context-key"><svg viewBox="-6 -6 12 12"><circle r="3" /></svg>Other opponents · {layers.context.length.toLocaleString()} attempts</span>
       {/if}
     </div>
-    <p class="shot-interaction-hint" id="shot-interaction-hint">{selectedShot && comparison ? 'Highlighted: this player’s shots from the same zone in the current view.' : 'Select a coloured shot to animate it and compare shooting from the same zone.'}<span class="sr-only"> Use arrow keys to move between shots, Enter to select, and Escape to clear.</span></p>
+    <p class="shot-interaction-hint" id="shot-interaction-hint">{selectedShot && comparison ? 'Highlighted: this player’s shots from the same zone in the current view.' : 'Select a coloured shot to explore its details and compare shooting from the same zone.'}<span class="sr-only"> Use arrow keys to move between shots, Enter to select, and Escape to clear.</span></p>
     <div class="shooting-court-wrap" bind:this={courtWrap}>
     <svg class="shooting-court" bind:this={courtSvg} onpointermove={event => hovered = hitAt(event)} onclick={selectAt} onkeydown={navigateShots} onpointerleave={() => hovered = null} tabindex="0" aria-describedby="shot-interaction-hint" aria-activedescendant={keyboardIndex >= 0 ? `court-shot-${layers.focus[keyboardIndex]?.id}` : undefined} viewBox="-252 -55 504 320" role="listbox" aria-label="Interactive shot court. {title}. {stageLabel}{focusOpponent ? ' vs Knicks' : ''}: {layers.focus.length} two-point attempts on a half court, {made} made and {layers.focus.length - made} missed.{focusOpponent ? ` ${layers.context.length} attempts against other opponents are greyed out and not interactive.` : ''}">
       <rect class="shooting-court-floor" x="-250" y="-47.5" width="500" height="307.5" />
@@ -125,7 +123,7 @@
       </div>
     {/if}
     </div>
-    <ShotInspector shot={selectedShot} detail={selectedDetail} {comparison} replayKey={replayVersion} onreplay={() => replayVersion += 1} onclear={clearSelection} />
+    <ShotInspector shot={selectedShot} detail={selectedDetail} {comparison} onclear={clearSelection} />
     <p class="shooting-sample-note">Each mark is one two-point attempt, placed at its NBA.com shot-chart location. Hover over a {focusOpponent ? 'coloured ' : ''}mark for its shot type, game, and game time. Shot-clock times are not published per shot, so they are not shown.</p>
     {#if focusOpponent}
       <p id="shooting-matchup-note" class="shooting-sample-note shooting-matchup-note">* Spurs vs Knicks games emphasized. All other games greyed out.</p>
