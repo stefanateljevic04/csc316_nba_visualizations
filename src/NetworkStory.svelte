@@ -171,4 +171,5 @@
       onpairselect={focusPair} ondirectionchange={changeDirection} onclose={closeDetail} />
   {/if}
   <p class="chart-note"><span aria-hidden="true">*</span>A connection is one passer–scorer pair who linked up for at least one assist in Finals Games 1–5. Player positions are a layout, not spots on the court. <a class="chart-note-link" href="#appendix-connections">How connections are counted ↓</a></p>
+  <p class="chart-note"><a class="chart-note-link" href="#appendix-explore">How the Explore players view works ↓</a></p>
 </div>
