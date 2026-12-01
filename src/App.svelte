@@ -133,7 +133,7 @@
     <section id="series-results" class="series-section" aria-labelledby="series-title">
       <div class="wrap">
         <div class="series-intro">
-          <h2 id="series-title">Four wins, scrapped by with a {margin}-point margin.</h2>
+          <h2 id="series-title">Four wins, scraped by with a {margin}-point margin.</h2>
           <p class="series-context">Every game was <strong>within five points in the final five minutes</strong>—a Finals first in 30 years of tracking.</p>
         </div>
         <div class="games-strip">
