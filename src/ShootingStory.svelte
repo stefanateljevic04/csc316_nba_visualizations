@@ -7,6 +7,11 @@
   const stageLabel = stage => stage === 'Playoffs' ? 'All playoffs' : stage === 'Finals' ? 'Finals only' : stage;
   // Sentence-case version for the stage buttons and the shot chart, matching the chart's stage ticks.
   const filterLabel = stage => stage === 'Regular Season' ? 'Regular season' : stageLabel(stage);
+  const courtSubtitles = {
+    'Regular Season': 'Shots against the Knicks highlighted · other opponents shown in gray.',
+    Playoffs: 'All playoff opponents · includes the Finals.',
+    Finals: 'Finals vs. the Knicks.',
+  };
   // Shared scales keep identical percentages at identical heights in every panel.
   const y = scaleLinear().domain([.2, .8]).range([265, 60]);
   let x = $derived(scalePoint().domain(data.stages).range([126, 350]));
@@ -41,6 +46,10 @@
         <button type="button" aria-pressed={selectedStage === stage} onclick={() => selectedStage = stage}>{filterLabel(stage)}</button>
       {/each}
     </div>
+  </div>
+  <div class="shooting-chart-heading">
+    <p class="shooting-chart-scope">Two-point shooting percentage · all opponents.</p>
+    <p class="shooting-chart-instruction">Select a team or player chart to filter the court.</p>
   </div>
   <div class="shooting-panels">
     <svg class="shooting-shared-y-axis" viewBox="0 0 76 325" aria-hidden="true">
@@ -91,6 +100,7 @@
   </div>
   </div>
   <ShotChart shots={filteredShots} shotData={shots} details={shotDetails} available={shots != null} stageLabel={filterLabel(selectedStage)} focusOpponent={selectedStage === 'Regular Season' ? 'NYK' : null}
+    subtitle={courtSubtitles[selectedStage]}
     title={activePanel.id === 'team' ? 'Where the Spurs took their two-point shots' : `Where ${activePanel.name} took his two-point shots`} />
   </div>
   <p class="chart-note"><a class="chart-note-link" href="#appendix-shooting">How the shooting charts and shot map work ↓</a></p>

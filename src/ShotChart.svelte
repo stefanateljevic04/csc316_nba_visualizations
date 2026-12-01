@@ -5,7 +5,7 @@
   import ShotInspector from './ShotInspector.svelte';
   // Receives the FILTERED shots (selected stage and player) from ShootingStory; it owns no filter state.
   // Coordinates are NBA.com LOC_X / LOC_Y in tenths of a foot, basket at (0, 0), y away from the baseline.
-  let { shots, shotData = null, details = null, available = true, title, stageLabel, focusOpponent = null } = $props();
+  let { shots, shotData = null, details = null, available = true, title, subtitle = null, stageLabel, focusOpponent = null } = $props();
   let layers = $derived(shotLayers(shots, details, focusOpponent));
   let made = $derived(layers.focus.filter(d => d.made).length);
   // Thousands of regular-season marks overlap, so larger samples are drawn more transparently.
@@ -111,7 +111,8 @@
 </script>
 
 <figure class="shooting-shots" aria-labelledby="shooting-shots-title">
-  <h3 id="shooting-shots-title" aria-describedby={focusOpponent ? 'shooting-matchup-note' : undefined}>{title}{focusOpponent ? '*' : ''}</h3>
+  <h3 id="shooting-shots-title" aria-describedby={[subtitle ? 'shooting-shots-scope' : '', focusOpponent ? 'shooting-matchup-note' : ''].filter(Boolean).join(' ') || undefined}>{title}{focusOpponent ? '*' : ''}</h3>
+  {#if subtitle}<p id="shooting-shots-scope" class="shooting-shots-scope">{subtitle}</p>{/if}
   {#if available}
     <p class="shooting-shots-status" aria-live="polite">{stageLabel}{focusOpponent ? ' vs Knicks' : ''}: {layers.focus.length.toLocaleString()} two-point attempts, <strong class="shot-made-text">{made.toLocaleString()} made</strong> and <strong class="shot-missed-text">{(layers.focus.length - made).toLocaleString()} missed</strong>.</p>
     <div class="shooting-shots-legend" aria-hidden="true">
