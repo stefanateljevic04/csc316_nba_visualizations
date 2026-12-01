@@ -48,7 +48,7 @@
     </div>
   </div>
   <div class="shooting-chart-heading">
-    <p class="shooting-chart-scope">Two-point shooting percentage · all opponents.</p>
+    <p class="shooting-chart-scope">Two-point shooting percentage against all opponents.</p>
     <p class="shooting-chart-instruction">Select a team or player chart to filter the court.</p>
   </div>
   <div class="shooting-panels">
