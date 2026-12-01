@@ -1100,59 +1100,42 @@ a.hero-graphic:hover .hero-hover > span,a.hero-graphic:focus-visible .hero-hover
   justify-content:center
 }
 
-.takeaway-lead, .takeaway-closing {
+.takeaway-lead {
   max-width:62ch;
   margin-inline:auto;
   text-align:center;
-  line-height:1.7
-}
-
-.takeaway-lead {
-  margin-bottom:2.5rem;
+  line-height:1.7;
   font-size:clamp(1.125rem,1.8vw,1.5rem);
   color:var(--takeaway-text)
 }
 
-.takeaway-closing {
-  margin-top:2.5rem;
-  font-size:1.125rem;
-  color:var(--takeaway-body)
-}
-
 .takeaway-bottom {
   display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:1.5rem;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:clamp(1.5rem,4vw,3.5rem);
   list-style:none;
-  margin:0;
+  max-width:68rem;
+  margin:clamp(2.5rem,5vw,4rem) auto 0;
   padding:0
 }
 
 .takeaway-bottom li {
   min-width:0;
   border-top:1px solid var(--takeaway-rule);
-  padding-top:.9rem;
-  text-align:center
+  padding-top:1rem
 }
 
 .takeaway-bottom .takeaway-term {
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  min-height:2.1em;
   font-family:'Barlow Condensed',Impact,sans-serif;
-  font-size:clamp(2rem,4vw,3.25rem);
+  font-size:clamp(1.75rem,3vw,2.4rem);
   line-height:1.05;
   font-weight:700;
   color:var(--takeaway-accent);
   margin-bottom:.8rem
 }
 
-.takeaway-bottom .takeaway-spurs .takeaway-term { color:#c7cbce; }
-
-
 .takeaway-bottom p {
-  font-size:.85rem;
+  font-size:1.15rem;
   line-height:1.7;
   color:var(--takeaway-body)
 }

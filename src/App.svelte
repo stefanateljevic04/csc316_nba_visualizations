@@ -98,7 +98,7 @@
   <div class="nav-inner wrap">
     <a class="wordmark" href="#top" aria-label="Against the Odds, back to top"><span class="ball-mark" aria-hidden="true">✳</span> AGAINST THE ODDS<span class="wordmark-dot">.</span></a>
     <nav aria-label="Story chapters">{#each navigation as item, i}<a href="#{item.id}" aria-label="0{i + 1} {item.label}" class:active={chapter === item.id} aria-current={chapter === item.id ? 'location' : undefined}><span>0{i + 1}</span>{item.label}<b class="nav-short-label" aria-hidden="true">{item.short}</b></a>{/each}</nav>
-    <a class="nav-end" href="#takeaway">The takeaway <span aria-hidden="true">↗</span></a>
+    <a class="nav-end" href="#takeaway" aria-current={chapter === 'takeaway' ? 'location' : undefined}>The takeaway</a>
   </div>
   <div class="reading-progress" style:width="{progress}%"></div>
 </header>
@@ -169,23 +169,18 @@
       <div class="shooting-overview wrap"><ShootingStory data={data.shooting} shots={data.shots} shotDetails={data.shotDetails} /></div>
     </section>
     <section id="takeaway" class="takeaway-section" aria-labelledby="takeaway-title"><div class="wrap">
-      <h2 id="takeaway-title" class="takeaway-question">So why did New York win?</h2>
-      <p class="takeaway-lead">The {nykWins}–{sasWins} result hides how close the Finals were: New York outscored San Antonio by just {margin} points across {data.finals.games.length === 5 ? 'five' : data.finals.games.length} games, and fourth-quarter comebacks decided Games 4 and 5.</p>
-      <ul class="takeaway-bottom" aria-label="Three takeaways">
+      <h2 id="takeaway-title" class="takeaway-question">What can teams learn from the Knicks?</h2>
+      <p class="takeaway-lead">New York won {nykWins}–{sasWins}, but just {margin} points separated the teams across the series. We’d take two lessons from those close games back to practice.</p>
+      <ul id="solutions" class="takeaway-bottom">
         <li>
-          <h3 class="takeaway-term">Chemistry.</h3>
-          <p><strong>{net.NYK.summary.assist_pairs} passer-to-scorer connections</strong>, compared with San Antonio’s {net.SAS.summary.assist_pairs}. The Knicks’ assists came from everywhere.</p>
+          <h3 class="takeaway-term">Share the playmaking</h3>
+          <p>Brunson was one of <strong>{net.NYK.summary.players_5plus_ast} Knicks with at least five assists</strong>. Build that chemistry in practice by letting different players run the same play and learn when their teammates cut.</p>
         </li>
         <li>
-          <h3 class="takeaway-term">Comebacks.</h3>
-          <p>New York outscored the Spurs across Q2–Q4 combined in every game. <strong>Games 4 and 5 ended in fourth-quarter comebacks.</strong></p>
-        </li>
-        <li class="takeaway-spurs">
-          <h3 class="takeaway-term">A Spurs shooting slump.</h3>
-          <p>San Antonio’s two-point shooting dropped from <strong>{pct(shooting[0].pct2)} to {pct(shooting[2].pct2)}</strong> in the Finals.</p>
+          <h3 class="takeaway-term">Stay poised under pressure</h3>
+          <p>The Knicks entered the fourth down <strong>{game4.deficit_entering_q4} in Game 4 and {game5.deficit_entering_q4} in Game 5</strong>. They won both. Start a scrimmage down seven and let players decide under pressure when to shoot early and when to make one more pass.</p>
         </li>
       </ul>
-      <p class="takeaway-closing">The next time a Finals series ends 4–1, look at who created the baskets and when the scoring margins changed. A series record tells you how often a team won. Those details show you how it won.</p>
     </div></section>
     <section class="methods-section wrap" aria-labelledby="methods-title">
       <h2 id="methods-title">About the data</h2>
