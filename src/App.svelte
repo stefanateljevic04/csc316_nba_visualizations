@@ -112,7 +112,7 @@
     <section id="series-results" class="series-section" aria-labelledby="series-title">
       <div class="wrap">
         <div class="series-intro">
-          <h2 id="series-title">Four wins, scrapped by with a {margin}-point margin.</h2>
+          <h2 id="series-title">The Knicks won {nykWins}–{sasWins}. Across all five games, they outscored the Spurs by just {margin}.</h2>
           <p class="series-context">Every game was <strong>within five points in the final five minutes</strong>—a Finals first in 30 years of tracking.</p>
         </div>
         <div class="games-strip">
@@ -134,7 +134,7 @@
       <header class="chapter-heading wrap"><p class="kicker"><span>01</span> Knicks’ Chemistry</p><h2 id="playmaking-title">Brunson had help.</h2><p class="chapter-deck">The Spurs had more assists. The Knicks had <strong>{net.NYK.summary.assist_pairs} passer-to-scorer connections</strong> to San Antonio’s <strong>{net.SAS.summary.assist_pairs}</strong>.</p></header>
       <div class="wrap comparison-wrap"><NetworkStory data={data.network} steps={networkSteps} bind:scene={networkScene} /></div>
     </section>
-    <div class="chapter-transition"><p>Shared playmaking gave New York more than one way to score.<br /><em>When did it pay off?</em></p></div>
+    <div class="chapter-transition"><p>Shared playmaking gave New York more than one way to score.<br /><em>When did New York erase the scoring deficit?</em></p></div>
     <ScrollChapter id="fourth-quarter" number="02" label="Knicks’ Comebacks" title="The Spurs started strong. The Knicks fought back." intro="San Antonio won every opening quarter. Across the remaining three quarters combined, New York outscored the Spurs in every game." steps={quarterSteps} bind:active={quarterScene}>
       <QuarterStory data={data.quarters} scene={quarterScene} />
     </ScrollChapter>
