@@ -24,7 +24,13 @@ npm run build
 npm run preview
 ```
 
-Open the URL printed by the preview command, normally **http://localhost:4173/**. `dist/` contains the deployable static website. Serve that entire directory with a static web server; opening `dist/index.html` directly from the filesystem will not load modules correctly.
+Open the URL printed by the preview command, normally **http://localhost:4173/csc316_nba_visualizations/**. `dist/` contains the deployable static website. Serve that entire directory with a static web server; opening `dist/index.html` directly from the filesystem will not load modules correctly.
+
+### GitHub Pages
+
+The public story is deployed at **https://stefanateljevic04.github.io/csc316_nba_visualizations/**.
+The `Deploy NBA story to GitHub Pages` workflow builds and tests pushes to `main`, then deploys only `dist/` through the `github-pages` environment. It can also be started manually from GitHub Actions.
+Production builds and `npm run preview` use `/csc316_nba_visualizations/` as the base path; `npm run dev` continues to use `/`.
 
 The build also copies the original standalone visualizations, their datasets, and a local D3 bundle into `dist/`, so the “Go deeper” links work in the built website. The main story uses D3 from npm. The original charts use their existing D3 CDN during development; the build replaces that dependency with the local bundle. Google Fonts and NBA player portraits are optional network requests: system fonts and player initials provide fallbacks.
 
