@@ -1100,6 +1100,25 @@ a.hero-graphic:hover .hero-hover > span,a.hero-graphic:focus-visible .hero-hover
   justify-content:center
 }
 
+.takeaway-lead, .takeaway-closing {
+  max-width:62ch;
+  margin-inline:auto;
+  text-align:center;
+  line-height:1.7
+}
+
+.takeaway-lead {
+  margin-bottom:2.5rem;
+  font-size:clamp(1.125rem,1.8vw,1.5rem);
+  color:var(--takeaway-text)
+}
+
+.takeaway-closing {
+  margin-top:2.5rem;
+  font-size:1.125rem;
+  color:var(--takeaway-body)
+}
+
 .takeaway-bottom {
   display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));

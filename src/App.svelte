@@ -170,6 +170,7 @@
     </section>
     <section id="takeaway" class="takeaway-section" aria-labelledby="takeaway-title"><div class="wrap">
       <h2 id="takeaway-title" class="takeaway-question">So why did New York win?</h2>
+      <p class="takeaway-lead">The {nykWins}–{sasWins} result hides how close the Finals were: New York outscored San Antonio by just {margin} points across {data.finals.games.length === 5 ? 'five' : data.finals.games.length} games, and fourth-quarter comebacks decided Games 4 and 5.</p>
       <ul class="takeaway-bottom" aria-label="Three takeaways">
         <li>
           <h3 class="takeaway-term">Chemistry.</h3>
@@ -184,6 +185,7 @@
           <p>San Antonio’s two-point shooting dropped from <strong>{pct(shooting[0].pct2)} to {pct(shooting[2].pct2)}</strong> in the Finals.</p>
         </li>
       </ul>
+      <p class="takeaway-closing">The next time a Finals series ends 4–1, look at who created the baskets and when the scoring margins changed. A series record tells you how often a team won. Those details show you how it won.</p>
     </div></section>
     <section class="methods-section wrap" aria-labelledby="methods-title">
       <h2 id="methods-title">About the data</h2>
