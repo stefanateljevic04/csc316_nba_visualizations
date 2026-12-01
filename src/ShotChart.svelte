@@ -17,7 +17,7 @@
   let courtPlot = $state();
   let courtWrap = $state();
   const courtBounds = [[-252, -55], [252, 265]];
-  const minZoom = 1, maxZoom = 4;
+  const minZoom = 1, maxZoom = 8;
   let courtTransform = $state(zoomIdentity);
   let isPanning = $state(false);
   let zoomBehavior;
@@ -126,7 +126,7 @@
     <div class="shooting-court-wrap" bind:this={courtWrap}>
     <div class="court-zoom-controls" role="group" aria-label="Court zoom">
       <button type="button" aria-label="Zoom out court" title={atMinZoom ? 'Minimum zoom (1×)' : 'Zoom out'} disabled={atMinZoom} onclick={() => changeZoom(1 / 1.25)}>−</button>
-      <button type="button" aria-label="Zoom in court" title={atMaxZoom ? 'Maximum zoom (4×)' : 'Zoom in'} disabled={atMaxZoom} onclick={() => changeZoom(1.25)}>+</button>
+      <button type="button" aria-label="Zoom in court" title={atMaxZoom ? `Maximum zoom (${maxZoom}×)` : 'Zoom in'} disabled={atMaxZoom} onclick={() => changeZoom(1.25)}>+</button>
     </div>
     <svg class="shooting-court" class:is-zoomed={!atMinZoom} class:is-panning={isPanning} bind:this={courtSvg} onpointermove={event => { if (!isPanning) hovered = hitAt(event); }} onclick={selectAt} onkeydown={navigateShots} onpointerleave={() => hovered = null} tabindex="0" aria-describedby="shot-interaction-hint" aria-activedescendant={keyboardIndex >= 0 ? `court-shot-${layers.focus[keyboardIndex]?.id}` : undefined} viewBox="-252 -55 504 320" role="listbox" aria-label="Interactive shot court. {title}. {stageLabel}{focusOpponent ? ' vs Knicks' : ''}: {layers.focus.length} two-point attempts on a half court, {made} made and {layers.focus.length - made} missed.{focusOpponent ? ` ${layers.context.length} attempts against other opponents are greyed out and not interactive.` : ''}">
       <defs><clipPath id="shooting-court-clip"><rect x="-252" y="-55" width="504" height="320" /></clipPath></defs>
