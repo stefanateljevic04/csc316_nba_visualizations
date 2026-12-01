@@ -169,19 +169,38 @@
       <div class="shooting-overview wrap"><ShootingStory data={data.shooting} shots={data.shots} shotDetails={data.shotDetails} /></div>
     </section>
     <section id="takeaway" class="takeaway-section" aria-labelledby="takeaway-title"><div class="wrap">
-      <h2 id="takeaway-title" class="takeaway-question">What can teams learn from the Knicks?</h2>
-      <p class="takeaway-lead">New York won {nykWins}–{sasWins}, but just {margin} points separated the teams across the series. We’d take two lessons from those close games back to practice.</p>
-      <ul id="solutions" class="takeaway-bottom">
+      <h2 id="takeaway-title" class="takeaway-question">So why did New York win?</h2>
+      <p class="takeaway-lead">New York won {nykWins}–{sasWins}, yet just <strong>{margin} points</strong> separated the teams across the series. The Knicks had more ways to set up a teammate, and twice they found the baskets they needed in the fourth.</p>
+      <ul class="takeaway-bottom">
         <li>
-          <h3 class="takeaway-term">Share the playmaking</h3>
-          <p>Brunson was one of <strong>{net.NYK.summary.players_5plus_ast} Knicks with at least five assists</strong>. Build that chemistry in practice by letting different players run the same play and learn when their teammates cut.</p>
+          <h3 class="takeaway-term">Chemistry.</h3>
+          <p>The Spurs had more assists. The Knicks spread theirs across <strong>{net.NYK.summary.assist_pairs} passer-to-scorer pairs</strong>, compared with San Antonio’s {net.SAS.summary.assist_pairs}.</p>
         </li>
         <li>
-          <h3 class="takeaway-term">Stay poised under pressure</h3>
-          <p>The Knicks entered the fourth down <strong>{game4.deficit_entering_q4} in Game 4 and {game5.deficit_entering_q4} in Game 5</strong>. They won both. Start a scrimmage down seven and let players decide under pressure when to shoot early and when to make one more pass.</p>
+          <h3 class="takeaway-term">Comebacks.</h3>
+          <p>New York entered the fourth quarter down <strong>{game4.deficit_entering_q4} in Game 4 and {game5.deficit_entering_q4} in Game 5</strong>. The Knicks won both games to close out the series.</p>
+        </li>
+        <li>
+          <h3 class="takeaway-term rival-finding">A Spurs shooting slump.</h3>
+          <p>San Antonio made <strong>{pct(shooting[0].pct2)}</strong> of its two-pointers in the regular season. In the Finals, that fell to <strong>{pct(shooting[2].pct2)}</strong>.</p>
         </li>
       </ul>
     </div></section>
+    <section id="solutions" class="series-section" aria-labelledby="practice-title">
+      <div class="wrap practice-layout">
+        <h2 id="practice-title">What can teams learn from the Knicks?</h2>
+        <div class="practice-lessons">
+          <div>
+            <h3>Share the playmaking</h3>
+            <p>Give different players a turn running the same play. The more teammates learn each other’s cuts, the easier it is to spot the next pass.</p>
+          </div>
+          <div>
+            <h3>Stay poised under pressure</h3>
+            <p>Start a scrimmage down seven, just as New York started the fourth in Game 5. Give players practice reading the clock and deciding when there’s time for one more pass.</p>
+          </div>
+        </div>
+      </div>
+    </section>
     <section class="methods-section wrap" aria-labelledby="methods-title">
       <h2 id="methods-title">About the data</h2>
       <div class="methods-grid">
