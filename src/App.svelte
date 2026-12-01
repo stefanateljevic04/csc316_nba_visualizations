@@ -1,5 +1,5 @@
 <script>
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import { sum, format } from 'd3';
   import { loadStory } from './story-data.js';
   import ScrollChapter from './ScrollChapter.svelte';
@@ -46,7 +46,20 @@
 
   onMount(() => {
     const request = new AbortController();
-    loadStory(request.signal).then(result => data = result).catch(() => { if (!request.signal.aborted) error = true; });
+    const initialHash = location.hash;
+    loadStory(request.signal).then(async result => {
+      data = result;
+      // A hard reload reaches the fragment before data-backed sections exist.
+      // Restore it after rendering and font layout, unless the reader navigated.
+      await tick();
+      await document.fonts.ready;
+      if (request.signal.aborted || !initialHash || location.hash !== initialHash) return;
+      let target;
+      try { target = document.getElementById(decodeURIComponent(initialHash.slice(1))); }
+      catch { return; }
+      if (target?.tagName === 'DETAILS') target.open = true;
+      target?.scrollIntoView({ block: 'start', behavior: 'instant' });
+    }).catch(() => { if (!request.signal.aborted) error = true; });
     let frame;
     const update = () => {
       frame = null;
