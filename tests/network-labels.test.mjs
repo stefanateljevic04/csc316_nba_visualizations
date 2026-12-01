@@ -1,9 +1,12 @@
 import test from 'node:test';
+import { createAssistScales } from '../src/network-appearance.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { connectionGeometry, playerObstacles, pointOnConnection, splitArrow } from '../src/network-geometry.js';
 import { topConnections } from '../src/network-metrics.js';
 import { placeConnectionLabels } from '../src/network-labels.js';
+
+const assistWidth = createAssistScales(10).width;
 
 const { teams } = JSON.parse(readFileSync(new URL('../data/processed/pass_network.json', import.meta.url)));
 const layouts = Object.entries(teams).flatMap(([team, network]) => [520, 750, 1000].map(width => {
@@ -21,7 +24,7 @@ const cases = layouts.flatMap(layout => ['repeated', 'concentration'].map(scene 
   const entries = links.map(link => {
     const source = layout.players.find(player => player.id === link.source);
     const target = layout.players.find(player => player.id === link.target);
-    const strokeWidth = link.ast * .6;
+    const strokeWidth = assistWidth(link.ast);
     return {
       key: `${link.source}-${link.target}`, value: link.ast, strokeWidth,
       preferOnLine: link.source === 1628973 && link.target === 1628404,

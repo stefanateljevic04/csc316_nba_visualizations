@@ -1,7 +1,10 @@
 import test from 'node:test';
+import { createAssistScales } from '../src/network-appearance.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { connectionGeometry, playerObstacles, pointOnConnection, splitArrow } from '../src/network-geometry.js';
+
+const assistWidth = createAssistScales(10).width;
 
 const network = JSON.parse(readFileSync(new URL('../data/processed/pass_network.json', import.meta.url))).teams.NYK;
 const layouts = [520, 750, 1000].map(width => {
@@ -19,7 +22,7 @@ const layouts = [520, 750, 1000].map(width => {
 
 const cases = layouts.flatMap(layout => network.links.filter(link => link.source === layout.source.id).map(link => {
   const target = layout.players.find(player => player.id === link.target);
-  const strokeWidth = link.ast * .6;
+  const strokeWidth = assistWidth(link.ast);
   const route = connectionGeometry(layout.source, target, { ...layout, height: 386, fan: true, avoidLabels: true, strokeWidth });
   return { ...layout, target, strokeWidth, route, context: `Brunson → ${target.label} at ${layout.width}px` };
 }));

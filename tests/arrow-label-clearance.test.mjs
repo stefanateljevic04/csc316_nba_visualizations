@@ -1,7 +1,10 @@
 import test from 'node:test';
+import { createAssistScales } from '../src/network-appearance.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { connectionGeometry, playerObstacles, pointOnConnection, splitArrow } from '../src/network-geometry.js';
+
+const assistWidth = createAssistScales(10).width;
 
 const { teams } = JSON.parse(readFileSync(new URL('../data/processed/pass_network.json', import.meta.url)));
 const height = 386;
@@ -20,7 +23,7 @@ let cachedCases;
 const cases = () => cachedCases ??= layouts.flatMap(layout => layout.links.map(link => {
   const source = layout.players.find(player => player.id === link.source);
   const target = layout.players.find(player => player.id === link.target);
-  const strokeWidth = link.ast * .6;
+  const strokeWidth = assistWidth(link.ast);
   const route = connectionGeometry(source, target, { ...layout, height, avoidLabels: true, strokeWidth });
   const arrow = splitArrow(route, { length: 10, width: 10, strokeWidth });
   return { ...layout, source, target, strokeWidth, route, arrow };

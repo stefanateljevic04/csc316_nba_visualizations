@@ -88,7 +88,9 @@ export function connectionGeometry(source, target, { width, height = 386, radius
     const start = inset(source, 4), end = inset(target, 6);
     const route = { start, end, control, path: `M ${start} Q ${control} ${end}` };
     route.label = [.5, .4, .6, .3, .7].map(t => pointOnConnection(route, t)).find(p => !collision(p, obstacles, 20)) ?? pointOnConnection(route, .5);
-    const clear = !avoidLabels || (Array.from({ length: 81 }, (_, i) => pointOnConnection(route, i / 80)).every(p => !collision(p, obstacles, clearance - 1e-8)) && headClearsPlayers(route, obstacles, strokeWidth, headLength));
+    const clear = !avoidLabels || (Array.from({ length: 81 }, (_, i) => pointOnConnection(route, i / 80)).every(p => !collision(p, obstacles, clearance - 1e-8))
+      && Array.from({ length: 161 }, (_, i) => pointOnConnection(route, i / 160)).every(p => !collision(p, obstacles, strokeWidth / 2 + 1.25 - 1e-8))
+      && headClearsPlayers(route, obstacles, strokeWidth, headLength));
     if (clear) return route;
   }
 
@@ -107,6 +109,10 @@ export function connectionGeometry(source, target, { width, height = 386, radius
     const route = { start: a.point, end: b.point, controls };
     const samples = Array.from({ length: 41 }, (_, i) => pointOnConnection(route, i / 40));
     let score = 0;
+    // Wider faint links need a denser clearance check without changing the
+    // route-length and curvature scores that keep story labels in place.
+    if (avoidLabels && Array.from({ length: 121 }, (_, i) => pointOnConnection(route, i / 120))
+      .some(point => collision(point, obstacles, strokeWidth / 2 + 1.25))) score += 100000;
     for (let i = 1; i < samples.length; i++) {
       score += Math.hypot(samples[i][0] - samples[i - 1][0], samples[i][1] - samples[i - 1][1]);
       if (collision(samples[i], obstacles, clearance)) score += 100000;

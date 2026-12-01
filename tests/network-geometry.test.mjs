@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { createAssistScales } from '../src/network-appearance.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { connectionGeometry, playerObstacles, pointOnConnection } from '../src/network-geometry.js';
@@ -18,7 +19,11 @@ const layouts = Object.values(teams).flatMap(network => [520, 750, 1000].map(wid
 const inRect = ([x, y], rect, padding = 0) => x > rect.left - padding && x < rect.right + padding && y > rect.top - padding && y < rect.bottom + padding;
 const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const pairs = layout => layout.links.map(link => [layout.players.find(player => player.id === link.source), layout.players.find(player => player.id === link.target)]);
-const routeFor = (layout, source, target, isolated = true) => connectionGeometry(source, target, { ...layout, height, isolated });
+const assistWidth = createAssistScales(10).width;
+const routeFor = (layout, source, target, isolated = true) => {
+  const link = layout.links.find(link => link.source === source.id && link.target === target.id);
+  return connectionGeometry(source, target, { ...layout, height, isolated, strokeWidth: assistWidth(link.ast) + (isolated ? 1.5 : 0) });
+};
 
 test('isolated arrows stay attached to their portraits and point at the receiving player', () => {
   for (const layout of layouts) for (const [source, target] of pairs(layout)) {

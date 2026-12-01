@@ -143,7 +143,7 @@
           {@const isolated = comparison && pinnedId != null && partnerId != null && highlighted}
           {@const weight = strokeWidth(link.ast) + (isolated ? 1.5 : 0)}
           {@const route = geometry(link, isolated, highlighted, weight)}
-          {@const color = isolated ? team.id === 'NYK' ? 'var(--orange-text)' : 'var(--sas)' : strokeColor?.(link.ast) ?? team.color}
+          {@const color = strokeColor?.(link.ast) ?? team.color}
           {@const arrow = !comparison || highlighted ? splitArrow(route, { length: isolated ? 12 : 10, width: 10, strokeWidth: weight }) : null}
           <g class="connection-edge" class:highlighted class:dimmed={(active || comparison) && !highlighted}>
           <path class="connection" style:opacity={1}

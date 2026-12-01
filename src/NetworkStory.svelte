@@ -1,9 +1,10 @@
 <script>
   import { onMount, tick } from 'svelte';
-  import { max, scaleLinear, scaleSequential, interpolateOranges, interpolateGreys } from 'd3';
+  import { max } from 'd3';
   import TeamNetwork from './TeamNetwork.svelte';
   import AssistPartners from './AssistPartners.svelte';
   import { connectionShare } from './network-metrics.js';
+  import { createAssistScales, ASSIST_ACTIVE_OPACITY } from './network-appearance.js';
   let { data, steps, scene = $bindable(0) } = $props();
   const teams = [
     { id: 'NYK', city: 'New York', name: 'Knicks', color: 'var(--nyk)', light: 'var(--nyk-light)' },
@@ -23,11 +24,9 @@
   let selectedTeam = $derived(teams.find(team => team.id === selection.teamId));
   let selectedPlayer = $derived(selectedTeam ? data.teams[selectedTeam.id].nodes.find(player => player.id === selection.playerId) : null);
   let assistMax = $derived(max(teams.flatMap(team => data.teams[team.id].links), link => link.ast));
-  let strokeWidth = $derived(scaleLinear().domain([0, assistMax]).range([0, 6]));
-  let colors = $derived({
-    NYK: scaleSequential(t => interpolateOranges(.35 + .6 * t)).domain([1, assistMax]).clamp(true),
-    SAS: scaleSequential(t => interpolateGreys(.4 + .5 * t)).domain([1, assistMax]).clamp(true),
-  });
+  let appearance = $derived(createAssistScales(assistMax));
+  let strokeWidth = $derived(appearance.width);
+  let colors = $derived(appearance.colors);
   let exploring = $derived(scene === EXPLORE);
   const surname = player => player.name.split(' ').at(-1);
   onMount(() => {
@@ -99,7 +98,7 @@
   }
 </script>
 
-<div class="network-comparison" bind:this={sectionRoot} style:--assist-header-offset="{headerOffset}px">
+<div class="network-comparison" bind:this={sectionRoot} style:--assist-header-offset="{headerOffset}px" style:--assist-active-opacity={ASSIST_ACTIVE_OPACITY}>
   <div class="comparison-modebar" class:is-exploring={exploring} bind:this={modeBar} role="group" aria-label="Playmaking mode">
     <div class="comparison-mode-title" aria-live="polite" aria-atomic="true">
       <strong>{exploring ? 'Explore players' : 'The story'}</strong>

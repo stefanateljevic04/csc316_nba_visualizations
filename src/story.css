@@ -1957,7 +1957,7 @@ a.hero-graphic:hover .hero-hover > span,a.hero-graphic:focus-visible .hero-hover
 .assist-arrow-note { margin-left:10px; color:var(--muted); font-weight:450; }
 .assist-arrow-scale { display:grid; grid-template-columns:54px repeat(3,minmax(0,1fr)); align-items:center; gap:10px; font-size:14px; }
 .assist-arrow-sample { display:flex; align-items:center; gap:6px; }
-.assist-arrow-sample svg { width:72px; height:20px; flex-shrink:0; }
+.assist-arrow-sample svg { width:72px; height:20px; flex-shrink:0; opacity:var(--assist-active-opacity); }
 .assist-arrow-sample span { white-space:nowrap; }
 @media(max-width:550px) {
   .assist-arrow-note { flex-basis:100%; margin-left:0; }
@@ -1975,6 +1975,7 @@ a.hero-graphic:hover .hero-hover > span,a.hero-graphic:focus-visible .hero-hover
 .network-comparison .graph svg { width:100%; height:min(48vh,480px,74.23cqw); max-height:480px; }
 .network-comparison .player-label { font-size:16px; }
 .network-comparison .connection-edge { transition:opacity .25s; }
+.network-comparison .connection-edge.highlighted { opacity:var(--assist-active-opacity); }
 .network-comparison .connection-edge.dimmed { opacity:.22; }
 .network-comparison .player { transition:opacity .2s; }
 .network-comparison .player.dimmed { opacity:.45; }
