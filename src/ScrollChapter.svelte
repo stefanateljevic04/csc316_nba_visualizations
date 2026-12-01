@@ -1,5 +1,6 @@
 <script>
   import { onMount } from 'svelte';
+  import { narrowReadingScene } from './scroll-scene.js';
   let { id, number, label, title, intro, steps, active = $bindable(0), children } = $props();
   let section;
   let graphic;
@@ -12,39 +13,50 @@
     const placeGraphic = () => {
       const headerHeight = document.querySelector('.site-header')?.getBoundingClientRect().height ?? 76;
       const mobile = innerWidth < 760;
-      const gap = mobile ? 28 : 48;
+      const gap = mobile ? 8 : 48;
       let height = graphic.getBoundingClientRect().height;
       // On phones leave space for the narrative below the pinned chart as well.
       const available = mobile
-        ? innerHeight - headerHeight - gap - Math.max(260, innerHeight * .35)
+        ? Math.min(innerHeight * .46, innerHeight - headerHeight - gap - Math.max(220, innerHeight * .4))
         : innerHeight - headerHeight - gap - 28;
       const quarterChart = graphic.querySelector('.quarter-story .story-svg');
       if (quarterChart) {
         const chromeHeight = height - quarterChart.getBoundingClientRect().height;
         const chartBudget = Math.floor(available - chromeHeight - 2);
         // Grow the plot within the pinned panel's actual remaining space.
-        if (!mobile && chartBudget >= 220) graphic.style.setProperty('--quarter-chart-max', `${chartBudget}px`);
+        if (chartBudget >= (mobile ? 110 : 220)) graphic.style.setProperty('--quarter-chart-max', `${chartBudget}px`);
         else graphic.style.removeProperty('--quarter-chart-max');
         height = graphic.getBoundingClientRect().height;
       }
-      canStick = height <= available;
+      canStick = height <= available + 1;
       graphicTop = mobile ? headerHeight + gap
         : Math.max(headerHeight + gap, headerHeight + (innerHeight - headerHeight - height) / 2);
+      if (mobile) section.style.setProperty('--reading-step-height', `${Math.max(280, innerHeight - graphicTop - height - 16)}px`);
+      else section.style.removeProperty('--reading-step-height');
     };
-    const sizeObserver = new ResizeObserver(placeGraphic);
-    sizeObserver.observe(graphic);
-    placeGraphic();
     const update = () => {
       frame = null;
       const nodes = [...section.querySelectorAll('[data-story-step]')];
-      const target = innerHeight * (innerWidth < 760 ? .78 : .52);
+      let target = innerHeight * .52;
       let closest = 0;
       let distance = Infinity;
-      nodes.forEach((node, index) => {
-        const bounds = node.getBoundingClientRect();
-        const delta = Math.abs(bounds.top + bounds.height / 2 - target);
-        if (delta < distance) { closest = index; distance = delta; }
-      });
+      if (innerWidth < 760) {
+        const headerBottom = document.querySelector('.site-header')?.getBoundingClientRect().bottom ?? 62;
+        const readingTop = canStick ? Math.max(headerBottom + 12, graphic.getBoundingClientRect().bottom + 12) : headerBottom + 16;
+        const reading = narrowReadingScene(nodes.map(node => ({
+          copyTop: node.querySelector('.step-copy').getBoundingClientRect().top,
+          paragraphTop: node.querySelector('.step-copy > p').getBoundingClientRect().top,
+          paragraphBottom: node.querySelector('.step-copy > p').getBoundingClientRect().bottom,
+        })), readingTop, innerHeight - 16);
+        closest = reading.active;
+        target = reading.target;
+      } else {
+        nodes.forEach((node, index) => {
+          const bounds = node.getBoundingClientRect();
+          const delta = Math.abs(bounds.top + bounds.height / 2 - target);
+          if (delta < distance) { closest = index; distance = delta; }
+        });
+      }
       active = closest;
       fills = nodes.map((node, index) => {
         const top = node.getBoundingClientRect().top;
@@ -53,14 +65,18 @@
       });
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+    const resize = () => { placeGraphic(); schedule(); };
+    const sizeObserver = new ResizeObserver(resize);
+    sizeObserver.observe(graphic);
+    const header = document.querySelector('.site-header');
+    if (header) sizeObserver.observe(header);
+    placeGraphic();
     update();
     window.addEventListener('scroll', schedule, { passive: true });
-    window.addEventListener('resize', schedule);
-    window.addEventListener('resize', placeGraphic);
+    window.addEventListener('resize', resize);
     return () => {
       window.removeEventListener('scroll', schedule);
-      window.removeEventListener('resize', schedule);
-      window.removeEventListener('resize', placeGraphic);
+      window.removeEventListener('resize', resize);
       sizeObserver.disconnect();
       cancelAnimationFrame(frame);
     };

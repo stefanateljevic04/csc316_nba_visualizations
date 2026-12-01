@@ -19,7 +19,7 @@
   let networkScene = $state(0);
   let quarterScene = $state(0);
   const pct = format('.1%');
-  const navigation = [{id:'playmaking', label:"Knicks’ Chemistry"}, {id:'fourth-quarter', label:"Knicks’ Comebacks"}, {id:'inside-the-arc', label:"Spurs’ Decline"}];
+  const navigation = [{id:'playmaking', label:"Knicks’ Chemistry", short:'Assists'}, {id:'fourth-quarter', label:"Knicks’ Comebacks", short:'Comebacks'}, {id:'inside-the-arc', label:"Spurs’ Decline", short:'Shooting'}];
   let net = $derived(data?.network.teams);
   let quarterTotals = $derived(data ? [1,2,3,4].map(quarter => ({
     NYK: sum(data.quarters.rows.filter(row => row.team === 'NYK' && row.quarter === quarter), row => row.pts),
@@ -76,7 +76,7 @@
 <header class="site-header">
   <div class="nav-inner wrap">
     <a class="wordmark" href="#top" aria-label="Against the Odds, back to top"><span class="ball-mark" aria-hidden="true">✳</span> AGAINST THE ODDS<span class="wordmark-dot">.</span></a>
-    <nav aria-label="Story chapters">{#each navigation as item, i}<a href="#{item.id}" class:active={chapter === item.id} aria-current={chapter === item.id ? 'location' : undefined}><span>0{i + 1}</span>{item.label}</a>{/each}</nav>
+    <nav aria-label="Story chapters">{#each navigation as item, i}<a href="#{item.id}" aria-label="0{i + 1} {item.label}" class:active={chapter === item.id} aria-current={chapter === item.id ? 'location' : undefined}><span>0{i + 1}</span>{item.label}<b class="nav-short-label" aria-hidden="true">{item.short}</b></a>{/each}</nav>
     <a class="nav-end" href="#takeaway">The takeaway <span aria-hidden="true">↗</span></a>
   </div>
   <div class="reading-progress" style:width="{progress}%"></div>

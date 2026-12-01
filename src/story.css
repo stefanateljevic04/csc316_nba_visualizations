@@ -124,6 +124,7 @@ h1,h2,h3,p {
   display:flex;
   gap:1.875rem
 }
+.nav-short-label { display:none; }
 
 .site-header nav a {
   font-size:1rem;
@@ -1385,15 +1386,15 @@ a.hero-graphic:hover .hero-hover > span,a.hero-graphic:focus-visible .hero-hover
   }
 }
 
-/* Keep enlarged navigation from crowding narrower windows. */
+/* Use readable short labels where the full chapter names would crowd. */
 @media(max-width:1500px) {
   .site-header nav a {
     font-size:0;
   }
-  .site-header nav a span {
-    font-size:1rem;
-    margin:0;
-  }
+  .site-header nav a > span,
+  :root[data-theme="knicks"] .site-header nav a > span { display:none; }
+  .site-header nav .nav-short-label { display:inline; font-size:.85rem; font-weight:700; }
+  .site-header nav a.active .nav-short-label { color:var(--orange-text); text-decoration:underline; text-underline-offset:.25em; }
 }
 
 @media(max-width:759px) {
@@ -1824,18 +1825,7 @@ a.hero-graphic:hover .hero-hover > span,a.hero-graphic:focus-visible .hero-hover
   }
 }
 
-/* Short landscape screens need a normal flow so the chart cannot cover the story. */
-@media (max-width:759px) and (max-height:650px)  {
-  .sticky-graphic  {
-    position:relative;
-    top:0;
-  }
-  .story-step  {
-    min-height:0;
-    padding:1.875rem 0;
-    opacity:1;
-  }
-}
+/* ScrollChapter measures whether the chart fits, including on short screens. */
 
 
 
@@ -2027,7 +2017,29 @@ a.hero-graphic:hover .hero-hover > span,a.hero-graphic:focus-visible .hero-hover
 .quarter-performance { padding-block:.5rem; min-height:4rem; display:flex; align-items:center; }
 .quarter-story .panel-heading h3,.quarter-story .quarter-summary-heading { font-size:1.2rem; font-weight:650; line-height:1.2; letter-spacing:-.04em; }
 .quarter-performance-scores { display:inline-block; white-space:nowrap; }
-@media(max-width:759px) { .quarter-performance { min-height:6rem; } }
+@media(max-width:759px) {
+  .site-header nav { gap:.55rem; }
+  .site-header nav a { white-space:nowrap; }
+  .site-header nav .nav-short-label { font-size:.68rem; }
+  #fourth-quarter .sticky-graphic { padding-bottom:.75rem; }
+  #fourth-quarter .step-tracker { margin-bottom:.5rem; gap:.4rem; }
+  #fourth-quarter .step-tracker-label { font-size:.65rem; margin-bottom:.25rem; }
+  .quarter-story { padding:.6rem; }
+  .quarter-story .panel-heading { min-height:2.6rem; align-items:center; }
+  .quarter-story .panel-heading h3,.quarter-story .quarter-summary-heading { font-size:1rem; line-height:1.25; }
+  .quarter-story .chart-tools { margin:.35rem 0 .15rem; }
+  .quarter-story .story-svg { max-height:var(--quarter-chart-max,28vh); }
+  .quarter-story .point-label { font-size:28px; }
+  .quarter-story .axis-label { font-size:22px; }
+  .quarter-story .quarter-gap text { font-size:24px; }
+  .quarter-performance { min-height:2.6rem; padding-block:.25rem; }
+  #fourth-quarter .story-step { min-height:var(--reading-step-height,55vh); box-sizing:border-box; padding:2rem 0; align-items:center; }
+}
+@media(max-width:759px) and (max-height:650px) {
+  /* The Q4 labels already carry these totals; save the repeated caption's
+     space for reading on short phones and landscape screens. */
+  .quarter-performance { display:none; }
+}
 .quarter-summary-heading .quarter-word { color:var(--orange-text); }
 .quarter-game-scope { background:#ffed99; color:var(--ink); padding-inline:.1em; box-decoration-break:clone; -webkit-box-decoration-break:clone; }
 @media(min-width:760px) { .quarter-game-scope { display:inline-block; white-space:nowrap; } }
