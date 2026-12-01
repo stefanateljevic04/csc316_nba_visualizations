@@ -52,13 +52,21 @@
       // A hard reload reaches the fragment before data-backed sections exist.
       // Restore it after rendering and font layout, unless the reader navigated.
       await tick();
-      await document.fonts.ready;
       if (request.signal.aborted || !initialHash || location.hash !== initialHash) return;
       let target;
       try { target = document.getElementById(decodeURIComponent(initialHash.slice(1))); }
       catch { return; }
+      if (!target) return;
       if (target?.tagName === 'DETAILS') target.open = true;
-      target?.scrollIntoView({ block: 'start', behavior: 'instant' });
+      // Trigger layout so fonts used by the newly rendered story are included
+      // in fonts.ready, then measure the final position on the next frame.
+      target.getBoundingClientRect();
+      await document.fonts.ready;
+      await new Promise(resolve => requestAnimationFrame(resolve));
+      if (request.signal.aborted || location.hash !== initialHash) return;
+      const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+      const header = document.querySelector('.site-header')?.getBoundingClientRect().bottom ?? 0;
+      window.scrollTo({ top: scrollY + target.getBoundingClientRect().top - Math.max(padding, header + 12), behavior: 'instant' });
     }).catch(() => { if (!request.signal.aborted) error = true; });
     let frame;
     const update = () => {
